@@ -115,7 +115,7 @@ export function ProfileBackdrop({ backdrop }: { backdrop: string | null | undefi
 /** One emote in a chat line: the picture, or the typed :word: if it is missing. */
 export function Emote({ name }: { name: string }) {
     const [failed, setFailed] = useState(false)
-    if (failed) return <>{`:${name}:`}</>
+    if (failed) return <span className="chat-emote-text">{`:${name}:`}</span>
     return <img className="chat-emote" src={emoteSrc(name)} alt={`:${name}:`} title={`:${name}:`} onError={() => setFailed(true)} />
 }
 

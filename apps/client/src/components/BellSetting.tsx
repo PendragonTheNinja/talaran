@@ -73,7 +73,7 @@ export default function BellSetting({ hasCustomPerk, hasBellPack = false }: { ha
                 </div>
 
                 <span className="settings-toggle-label bell-setting-sub">Ring for</span>
-                <BellEventsPicker />
+                <BellEventsPicker sounds={[...BELL_SOUNDS.filter(s => s.id !== 'custom' || (hasCustomPerk && customName)), ...(hasBellPack ? PACK_SOUNDS : [])]} />
 
                 <span className="settings-toggle-label bell-setting-sub">Sound</span>
                 <div className="settings-size-row" role="radiogroup" aria-label="Bell sound">

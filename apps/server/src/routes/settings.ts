@@ -54,6 +54,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
             hideTallyWhenBuilt: settings?.hide_tally_when_built ?? false,
             cookWithSalt: settings?.cook_with_salt ?? false,
             hideFromPatrons: settings?.hide_from_patrons ?? false,
+            // Privacy (Settings > Profile): out of Wenna's Chronicle, and finds announced without a name.
+            chronicleOptOut: settings?.chronicle_opt_out ?? false,
+            privateFinds: settings?.private_finds ?? false,
             manualReferenceMode: settings?.manual_reference_mode ?? false,
             combatContinueOffline: settings?.combat_continue_offline ?? false,
             combatAwayRules: COMBAT_AWAY_RULES,
@@ -357,6 +360,24 @@ router.post('/patrons-plaque', requireAuth, async (req: AuthRequest, res: Respon
         res.json({ success: true });
     } catch (err) {
         logger.error(`Update patrons plaque setting error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Privacy (Nathan, 2026-11-29): keep out of the Chronicle (chronicle_opt_out,
+// read by services/chronicleComposer.ts) and keep finds private (private_finds,
+// read by services/records.ts findersName). Either or both in one call.
+router.post('/privacy', requireAuth, async (req: AuthRequest, res: Response) => {
+    const playerId = req.player!.playerId;
+    const row: Record<string, boolean> = {};
+    if (typeof req.body?.chronicleOptOut === 'boolean') row.chronicle_opt_out = req.body.chronicleOptOut;
+    if (typeof req.body?.privateFinds === 'boolean') row.private_finds = req.body.privateFinds;
+    if (!Object.keys(row).length) { res.status(400).json({ error: 'Nothing to change.' }); return; }
+    try {
+        await db('player_settings').insert({ player_id: playerId, ...row }).onConflict(['player_id']).merge(Object.keys(row));
+        res.json({ success: true });
+    } catch (err) {
+        logger.error(`Update privacy settings error: ${err}`);
         res.status(500).json({ error: 'Server error' });
     }
 });

@@ -90,9 +90,9 @@ export async function announceWorldFirstDrop(
     itemName: string,
 ): Promise<void> {
     try {
-        const player = await db('players').where({ id: playerId }).first()
-        if (!player) return
-        await announce(playerId, `${player.username} is the first in Talaran to find ${aOrAn(itemName)}.`)
+        const name = await findersName(playerId)
+        if (!name) return
+        await announce(playerId, `${name} is the first in Talaran to find ${aOrAn(itemName)}.`)
     } catch (err) {
         logger.error(`announceWorldFirstDrop failed: ${err}`)
     }
@@ -108,12 +108,23 @@ export async function announceMuseumFirst(
     museumName: string,
 ): Promise<void> {
     try {
-        const player = await db('players').where({ id: playerId }).first()
-        if (!player) return
-        await announce(playerId, `${player.username} is the first to give ${aOrAn(itemName)} to the ${museumName}.`)
+        const name = await findersName(playerId)
+        if (!name) return
+        await announce(playerId, `${name} is the first to give ${aOrAn(itemName)} to the ${museumName}.`)
     } catch (err) {
         logger.error(`announceMuseumFirst failed: ${err}`)
     }
+}
+
+/**
+ * The name a find is announced under: the player's, or "Someone" for those who
+ * keep their finds private (player_settings.private_finds, Settings > Profile).
+ */
+export async function findersName(playerId: number): Promise<string | null> {
+    const row = await db('players as p').leftJoin('player_settings as s', 's.player_id', 'p.id')
+        .where('p.id', playerId).first('p.username', 's.private_finds')
+    if (!row) return null
+    return row.private_finds ? 'Someone' : row.username
 }
 
 /** "a Wild Hive", "an Amber Bead". Small thing, but it reads wrong otherwise. */
@@ -174,9 +185,11 @@ export async function listRecords(): Promise<{
     const items = await db('item_firsts as f')
         .join('players as p', 'p.id', 'f.player_id')
         .join('items as i', 'i.id', 'f.item_id')
-        .orderBy('f.created_at', 'desc')
+        .leftJoin('player_settings as s', 's.player_id', 'f.player_id')
+        .orderBy('f.first_at', 'desc')
         .limit(200)
-        .select('i.name as item', 'p.username as player', 'f.source as source', 'f.created_at as at')
+        // Private finds are listed, but not by name.
+        .select('i.name as item', db.raw("CASE WHEN coalesce(s.private_finds, false) THEN 'Someone' ELSE p.username END as player"), 'f.source as source', 'f.first_at as at')
 
     return {
         milestones: milestones.map((m: any) => ({ ...m, at: new Date(m.at).toISOString() })),

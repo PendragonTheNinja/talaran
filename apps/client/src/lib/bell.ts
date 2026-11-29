@@ -364,6 +364,32 @@ export function onBellEvents(fn: (e: BellEvent[]) => void): () => void {
 }
 
 /**
+ * A sound of its own for one moment (Nathan, 2026-11-29: free, a setting, not
+ * a perk), or none to use the bell's own sound. Kept on this device with the
+ * rest. A sound that cannot play here (a custom file on another browser, a
+ * pack file not yet shipped) falls back to the chime, as the main sound does.
+ */
+const EVENT_SOUNDS_KEY = 'talaran-bell-event-sounds'
+function readEventSounds(): Partial<Record<BellEvent, BellSound>> {
+    try {
+        const raw = JSON.parse(read(EVENT_SOUNDS_KEY) || '{}')
+        const known = [...BELL_SOUNDS, ...PACK_SOUNDS].map(s => s.id)
+        const out: Partial<Record<BellEvent, BellSound>> = {}
+        for (const e of ALL_EVENTS) if (known.includes(raw?.[e])) out[e] = raw[e]
+        return out
+    } catch { return {} }
+}
+const eventSounds = readEventSounds()
+
+/** The sound this moment rings with, or null for the bell's own. */
+export function eventSound(event: BellEvent): BellSound | null { return eventSounds[event] ?? null }
+
+export function setEventSound(event: BellEvent, sound: BellSound | null) {
+    if (sound) eventSounds[event] = sound; else delete eventSounds[event]
+    write(EVENT_SOUNDS_KEY, JSON.stringify(eventSounds))
+}
+
+/**
  * Something happened that the bell may ring for. Rings if the bell is on and
  * the player chose this moment, and spends a "once". GameView calls this.
  */
@@ -376,6 +402,6 @@ export function ringFor(event: BellEvent) {
     const now = Date.now()
     if (now - lastRang < 1500) return
     lastRang = now
-    playBell().catch(() => { })
+    playBell(eventSound(event) ?? bellSound()).catch(() => { })
     if (mode === 'once') setBellMode('off')
 }

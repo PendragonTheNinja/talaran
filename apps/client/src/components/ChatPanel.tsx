@@ -7,6 +7,7 @@ import './ChatPanel.css'
 import ChatMessageLine, { CHANNEL_COLORS, CHANNEL_SHORT, renderMessageText, type ChatMessage } from './ChatMessageLine'
 import ChatHistoryPanel from './ChatHistoryPanel'
 import { RulesModal } from './RulesPage'
+import ChatEmojiPicker from './ChatEmojiPicker'
 
 interface ChatPanelProps {
   onOpenForum?: (threadId: number) => void
@@ -522,6 +523,16 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           data-lpignore="true"
           data-form-type="other"
         />
+        <ChatEmojiPicker onPick={text => {
+          // Put it where the cursor is, with a space either side where needed.
+          const el = inputRef.current
+          const at = el?.selectionStart ?? input.length
+          const before = input.slice(0, at), after = input.slice(at)
+          const piece = (before && !before.endsWith(' ') ? ' ' : '') + text + (after.startsWith(' ') ? '' : ' ')
+          const next = (before + piece + after).slice(0, 500)
+          setInput(next)
+          requestAnimationFrame(() => { el?.focus(); const pos = Math.min(next.length, before.length + piece.length); el?.setSelectionRange(pos, pos) })
+        }} />
         <button className="btn chat-send-btn" onClick={handleSend}>Send</button>
       </div>
       {rulesOpen && <RulesModal onClose={() => setRulesOpen(false)} />}

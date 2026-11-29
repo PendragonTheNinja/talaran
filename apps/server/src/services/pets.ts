@@ -68,11 +68,10 @@ async function grantPet(playerId: number, pet: PetRow, source: 'found' | 'suppor
     if (!inserted.length) return false;
     pushToPlayer(playerId, 'pet_found', { key: pet.key, name: pet.name, emoji: pet.emoji, source });
     if (source === 'found') {
-        const player = await db('players').where({ id: playerId }).first('username');
-        if (pet.found_line && player) {
-            const { announceServer } = await import('./records');
-            await announceServer(pet.found_line.replace(/\{player\}/g, player.username));
-        }
+        // "Someone", for a player who keeps their finds private.
+        const { announceServer, findersName } = await import('./records');
+        const name = await findersName(playerId);
+        if (pet.found_line && name) await announceServer(pet.found_line.replace(/\{player\}/g, name));
         const { noteDeed } = await import('./chronicle');
         noteDeed(db, { kind: 'pet_found', playerId, subject: pet.key, data: { pet: pet.name.toLowerCase(), skill: pet.skill } });
         logger.info(`[pets] player ${playerId} found the ${pet.name}`);
