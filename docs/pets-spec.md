@@ -72,7 +72,7 @@ So about a third of those who take a skill to 100 still have no pet for it. Chos
 
 ## Still to decide
 
-1. The pets themselves: which animal for which skill. A first list to react to: a stoat (Woodcutting), a rock-wren (Mining), an otter pup (Fishing), a hedgehog (Foraging), a fox kit (Hunting), a sawdust mouse (Carpentry), an ember sprite (Smithing), a kitchen cat (Cooking), a magpie (Crafting), a field hare (Farming), a lamb (Husbandry), a will-o'-the-wisp (Talar), a road dog (Wayfaring), and for combat a war hound pup (Melee), a tortoise (Defense), and an ox calf (Constitution).
+1. The pets themselves (settled, Nathan, 2026-11-29: this list): a stoat (Woodcutting), a rock-wren (Mining), an otter pup (Fishing), a hedgehog (Foraging), a fox kit (Hunting), a sawdust mouse (Carpentry), an ember sprite (Smithing), a kitchen cat (Cooking), a magpie (Crafting), a field hare (Farming), a lamb (Husbandry), a will-o'-the-wisp (Talar), a road dog (Wayfaring), and for combat a war hound pup (Melee), a tortoise (Defense), and an ox calf (Constitution).
 
 ## Build order
 
