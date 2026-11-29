@@ -54,7 +54,9 @@ export default function ChatEmojiPicker({ onPick }: { onPick: (text: string) => 
                 <div className="chat-emoji-pop" role="dialog" aria-label="Pick an emoji">
                     <div className="chat-emoji-tabs">
                         <button className={`chat-emoji-tab${tab === 'emoji' ? ' active' : ''}`} onClick={() => setTab('emoji')}>Emoji</button>
-                        <button className={`chat-emoji-tab${tab === 'talaran' ? ' active' : ''}`} onClick={() => setTab('talaran')}>Talaran</button>
+                        <button className={`chat-emoji-tab${tab === 'talaran' ? ' active' : ''}`} onClick={() => setTab('talaran')}>
+                            Talaran{owned && talaran.length === 0 ? ' 🔒' : ''}
+                        </button>
                     </div>
                     {tab === 'emoji' ? (
                         <div className="chat-emoji-grid">
