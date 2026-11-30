@@ -266,7 +266,15 @@
 }
 
 /* A supporter's backdrop sits behind the header (Cosmetics.tsx ProfileBackdrop). */
-.profile-popup > .profile-header, .profile-popup > .profile-tabs { position: relative; }
+.profile-top { position: relative; }
+.profile-top > .profile-header, .profile-popup > .profile-tabs { position: relative; }
+/* Inside a profile the backdrop runs the header's full height, fading only at its foot. */
+.profile-top > .profile-backdrop {
+    inset: 0;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent);
+    mask-image: linear-gradient(to bottom, black 75%, transparent);
+}
 /* The close button comes first in the popup, so the header (positioned above
    for the backdrop) painted over it and took its clicks (Nathan, 2026-11-30).
    It sits above both. */
@@ -293,3 +301,5 @@
 }
 .profile-tryon-actions { display: flex; gap: 6px; }
 .profile-tryon-actions .btn { font-size: 11px; padding: 3px 10px; white-space: nowrap; }
+/* Words over a bright patch of backdrop (a sunset, snow) stay readable. */
+.profile-top > .profile-header { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }

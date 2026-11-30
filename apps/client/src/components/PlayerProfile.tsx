@@ -158,6 +158,9 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                     <p className="muted-text" style={{ padding: '32px', textAlign: 'center', fontSize: '14px' }}>Player not found.</p>
                 ) : (
                     <>
+                        {/* The backdrop fills the whole header, behind the name, the
+                            numbers, and the showcase, however tall that runs (Nathan, 2026-11-30). */}
+                        <div className="profile-top">
                         <ProfileBackdrop backdrop={tryOn?.backdrop ?? profile.player.profile_backdrop} />
                         {/* Header */}
                         <div className="profile-header">
@@ -249,6 +252,7 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                 </div>
                             )}
                             </div>
+                        </div>
                         </div>
 
                         {(onWhisper || onMessage) && profile.player.username !== selfName && (
