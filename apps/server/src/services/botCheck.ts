@@ -5,6 +5,7 @@ import { logger } from '../lib/logger';
 import { AuthRequest } from '../middleware/auth';
 import { pushToPlayer } from '../lib/realtime';
 import { inputMsFrom, noteBehaviour } from './behaviour';
+import { sumPicture } from '../lib/botCheckImage';
 
 /**
  * The wait between bot checks grows with time played (Nathan, 2026-11-30):
@@ -104,18 +105,23 @@ export async function combatBotCheckIntervalMs(
 /** Each addend runs 1 to this. Both together top out at twice it. */
 export const BOT_CHECK_MAX_ADDEND = 20;
 
-export async function issueBotCheck(playerId: number): Promise<{ a: number; b: number }> {
+/**
+ * Ask a new question. It goes out as a picture (lib/botCheckImage.ts), never
+ * as numbers: two numbers in JSON were answerable by any script (audit M13).
+ */
+export async function issueBotCheck(playerId: number): Promise<{ image: string }> {
     const a = Math.floor(Math.random() * BOT_CHECK_MAX_ADDEND) + 1;
     const b = Math.floor(Math.random() * BOT_CHECK_MAX_ADDEND) + 1;
+    const image = await sumPicture(a, b);
     // When it was asked, for how long the answer takes (services/behaviour.ts).
     await db('players').where({ id: playerId }).update({ bot_check_answer: a + b, bot_check_issued_at: db.fn.now() });
-    pushToPlayer(playerId, 'bot_check_required', { a, b });
+    pushToPlayer(playerId, 'bot_check_required', { image });
     logger.info(`Bot check issued for player ${playerId}`);
     // Returned as well as emitted. The socket is one delivery route and it can
     // fail: a dropped connection, a sleeping tab, a blocked origin. When the
     // only copy of the question goes over a channel that is down, the player is
     // locked out of every action with no way to ask for it again.
-    return { a, b };
+    return { image };
 }
 
 // Middleware gating any "start an action / travel" route.
@@ -134,11 +140,11 @@ export async function botCheckGate(
             return;
         }
         if (hasPendingBotCheck(player) || isBotCheckDue(player)) {
-            const { a, b } = await issueBotCheck(playerId);
+            const { image } = await issueBotCheck(playerId);
             // The question travels with the refusal. Any blocked action now
             // re-presents the check, so being stuck is self-correcting: the
             // player clicks something, the prompt appears, they answer it.
-            res.status(423).json({ error: 'Bot check required.', botCheck: true, a, b });
+            res.status(423).json({ error: 'Bot check required.', botCheck: true, image });
             return;
         }
         // Every action or journey started, for staff (services/behaviour.ts).

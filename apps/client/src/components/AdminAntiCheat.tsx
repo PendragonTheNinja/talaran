@@ -47,6 +47,7 @@ interface Investigation {
 const KIND_LABEL: Record<LinkKind, string> = { device: 'device', email: 'inbox', address: 'IP', network: 'network' }
 const when = (t: string) => new Date(t).toLocaleString()
 const gold = (n: number) => n.toLocaleString()
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)}%` : 'n/a')
 
 function Kinds({ kinds, strength }: { kinds: LinkKind[]; strength?: Investigation['linkStrength'] }) {
@@ -184,7 +185,7 @@ export function PlayerInvestigation({ playerId, onOpenPlayer }: { playerId: numb
                         <span className="muted-text ac-small">
                             {l.minutesAtOnce > 0 ? `About ${l.minutesAtOnce} minutes connected at once. ` : ''}
                             {l.flow.given + l.flow.received > 0
-                                ? `Gave ${gold(l.flow.given)}, received ${gold(l.flow.received)} (gold and items at value; ${l.flow.trades} trades, ${l.flow.shopDeals} shop deals, ${l.flow.pickups} pickups). `
+                                ? `Gave ${gold(l.flow.given)}, received ${gold(l.flow.received)} (gold and items at value; ${count(l.flow.trades, 'trade')}, ${count(l.flow.shopDeals, 'shop deal')}, ${count(l.flow.pickups, 'pickup')}). `
                                 : 'No value moved. '}
                             {l.flow.talersGiven + l.flow.talersReceived > 0 ? `Talers gifted ${l.flow.talersGiven}, received ${l.flow.talersReceived}.` : ''}
                         </span>
@@ -221,7 +222,7 @@ export function PlayerInvestigation({ playerId, onOpenPlayer }: { playerId: numb
 
             {b && (
                 <div className="ac-block">
-                    <p className="ac-block-title">Behaviour, last {data.watchDays} days</p>
+                    <p className="ac-block-title">Behavior, last {data.watchDays} days</p>
                     {b.flags.length > 0
                         ? <ul className="ac-flags ac-flags-bad">{b.flags.map(f => <li key={f.key}>{f.text}</li>)}</ul>
                         : <p className="muted-text">Nothing stands out.</p>}

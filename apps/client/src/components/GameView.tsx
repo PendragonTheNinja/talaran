@@ -248,7 +248,8 @@ export default function GameView({
   const [botCheckPending, setBotCheckPending] = useState(false)
   const botCheckInputRef = useRef<HTMLInputElement>(null)
   const [botCheckAnswer, setBotCheckAnswer] = useState('')
-  const [botCheckQuestion, setBotCheckQuestion] = useState({ a: 0, b: 0 })
+  // The question, drawn by the server (lib/botCheckImage.ts there) as a PNG data URL.
+  const [botCheckImage, setBotCheckImage] = useState('')
   const [veinNotification, setVeinNotification] = useState<string | null>(null)
   const [farmKind, setFarmKind] = useState<string>('till')
   const [husbandryKind, setHusbandryKind] = useState<string>('feed')
@@ -1037,9 +1038,9 @@ export default function GameView({
         if (timerRef.current) clearInterval(timerRef.current)
       })
 
-      on('bot_check_required', (data: { a: number; b: number }) => {
+      on('bot_check_required', (data: { image: string }) => {
         ringFor('botcheck')
-        setBotCheckQuestion({ a: data.a, b: data.b })
+        setBotCheckImage(data.image)
         setBotCheckPending(true)
       })
 
@@ -1190,9 +1191,9 @@ export default function GameView({
   // down still gets the question the moment they try to do anything.
   useEffect(() => {
     const onBotCheck = (e: Event) => {
-      const d = (e as CustomEvent<{ a: number; b: number }>).detail
+      const d = (e as CustomEvent<{ image: string }>).detail
       if (!d) return
-      setBotCheckQuestion({ a: d.a, b: d.b })
+      setBotCheckImage(d.image)
       setBotCheckPending(true)
     }
     window.addEventListener('talaran:bot-check', onBotCheck)
@@ -2633,9 +2634,8 @@ export default function GameView({
       {botCheckPending && (
         <div className="botcheck-overlay">
           <div className="bot-check">
-            <p className="bot-check-question gold-text">
-              Bot Check: What is {botCheckQuestion.a} + {botCheckQuestion.b}?
-            </p>
+            <p className="bot-check-question gold-text">Bot Check: what does the sum come to?</p>
+            {botCheckImage && <img className="bot-check-image" src={botCheckImage} alt="A sum to work out" draggable={false} />}
             <div className="bot-check-input-row">
               <input
                 className="chat-input"

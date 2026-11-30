@@ -294,6 +294,16 @@
   border-radius: var(--radius-md);
 }
 
+/* The sum, drawn by the server; never wider than the box. */
+.bot-check-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 4px auto 10px;
+    border-radius: 6px;
+    user-select: none;
+}
+
 .bot-check-question {
   font-size: 18px;
   text-align: center;

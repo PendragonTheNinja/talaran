@@ -56,9 +56,10 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
     // Locked pending a bot check. The question comes back with the refusal, so
     // this works even when the socket is down, which is the case that left a
     // player unable to do anything at all.
-    if (data.botCheck && typeof data.a === 'number' && typeof data.b === 'number') {
+    // The question is a picture (server lib/botCheckImage.ts), never numbers.
+    if (data.botCheck && typeof data.image === 'string') {
       window.dispatchEvent(new CustomEvent('talaran:bot-check', {
-        detail: { a: data.a as number, b: data.b as number },
+        detail: { image: data.image as string },
       }))
     }
     const error: any = new Error(data.error || 'Bot check required.')
