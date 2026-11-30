@@ -39,6 +39,20 @@
     margin-bottom: 6px;
 }
 
+/* The worn badge and pet: one unit in the name row, tight together. */
+.profile-name-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    align-self: center;
+}
+
+.profile-name-marks .name-badge-img,
+.profile-name-marks .name-badge,
+.profile-name-marks .pet-mark {
+    margin-left: 0;
+}
+
 .profile-meta {
     display: flex;
     gap: 16px;

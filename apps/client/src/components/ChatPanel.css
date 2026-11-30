@@ -210,6 +210,11 @@
   vertical-align: middle;
 }
 
+/* The worn pet, right against the badge (or the name): chat lines are tight. */
+.chat-message .pet-mark {
+  margin-left: 1px;
+}
+
 .chat-message .name-badge {
   font-size: calc(13px * var(--chat-scale, 1));
   line-height: 1;

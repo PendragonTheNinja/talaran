@@ -17,15 +17,40 @@ const emoteSrc = (key: string) => `/images/emotes/${key}.png`
 const petSpriteSrc = (key: string) => `/images/pets/${key}.png`
 const petBadgeSrc = (key: string) => `/images/badges/pet-${key}.png`
 
-// One probe a path, shared by every component that asks: the answer, and its width and height.
-const probes = new Map<string, Promise<{ ok: boolean; w: number; h: number }>>()
+interface Probe { ok: boolean; w: number; h: number; padL: number; padR: number }
+
+/**
+ * The empty columns either side of the drawing in the first square frame of an
+ * image, so a narrow animal in a 32x32 frame sits tight against the name
+ * beside it instead of behind a margin of nothing. Measured once per file.
+ */
+function sidePadding(img: HTMLImageElement): { padL: number; padR: number } {
+    try {
+        const f = img.naturalHeight
+        const c = document.createElement('canvas')
+        c.width = f; c.height = f
+        const ctx = c.getContext('2d')
+        if (!ctx) return { padL: 0, padR: 0 }
+        ctx.drawImage(img, 0, 0)
+        const data = ctx.getImageData(0, 0, f, f).data
+        const filled = (x: number) => { for (let y = 0; y < f; y++) if (data[(y * f + x) * 4 + 3] > 8) return true; return false }
+        let padL = 0; while (padL < f - 1 && !filled(padL)) padL++
+        let padR = 0; while (padR < f - 1 - padL && !filled(f - 1 - padR)) padR++
+        return { padL, padR }
+    } catch {
+        return { padL: 0, padR: 0 }
+    }
+}
+
+// One probe a path, shared by every component that asks: the answer, its width and height, and its side padding.
+const probes = new Map<string, Promise<Probe>>()
 function probe(src: string) {
     let p = probes.get(src)
     if (!p) {
         p = new Promise(resolve => {
             const img = new Image()
-            img.onload = () => resolve({ ok: true, w: img.naturalWidth, h: img.naturalHeight })
-            img.onerror = () => resolve({ ok: false, w: 0, h: 0 })
+            img.onload = () => resolve({ ok: true, w: img.naturalWidth, h: img.naturalHeight, ...sidePadding(img) })
+            img.onerror = () => resolve({ ok: false, w: 0, h: 0, padL: 0, padR: 0 })
             img.src = src
         })
         probes.set(src, p)
@@ -34,7 +59,7 @@ function probe(src: string) {
 }
 
 function useProbe(src: string | null) {
-    const [state, setState] = useState<{ src: string; ok: boolean; w: number; h: number } | null>(null)
+    const [state, setState] = useState<({ src: string } & Probe) | null>(null)
     useEffect(() => {
         let live = true
         if (src) probe(src).then(s => { if (live) setState({ src, ...s }) })
@@ -54,16 +79,23 @@ export function PetMark({ petKey, emoji, size = 18, title }: { petKey: string | 
     if (!petKey) return null
     if (s?.ok && s.h > 0) {
         const frames = Math.max(1, Math.round(s.w / s.h))
+        // Drawn without the empty columns either side of the animal, so it sits
+        // tight beside the name and badge (Nathan, 2026-11-30).
+        const scale = size / s.h
+        const left = Math.floor(s.padL * scale)
+        const width = Math.max(1, size - left - Math.floor(s.padR * scale))
         return (
             <span
                 className="pet-mark pet-mark-sprite"
                 title={title}
                 style={{
-                    width: size, height: size,
+                    width, height: size,
                     backgroundImage: `url(${petSpriteSrc(petKey)})`,
                     backgroundSize: `${size * frames}px ${size}px`,
+                    backgroundPosition: `-${left}px 0`,
                     ['--pet-frames' as string]: frames,
-                    ['--pet-strip' as string]: `-${size * frames}px`,
+                    ['--pet-x0' as string]: `-${left}px`,
+                    ['--pet-x1' as string]: `-${left + size * frames}px`,
                 }}
             />
         )

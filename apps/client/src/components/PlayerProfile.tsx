@@ -157,16 +157,19 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                         [{profile.player.guild_tag}]
                                     </button>
                                 )}
-                                <Badge
-                                    badgeKey={profile.player.worn_badge}
-                                    glyph={profile.player.badge_glyph}
-                                    size={20}
-                                    title="A feat badge"
-                                />
-                                {profile.player.pets?.worn && (() => {
-                                    const worn = profile.player.pets!.pets.find(p => p.key === profile.player.pets!.worn)
-                                    return <PetMark petKey={profile.player.pets!.worn} emoji={worn?.emoji} size={24} title={worn?.name} />
-                                })()}
+                                {/* Badge then pet, close together, as in chat. */}
+                                <span className="profile-name-marks">
+                                    <Badge
+                                        badgeKey={profile.player.worn_badge}
+                                        glyph={profile.player.badge_glyph}
+                                        size={20}
+                                        title="A feat badge"
+                                    />
+                                    {profile.player.pets?.worn && (() => {
+                                        const worn = profile.player.pets!.pets.find(p => p.key === profile.player.pets!.worn)
+                                        return <PetMark petKey={profile.player.pets!.worn} emoji={worn?.emoji} size={24} title={worn?.name} />
+                                    })()}
+                                </span>
                             </div>
 
                             {/* The full title, which chat has no room for. A

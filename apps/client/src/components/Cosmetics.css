@@ -4,7 +4,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-left: 4px;
+    margin-left: 2px;
     vertical-align: middle;
     line-height: 1;
 }
@@ -15,8 +15,8 @@
     animation: pet-walk 1.6s steps(var(--pet-frames, 1)) infinite;
 }
 @keyframes pet-walk {
-    from { background-position: 0 0; }
-    to { background-position: var(--pet-strip, 0) 0; }
+    from { background-position: var(--pet-x0, 0) 0; }
+    to { background-position: var(--pet-x1, 0) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
     .pet-mark-sprite { animation: none; }
