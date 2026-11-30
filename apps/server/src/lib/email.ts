@@ -1,4 +1,5 @@
 import { logger } from './logger';
+import { raiseAlert } from '../services/staffAlerts';
 
 // Transactional email via Resend (https://resend.com). Kept deliberately small
 // and dependency-free (uses fetch), so swapping providers later means editing
@@ -43,13 +44,25 @@ export async function sendEmail(params: {
         if (!res.ok) {
             const body = await res.text().catch(() => '');
             logger.error(`[email] Resend send failed (${res.status}): ${body}`);
+            emailFailed(`Resend refused it (${res.status}): ${body.slice(0, 200)}`);
             return false;
         }
         return true;
     } catch (err) {
         logger.error(`[email] Resend send error: ${err}`);
+        emailFailed(`it could not reach Resend (${String(err).slice(0, 200)})`);
         return false;
     }
+}
+
+/**
+ * Staff hear when mail fails (Nathan, 2026-11-30): a sending limit reached or
+ * the provider down means confirmation links and password resets stop, and
+ * players only see nothing arrive. Once an hour at most; the log has each one.
+ */
+function emailFailed(why: string): void {
+    const hour = new Date().toISOString().slice(0, 13);
+    raiseAlert('email', hour, `An email could not be sent: ${why}. Confirmation links and password resets may not be arriving; a 429 means the sending limit is reached.`);
 }
 
 // --- Templates ------------------------------------------------------------

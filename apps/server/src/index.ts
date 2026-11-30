@@ -66,6 +66,7 @@ import { logMutations } from './services/staffLog';
 import { holdGate } from './services/tradeHold';
 import { loadServerFlags } from './services/serverFlags';
 import { startItemCensus } from './services/itemCensus';
+import { startBackupWatch } from './services/backupWatch';
 import reportRoutes from './routes/reports';
 import adminStaffRoutes from './routes/adminStaff';
 import crierRoutes from './routes/crier';
@@ -616,6 +617,7 @@ if (require.main === module) {
   startPushNotifications();
 
   startItemCensus();
+  startBackupWatch();
 
   // Staff-only mode is read before the doors open (services/serverFlags.ts):
   // switched on before a restart, it must hold from the first request.

@@ -11,7 +11,8 @@ import { reportsList, closeReport } from '../services/reports';
 import { setTradeHold } from '../services/tradeHold';
 import { censusRisers, holdersOf, removeItems, takeCensus } from '../services/itemCensus';
 import { healthReport } from '../services/serverHealth';
-import { setStaffOnly, staffOnlyMode } from '../services/serverFlags';
+import { setStaffOnly, staffOnlyMode, guestCapSetting, setGuestCap, GUEST_CAP_RANGE } from '../services/serverFlags';
+import { MAX_ACTIVE_GUESTS } from '../services/guest';
 import { sendSystemMessage } from './messages';
 
 /**
@@ -156,7 +157,18 @@ router.get('/health', requireAuth, guarded('admin', async (_s, _req, res) => {
     res.json(await healthReport());
 }));
 router.get('/staff-only', requireAuth, guarded('admin', async (_s, _req, res) => {
-    res.json(staffOnlyMode());
+    const guests = await db('players').where({ is_guest: true }).where('guest_expires_at', '>', new Date()).count<{ n: string }[]>('* as n');
+    res.json({ ...staffOnlyMode(), guestCap: guestCapSetting() ?? MAX_ACTIVE_GUESTS, guestCapDefault: MAX_ACTIVE_GUESTS, guestsNow: Number(guests[0].n), guestCapRange: GUEST_CAP_RANGE });
+}));
+
+// How many guest trials may run at once (services/serverFlags.ts). null puts the code's default back.
+router.post('/guest-cap', requireAuth, guarded('admin', async (staffId, req, res) => {
+    const raw = req.body?.cap;
+    const cap = raw === null ? null : Math.floor(Number(raw));
+    if (cap !== null && !Number.isFinite(cap)) { res.status(400).json({ error: 'Give a number.' }); return; }
+    const set = await setGuestCap(staffId, cap);
+    await logStaffAction(staffId, null, 'guest_cap', { cap: set ?? MAX_ACTIVE_GUESTS });
+    res.json({ guestCap: set ?? MAX_ACTIVE_GUESTS });
 }));
 router.post('/staff-only', requireAuth, guarded('admin', async (staffId, req, res) => {
     const on = req.body?.on === true;

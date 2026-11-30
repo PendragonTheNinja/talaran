@@ -104,4 +104,9 @@ if [ -n "$RCLONE_REMOTE" ]; then
 fi
 
 date -u '+%Y-%m-%dT%H:%M:%SZ' > "$BACKUP_DIR/last-success"
+# A copy the game itself can read (the backup folder is root's alone), so the
+# server can warn staff when backups stop (services/backupWatch.ts). Holds a
+# time and nothing else.
+STAMP_COPY="$TALARAN_DIR/apps/server/backup-last-success"
+cp "$BACKUP_DIR/last-success" "$STAMP_COPY" && chmod 644 "$STAMP_COPY" || log "could not write $STAMP_COPY (the game will warn that backups look stopped)"
 log "done"

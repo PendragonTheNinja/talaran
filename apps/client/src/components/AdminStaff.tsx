@@ -208,7 +208,7 @@ function Census({ onOpenPlayer }: { onOpenPlayer: (id: number) => void }) {
 }
 
 interface HealthReport {
-    uptimeMinutes: number; staffOnly: boolean; openAlerts: number; node: string
+    uptimeMinutes: number; staffOnly: boolean; openAlerts: number; node: string; lastBackup: string | null
     players: { online: number; sockets: number | null }
     tick: { lastRunSecondsAgo: number | null; medianMs: number | null; p95Ms: number | null; maxMs: number | null; skipped: number; overdueActions: number }
     eventLoopMs: { mean: number; p99: number; max: number }
@@ -236,6 +236,7 @@ function Health() {
         ['Database', h.database ? `${h.database.used} in use, ${h.database.free} free, ${h.database.waiting} waiting (of ${h.database.max})` : 'unknown'],
         ['Errors logged', `${h.errors.lastMinute} in the last minute, ${h.errors.lastHour} in the last hour`],
         ['Open alerts', String(h.openAlerts)],
+        ['Last backup', h.lastBackup ? (isNaN(Date.parse(h.lastBackup)) ? h.lastBackup : when(h.lastBackup)) : 'unknown'],
         ['Memory', `${h.memoryMb.rss} MB (${h.memoryMb.heapUsed} MB heap)`],
         ['Up for', `${Math.floor(h.uptimeMinutes / 60)} h ${h.uptimeMinutes % 60} m`],
         ['Node', h.node],
@@ -248,17 +249,29 @@ function Health() {
     )
 }
 
+interface ServerState { on: boolean; message: string; guestCap: number; guestCapDefault: number; guestsNow: number }
+
 function Server() {
-    const [state, setState] = useState<{ on: boolean; message: string } | null>(null)
+    const [state, setState] = useState<ServerState | null>(null)
+    const [cap, setCap] = useState('')
     const [message, setMessage] = useState('')
     const [error, setError] = useState<string | null>(null)
     useEffect(() => {
-        apiFetch<{ on: boolean; message: string }>('/api/admin/staff/staff-only').then(s => { setState(s); setMessage(s.message) }).catch(e => setError(e.message))
+        apiFetch<ServerState>('/api/admin/staff/staff-only').then(s => { setState(s); setMessage(s.message); setCap(String(s.guestCap)) }).catch(e => setError(e.message))
     }, [])
     const set = async (on: boolean) => {
         if (on && !window.confirm('Close the game to everyone but staff? Players online are let go at once.')) return
-        try { setState(await apiFetch('/api/admin/staff/staff-only', { method: 'POST', body: JSON.stringify({ on, message }) })) }
-        catch (e) { setError((e as Error).message) }
+        try {
+            const next = await apiFetch<{ on: boolean; message: string }>('/api/admin/staff/staff-only', { method: 'POST', body: JSON.stringify({ on, message }) })
+            setState(st => st ? { ...st, ...next } : st)
+        } catch (e) { setError((e as Error).message) }
+    }
+    const saveCap = async (value: number | null) => {
+        try {
+            const r = await apiFetch<{ guestCap: number }>('/api/admin/staff/guest-cap', { method: 'POST', body: JSON.stringify({ cap: value }) })
+            setState(st => st ? { ...st, guestCap: r.guestCap } : st)
+            setCap(String(r.guestCap))
+        } catch (e) { setError((e as Error).message) }
     }
     if (!state) return <ErrorLine message={error} className="aq-error" />
     return (
@@ -275,6 +288,18 @@ function Server() {
                     {state.on
                         ? <button className="btn btn-gold" onClick={() => set(false)}>Open the game to everyone</button>
                         : <button className="btn btn-red" onClick={() => set(true)}>Close to everyone but staff</button>}
+                </span>
+            </div>
+            <div className="ac-block">
+                <p className="ac-block-title">Guest trials at once: {state.guestCap} ({state.guestsNow} running now)</p>
+                <p className="muted-text ac-hint">
+                    The most guest trials that may run at the same time; the next visitor is asked to try again or register.
+                    The usual is {state.guestCapDefault}. Raise it for launch week, then put it back.
+                </p>
+                <span className="ac-row-head">
+                    <input className="chat-input" style={{ width: 100 }} type="number" min={10} max={5000} value={cap} onChange={e => setCap(e.target.value)} />
+                    <button className="btn ac-small-btn" disabled={!cap} onClick={() => saveCap(Number(cap))}>Save</button>
+                    {state.guestCap !== state.guestCapDefault && <button className="btn ac-small-btn" onClick={() => saveCap(null)}>Back to {state.guestCapDefault}</button>}
                 </span>
             </div>
         </div>

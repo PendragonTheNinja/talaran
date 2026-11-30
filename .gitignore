@@ -35,3 +35,5 @@ design/icon-inbox/
 # Nathan's art working folders: uncut sources and trial pictures, never shipped
 **/To Cut Out/
 **/To Test/
+# Written by ops/backup/talaran-backup.sh on the box, read by services/backupWatch.ts
+apps/server/backup-last-success

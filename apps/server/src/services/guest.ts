@@ -1,6 +1,7 @@
 import db from '../db';
 import { logger } from '../lib/logger';
 import { setUpNewPlayerWithin } from './newPlayer';
+import { guestCapSetting } from './serverFlags';
 
 // Guest sessions.
 //
@@ -111,8 +112,10 @@ export async function createGuest(): Promise<CreatedGuest | null> {
         .andWhere('guest_expires_at', '>', new Date())
         .count<{ count: string }[]>('id as count');
 
-    if (parseInt(count, 10) >= MAX_ACTIVE_GUESTS) {
-        logger.warn(`[guest] capacity reached (${count}/${MAX_ACTIVE_GUESTS}), refusing new session`);
+    // Staff may raise or lower it without a deploy (Admin > Staff > Server).
+    const cap = guestCapSetting() ?? MAX_ACTIVE_GUESTS;
+    if (parseInt(count, 10) >= cap) {
+        logger.warn(`[guest] capacity reached (${count}/${cap}), refusing new session`);
         throw new GuestCapacityError();
     }
 

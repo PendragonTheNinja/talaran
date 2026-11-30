@@ -208,6 +208,32 @@ router.post('/bot-check', requireAuth, handleBotCheckAnswer);
 // Back-compat alias so sessions open since before the deploy don't 404 on the removed idle route.
 router.post('/bot-check/idle', requireAuth, handleBotCheckAnswer);
 
+// A fresh picture for a waiting bot check (Nathan, 2026-11-30): some draws are
+// hard to read, and a player should never be stuck on one. Only while a check
+// waits, and at most one every BOT_CHECK_REDRAW_MS a player.
+const BOT_CHECK_REDRAW_MS = 5_000;
+const lastRedraw = new Map<number, number>();
+router.post('/bot-check/new', requireAuth, async (req: AuthRequest, res: Response) => {
+  const playerId = req.player!.playerId;
+  try {
+    const player = await db('players').where({ id: playerId }).first('bot_check_answer');
+    if (!player || player.bot_check_answer === null) {
+      res.json({ success: true, none: true });
+      return;
+    }
+    if (Date.now() - (lastRedraw.get(playerId) ?? 0) < BOT_CHECK_REDRAW_MS) {
+      res.status(400).json({ error: 'Give it a moment, then ask again.' });
+      return;
+    }
+    lastRedraw.set(playerId, Date.now());
+    const { image } = await issueBotCheck(playerId);
+    res.json({ success: true, image });
+  } catch (err) {
+    logger.error(`Bot check redraw error: ${err}`);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // A decoy (docs/anti-cheat-plan.md; Nathan, 2026-11-30). The game never calls
 // this. It is named in the page's code (client lib/api.ts, on window.talaran)
 // where only someone reading the code to script against it would find it, so

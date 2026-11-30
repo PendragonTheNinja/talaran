@@ -4,6 +4,7 @@ import { errorTimes } from '../lib/logger';
 import { onlinePlayers, realtimeServer } from '../lib/realtime';
 import { staffOnlyMode } from './serverFlags';
 import { openAlertCount } from './staffAlerts';
+import { lastBackup } from './backupWatch';
 
 /**
  * The admin Health tab (Nathan, 2026-11-30): is the server keeping up? Players
@@ -68,6 +69,7 @@ export async function healthReport() {
         },
         memoryMb: { rss: Math.round(mem.rss / 1048576), heapUsed: Math.round(mem.heapUsed / 1048576) },
         openAlerts: await openAlertCount(),
+        lastBackup: (() => { const b = lastBackup(); return b.at ? b.at.toISOString() : b.problem; })(),
         node: process.version,
     };
 }

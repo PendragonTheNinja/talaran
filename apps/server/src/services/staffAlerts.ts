@@ -15,7 +15,7 @@ import { pushToRoom } from '../lib/realtime';
  */
 
 export type AlertKind =
-    | 'slur' | 'ban_evasion' | 'impossible_xp' | 'census' | 'honeypot' | 'report' | 'one_way' | 'young_wealth';
+    | 'slur' | 'ban_evasion' | 'impossible_xp' | 'census' | 'honeypot' | 'report' | 'one_way' | 'young_wealth' | 'email' | 'backup';
 
 export const ALERT_LABEL: Record<AlertKind, string> = {
     slur: 'Slur stopped',
@@ -26,6 +26,8 @@ export const ALERT_LABEL: Record<AlertKind, string> = {
     report: 'Player report',
     one_way: 'One-way trading',
     young_wealth: 'New account given wealth',
+    email: 'Email not sent',
+    backup: 'Backups stopped',
 };
 
 /** Raise an alert, once per key. Never awaited by game paths; never throws. */

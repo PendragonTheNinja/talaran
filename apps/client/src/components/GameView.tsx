@@ -2636,6 +2636,13 @@ export default function GameView({
           <div className="bot-check">
             <p className="bot-check-question gold-text">Bot Check: what does the sum come to?</p>
             {botCheckImage && <img className="bot-check-image" src={botCheckImage} alt="A sum to work out" draggable={false} />}
+            <button className="bot-check-redraw" onClick={async () => {
+              // Hard to read? A fresh picture (server routes/actions.ts, bot-check/new).
+              try {
+                const r = await apiFetch<{ image?: string }>('/api/actions/bot-check/new', { method: 'POST' })
+                if (r.image) { setBotCheckImage(r.image); setBotCheckAnswer('') }
+              } catch { /* the old picture stays */ }
+            }}>Can't read it? New sum</button>
             <div className="bot-check-input-row">
               <input
                 className="chat-input"
