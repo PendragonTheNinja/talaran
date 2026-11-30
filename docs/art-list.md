@@ -174,6 +174,17 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 
 Up to 3 seconds, under 200 KB, MP3 or OGG, mono: `sounds/bells/anvil.mp3`, `church-bell.mp3`, `gull.mp3`, `horn.mp3`. From Freesound (CC0 filter) or the Sonniss GDC bundles; trim and fade the ends in Audacity.
 
+**Done (2026-11-30)**, from Freesound recordings Nathan chose (license to be confirmed on each page: CC0 needs no credit, CC BY needs one):
+
+| File | Source | What was done |
+|---|---|---|
+| `anvil.mp3` (1.5 s) | 103071, "anvil strikes 5", alan3809 | The two strongest strikes, the second 0.43 s after the first and a little softer, as a hammer bounces |
+| `church-bell.mp3` (2.9 s) | 554655, "BEC low bell solo", hmtsccsound | The strike and its ring, faded out; a small lift at 700 Hz so it carries on phone speakers |
+| `gull.mp3` (2.8 s) | 510917, "seagulls short", lydmakeren | Five calls from the busiest stretch; the sea rumble under them filtered out |
+| `horn.mp3` (3.0 s) | 414121, "contrabasses foghorn rumble", gsb1039 | The opening swell; the sub-bass cut and its upper harmonics raised, since over half its energy was below what a phone speaker plays |
+
+All mono, 44.1 kHz, matched to the built-in chime's loudest moment (about -15.5 LUFS over 0.4 s); the anvil, a single sharp strike, sits about 3.5 dB under that by the meter and above every other sound by peak, so it is not crushed.
+
 ---
 
 ## Free sources (check every file's license and keep a note of where it came from)
