@@ -21,6 +21,11 @@
           "blurb": "What each part of the screen does, and the F1 to F4 keys."
         },
         {
+          "slug": "settings-and-themes",
+          "title": "Settings & Themes",
+          "blurb": "Each Settings tab, the themes, custom palettes, and the timer bell."
+        },
+        {
           "slug": "where-to-go-next",
           "title": "Where to Go Next",
           "blurb": "Which trade to try next, and how the trades connect."
@@ -130,6 +135,11 @@
           "blurb": "Gold, merchants, player shops, and trading."
         },
         {
+          "slug": "museums-and-firsts",
+          "title": "Museums & Firsts",
+          "blurb": "Giving items to an island's museum, and the firsts chat announces."
+        },
+        {
           "slug": "travel-and-mounts",
           "title": "Travel & Mounts",
           "blurb": "Roads, mounts, travel times, and the ferry to Antura."
@@ -178,6 +188,21 @@
           "slug": "invasions",
           "title": "Invasions",
           "blurb": "Tears in the sky, the creatures that come through, and the rewards."
+        },
+        {
+          "slug": "your-profile",
+          "title": "Your Profile",
+          "blurb": "What your profile shows, how to change it, name changes, and privacy."
+        },
+        {
+          "slug": "pets",
+          "title": "Pets",
+          "blurb": "Finding a skill's pet, supporter and holiday pets, and showing them."
+        },
+        {
+          "slug": "supporting-talaran",
+          "title": "Supporting Talaran",
+          "blurb": "Talers, the store, gifts, supporter badges, and the Patrons plaque."
         }
       ]
     },

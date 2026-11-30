@@ -28,8 +28,23 @@ import { aidWords, isJewelryAid } from '../lib/jewelry';
 import { HAND_HELD_BENCH_TOOLS, PUBLIC_STATIONS, parseRequiredTools } from './workstations';
 import { listWords } from '../lib/listWords';
 import { spellCostWords, spellCooldownWords, spellIsLive, castXp, type SpellRow } from './spells';
+// cosmetics.ts adds the frames, backdrops, signs, perks, and holiday pets to
+// STORE_ITEMS when it loads, so it is imported for that before the list is read.
+import './cosmetics';
+import { STORE_ITEMS, type SaleWindow } from './store';
+import { TALER_TIERS } from '../config/talerTiers';
 
 type QueryHandler = (param?: string) => Promise<ManualTable | null>;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** A yearly sale window ('MM-DD' to 'MM-DD') in words: "December 1 to 31", "October 24 to 31". */
+function seasonWords(w: SaleWindow): string {
+    const [fm, fd] = w.from.split('-').map(Number);
+    const [um, ud] = w.until.split('-').map(Number);
+    if (fm === um) return `${MONTHS[fm - 1]} ${fd} to ${ud}`;
+    return `${MONTHS[fm - 1]} ${fd} to ${MONTHS[um - 1]} ${ud}`;
+}
 
 /** Turns a raw weight into a share of the table, which is what a player reads. */
 function share(weight: number, total: number): string {
@@ -1222,6 +1237,85 @@ export const extraQueries: Record<string, QueryHandler> = {
             ],
             rows: (rows as any[]).map(r => ({ name: r.name, heal: r.heal_amount })),
             note: 'Dishes that do something else besides, such as a meal that speeds a trade, are not fighting food and mend nothing.',
+        };
+    },
+
+    /** Everything sold for Talers, as the store lists it (services/store.ts, services/cosmetics.ts). */
+    'store-items': async () => ({
+        title: 'The store',
+        columns: [
+            { key: 'name', label: 'Item' },
+            { key: 'price', label: 'Talers', align: 'right' },
+            { key: 'what', label: 'What it is' },
+            { key: 'when', label: 'Sold' },
+        ],
+        rows: STORE_ITEMS.filter(i => i.available).map(i => ({
+            name: i.name,
+            price: i.price.toLocaleString('en-US'),
+            what: i.description,
+            when: i.onSale ? seasonWords(i.onSale) : 'Always',
+        })),
+        note: 'What you buy is yours for good, including anything sold only in its season. Only the buying ends with the season.',
+    }),
+
+    /** Talers by the pack (config/talerTiers.ts). */
+    'taler-packs': async () => ({
+        title: 'Talers',
+        columns: [
+            { key: 'usd', label: 'Price', align: 'right' },
+            { key: 'talers', label: 'Talers', align: 'right' },
+            { key: 'bonus', label: 'Bonus', align: 'right' },
+        ],
+        rows: TALER_TIERS.map(t => ({
+            usd: `$${(t.usdCents / 100).toLocaleString('en-US')}`,
+            talers: t.talers.toLocaleString('en-US'),
+            bonus: t.bonusLabel ?? '',
+        })),
+    }),
+
+    /** The supporter steps (feats of criterion 'supporter') and the pet each one brings. */
+    'supporter-steps': async () => {
+        const steps = await db('feats').where({ criterion_kind: 'supporter', is_active: true })
+            .orderBy('criterion_value').select('name', 'criterion_value');
+        if (!steps.length) return null;
+        const pets = await db('pets').where({ kind: 'supporter', is_active: true }).select('name', 'supporter_cents');
+        return {
+            title: 'Supporter badges',
+            columns: [
+                { key: 'given', label: 'Given in all', align: 'right' },
+                { key: 'badge', label: 'Badge' },
+                { key: 'pet', label: 'Pet' },
+            ],
+            rows: (steps as any[]).map(f => ({
+                given: `$${(Number(f.criterion_value) / 100).toLocaleString('en-US')}`,
+                badge: f.name,
+                pet: (pets as any[]).find(p => Number(p.supporter_cents) === Number(f.criterion_value))?.name ?? '',
+            })),
+            note: 'Counted across every purchase you have made, less any refund.',
+        };
+    },
+
+    /** Every pet: the skill that finds it, or how else it is had. */
+    pets: async () => {
+        const rows = await db('pets').where({ is_active: true }).orderBy('id').select('name', 'skill', 'kind', 'supporter_cents', 'description');
+        if (!rows.length) return null;
+        const holiday = STORE_ITEMS.filter(i => i.key.startsWith('pet:'));
+        return {
+            title: 'Pets',
+            columns: [
+                { key: 'name', label: 'Pet' },
+                { key: 'how', label: 'Found' },
+                { key: 'about', label: 'About' },
+            ],
+            rows: (rows as any[]).map(p => {
+                let how = p.skill ? `While training ${p.skill}` : '';
+                if (p.kind === 'supporter') how = `With the $${(Number(p.supporter_cents) / 100).toLocaleString('en-US')} supporter badge`;
+                if (p.kind === 'holiday') {
+                    const item = holiday.find(i => i.name.endsWith(p.name));
+                    how = item?.onSale ? `In the store, ${seasonWords(item.onSale)}` : 'In the store, in its season';
+                }
+                return { name: p.name, how, about: p.description };
+            }),
         };
     },
 
