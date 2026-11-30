@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { FramedAvatar, PetBadge, ProfileBackdrop } from './Cosmetics'
+import { FramedAvatar, PetBadge, PetMark, ProfileBackdrop } from './Cosmetics'
 import Badge from './Badge'
 import { formatGameDateLong } from '../lib/time'
 import { apiFetch } from '../lib/api'
@@ -41,6 +41,8 @@ interface ProfileData {
         profile_backdrop?: string | null
         /** Pets found, given, or bought, and the one worn (server services/pets.ts). */
         pets?: { worn: string | null; pets: { key: string; name: string; emoji: string; skill: string | null; kind: string; foundAt: string | null }[] }
+        /** Up to six badges and six pets they chose to show (server services/showcase.ts). */
+        showcase?: { badges: { key: string; glyph: string | null }[]; pets: { key: string; name: string; emoji: string }[] }
     }
     skills: ProfileSkill[]
     equipment: Record<string, string | null>
@@ -161,6 +163,10 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                     size={20}
                                     title="A feat badge"
                                 />
+                                {profile.player.pets?.worn && (() => {
+                                    const worn = profile.player.pets!.pets.find(p => p.key === profile.player.pets!.worn)
+                                    return <PetMark petKey={profile.player.pets!.worn} emoji={worn?.emoji} size={24} title={worn?.name} />
+                                })()}
                             </div>
 
                             {/* The full title, which chat has no room for. A
@@ -188,6 +194,25 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                     <span className="gold-text" style={{ fontSize: '18px', fontFamily: 'var(--font-heading)' }}>{profile.totalXp.toLocaleString()}</span>
                                 </div>
                             </div>
+                            {/* What they chose to show off: up to six badges and six pets. */}
+                            {profile.player.showcase && (profile.player.showcase.badges.length > 0 || profile.player.showcase.pets.length > 0) && (
+                                <div className="profile-showcase">
+                                    {profile.player.showcase.badges.length > 0 && <div className="profile-showcase-row">
+                                    {profile.player.showcase.badges.map(b => (
+                                        <span key={`b-${b.key}`} className="profile-showcase-slot">
+                                            <Badge badgeKey={b.key} glyph={b.glyph} size={32} />
+                                        </span>
+                                    ))}
+                                    </div>}
+                                    {profile.player.showcase.pets.length > 0 && <div className="profile-showcase-row">
+                                    {profile.player.showcase.pets.map(p => (
+                                        <span key={`p-${p.key}`} className="profile-showcase-slot">
+                                            <PetMark petKey={p.key} emoji={p.emoji} size={32} title={p.name} />
+                                        </span>
+                                    ))}
+                                    </div>}
+                                </div>
+                            )}
                             </div>
                         </div>
 

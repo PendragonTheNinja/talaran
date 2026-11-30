@@ -61,7 +61,8 @@ So about a third of those who take a skill to 100 still have no pet for it. Chos
 
 ## Showing a pet
 
-- **One pet worn at a time**, chosen like a badge or title (Settings or the Feats panel's picker). Worn pets show beside the name in **Players Here** and on the **profile**; the profile also lists every pet found, with when.
+- **One pet worn at a time**, chosen like a badge or title (Settings > Profile). The worn pet shows beside the worn badge wherever a name carries one: **chat**, **forum posts**, **Players Here**, and the **profile** header (Nathan, 2026-11-30); the profile also lists every pet found, with when.
+- **The showcase** (Nathan, 2026-11-30): up to six pets and six badges, picked in Settings > Profile, shown on the profile under the totals. Pets show there as their animated sprites.
 - **Animation:** a short loop of 2 to 4 frames, played by CSS (`steps()`), so it costs nothing. Players who prefer still images (`prefers-reduced-motion`) see the first frame.
 - **Small:** drawn at 16 to 20 pixels beside a name, 64 on the profile.
 

@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import { petsShownFor } from '../services/pets';
+import { showcaseFor } from '../services/showcase';
 import db from '../db';
 import { hasPermission } from '../lib/staffPermissions';
 import { requireAuth, AuthRequest } from '../middleware/auth';
@@ -214,6 +215,8 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
       // A name changed lately: the old one shows for a month (services/nameChange.ts).
       player.formerly = await formerName(targetId);
       player.pets = await petsShownFor(targetId);
+      // Up to six badges and six pets they chose to show (services/showcase.ts).
+      player.showcase = await showcaseFor(targetId);
 
       const skills = await db('player_skills')
         .where({ player_id: targetId })

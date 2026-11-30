@@ -83,7 +83,7 @@ Each is BADGE + the emblem. Until a file is there, the game shows the emoji.
 
 ## 5. Pets: 22, three pictures each (`docs/pets-spec.md`)
 
-**Done (2026-11-30):** all 22 sprites (each drawn as one 32×32 frame; the strip in `images/pets/` is that frame three times at rest and once a pixel higher, a breath, played at 0.4 s a frame), all 22 chat emotes (the frame doubled), and 17 badges. Still wanted: badges for the five supporter pets (`pet-candle-moth`, `pet-lantern-owlet`, `pet-badger`, `pet-stag-fawn`, `pet-firebird-chick`); until then they show their emoji.
+**Done (2026-11-30):** all 22 sprites (each drawn as one 32×32 frame; the strip in `images/pets/` is that frame three times at rest and once a pixel higher, a breath, played at 0.4 s a frame), all 22 chat emotes (the frame doubled), and 17 badges. The five supporter pets get no badge of their own (Nathan, 2026-11-30: the supporter badges already mark them); in a list they show their emoji, and the showcase draws every pet as its sprite.
 
 The animals are proposals until you settle them in the spec. For each pet:
 

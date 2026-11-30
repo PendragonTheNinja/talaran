@@ -4,6 +4,7 @@ import { requireAuth, AuthRequest } from '../middleware/auth';
 import { logger } from '../lib/logger';
 import { listFeats, wearTitle, wearBadge } from '../services/feats';
 import { failureStatus } from '../lib/serviceResult';
+import { setShowcase, showcaseChoices } from '../services/showcase';
 
 const router = Router();
 
@@ -72,6 +73,28 @@ router.post('/badge', requireAuth, async (req: AuthRequest, res: Response) => {
         res.json({ success: true, wornBadge: badge });
     } catch (err) {
         logger.error(`Wear badge error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+/** GET /api/feats/showcase - what may go in the profile showcase, and what is in it. */
+router.get('/showcase', requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+        res.json(await showcaseChoices(req.player!.playerId));
+    } catch (err) {
+        logger.error(`Showcase choices error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+/** POST /api/feats/showcase - { kind: 'badges' | 'pets', keys: [...] }, up to six, in order. */
+router.post('/showcase', requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+        const result = await setShowcase(req.player!.playerId, req.body?.kind, req.body?.keys);
+        if (!result.ok) return res.status(failureStatus(result.error)).json({ error: result.error });
+        res.json({ success: true });
+    } catch (err) {
+        logger.error(`Set showcase error: ${err}`);
         res.status(500).json({ error: 'Server error' });
     }
 });

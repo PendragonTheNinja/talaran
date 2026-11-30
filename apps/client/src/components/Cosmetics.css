@@ -123,3 +123,36 @@
 .cosmetic-picker { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .pet-collection { display: flex; flex-wrap: wrap; gap: 6px; }
 .pet-collection-item { display: flex; flex-direction: column; align-items: center; width: 64px; text-align: center; font-size: 11px; }
+
+/* Settings > Profile: the showcase picker (ShowcaseSettings.tsx). */
+.showcase-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.showcase-pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 6px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-dark);
+    cursor: pointer;
+    opacity: 0.55;
+}
+.showcase-pick.active { opacity: 1; border-color: var(--color-gold); box-shadow: 0 0 0 1px var(--color-gold); }
+.showcase-pick .pet-mark { margin-left: 0; }
+.showcase-pick .name-badge { font-size: 22px; }
+.showcase-pick-order {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--color-gold);
+    color: #1a140e;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+}

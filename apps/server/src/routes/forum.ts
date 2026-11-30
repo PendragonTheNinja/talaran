@@ -275,6 +275,8 @@ router.get('/threads/:id', requireAuth, async (req: AuthRequest, res: Response) 
             // Joined for the badge's fallback glyph, so a badge with no art yet
             // still draws something.
             .leftJoin('feats as bf', 'bf.badge_key', 'players.worn_badge')
+            // The worn pet beside the badge (services/pets.ts).
+            .leftJoin('pets as pt', 'pt.key', 'players.worn_pet')
             .orderBy('forum_posts.created_at', 'asc')
             .limit(limit)
             .offset(offset)
@@ -291,6 +293,8 @@ router.get('/threads/:id', requireAuth, async (req: AuthRequest, res: Response) 
                 'players.worn_title',
                 'players.worn_badge as badge_key',
                 'bf.badge as badge',
+                'players.worn_pet as pet_key',
+                'pt.emoji as pet_emoji',
                 'players.created_at as player_joined',
                 'players.is_admin',
                 'players.is_mod',

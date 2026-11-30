@@ -5,6 +5,7 @@ import { requireAuth, AuthRequest } from '../middleware/auth';
 import { startOfGameDay, nextGameMidnight } from '../lib/gameTime';
 import { logger } from '../lib/logger';
 import { badgeGlyph } from '../services/feats';
+import { petEmoji } from '../services/pets';
 import { chatLimit, chatReadLimit } from '../middleware/rateLimit';
 import { pushToAll, pushToPlayer, pushToRoom } from '../lib/realtime';
 import { cleanPublicText, FilterRefusal, SWEAR_NOTICE } from '../services/wordFilter';
@@ -122,8 +123,11 @@ router.get('/history/:channel', chatReadLimit, requireAuth, async (req: AuthRequ
     const worn = senders.length
         ? await db('players as p')
             .leftJoin('feats as bf', 'bf.badge_key', 'p.worn_badge')
+            // The worn pet beside the badge (services/pets.ts), and its emoji until its sprite exists.
+            .leftJoin('pets as pt', 'pt.key', 'p.worn_pet')
             .whereIn('p.id', senders)
-            .select('p.id', 'p.worn_badge as badgeKey', 'bf.badge as badge', 'p.name_color as nameColor')
+            .select('p.id', 'p.worn_badge as badgeKey', 'bf.badge as badge', 'p.name_color as nameColor',
+              'p.worn_pet as petKey', 'pt.emoji as petEmoji')
         : [];
     const byId = new Map(worn.map((w: any) => [Number(w.id), w]));
     for (const m of messages as any[]) {
@@ -131,6 +135,8 @@ router.get('/history/:channel', chatReadLimit, requireAuth, async (req: AuthRequ
         m.badgeKey = w?.badgeKey ?? null;
         m.badge = w?.badge ?? null;
         m.nameColor = w?.nameColor ?? null;
+        m.petKey = w?.petKey ?? null;
+        m.petEmoji = w?.petEmoji ?? null;
     }
 
     res.json({ messages, resetAt: nextGameMidnight().toISOString() });
@@ -409,6 +415,9 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
       badge: await badgeGlyph(player.worn_badge || null),
       // A supporter's name color (services/store.ts NAME_COLORS), or none.
       nameColor: player.name_color || null,
+      // The worn pet beside the badge (services/pets.ts).
+      petKey: player.worn_pet || null,
+      petEmoji: player.worn_pet ? (await petEmoji()).get(player.worn_pet) ?? null : null,
       message: processedMessage,
       emotes,
       timestamp,

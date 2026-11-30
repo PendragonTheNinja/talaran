@@ -6,6 +6,7 @@
 // the panels.
 
 import Badge from './Badge'
+import { PetMark } from './Cosmetics'
 import { withEmotes } from '../lib/emoteText'
 import { openChronicle } from '../lib/chronicleLink'
 import type { ReactNode } from 'react'
@@ -19,6 +20,9 @@ export interface ChatMessage {
     badgeKey?: string | null
     /** A supporter's name color (server services/store.ts NAME_COLORS), or none. */
     nameColor?: string | null
+    /** The worn pet beside the badge (server services/pets.ts), and its emoji until its sprite exists. */
+    petKey?: string | null
+    petEmoji?: string | null
     message: string
     /** Emote keys this line may draw (server services/cosmetics.ts emotesFor). */
     emotes?: string[] | null
@@ -218,6 +222,7 @@ export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick }: Cha
                     list. A title would push the message off the line, which is
                     why only the badge appears here. */}
                 <Badge badgeKey={msg.badgeKey} glyph={msg.badge} size={13} title="A feat badge" />
+                <PetMark petKey={msg.petKey} emoji={msg.petEmoji} size={14} />
                 {msg.guildTag && <span className="chat-guild-tag">[{msg.guildTag}]</span>}
             </span>
             <span className="chat-colon muted-text">: </span>

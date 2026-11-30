@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { avatarSrc } from '../lib/avatar'
 import Badge from './Badge'
+import { PetMark } from './Cosmetics'
 import { formatGameDate, formatGameDateTime } from '../lib/time'
 import { apiFetch } from '../lib/api'
 import { onSocket } from '../lib/socket'
@@ -62,6 +63,9 @@ interface ForumPost {
     worn_title: string | null
     badge_key: string | null
     badge: string | null
+    /** The worn pet beside the badge (server services/pets.ts). */
+    pet_key: string | null
+    pet_emoji: string | null
     player_joined: string
     is_admin: boolean
     is_mod: boolean
@@ -795,6 +799,7 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                                             {post.author_name}
                                             {/* Against the name, like the location list. */}
                                             <Badge badgeKey={post.badge_key} glyph={post.badge} size={18} title="A feat badge" />
+                                            <PetMark petKey={post.pet_key} emoji={post.pet_emoji} size={20} />
                                             {post.guild_tag && <span className="chat-guild-tag">[{post.guild_tag}]</span>}
                                         </span>
                                         {/* The forum author block has room for a
