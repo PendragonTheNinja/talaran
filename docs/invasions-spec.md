@@ -148,7 +148,7 @@ It is the rare weapons' rule (`docs/combat-spec.md` §10) carried into other ski
 
 ## 7. The roster, levels 1 to 24
 
-**Twelve creatures, one every two levels** (Nathan, 2026-11-27): six from each realm, alternating, three of each per island band. A tear on Taiar fields the six from 2 to 12; a tear on Antura the six from 14 to 24. Staff may send one realm alone (three creatures) or both through one tear (all six of the band). Across each band, every damage type is the weakness of two creatures.
+**Twelve creatures, one every two levels** (Nathan, 2026-11-27): six from each realm, alternating, three of each per island band. A tear on Taiar usually fields the six from 2 to 12, and a tear on Antura the six from 14 to 24. **Staff tick any of the twelve, from either realm, for any place** (Nathan, 2026-11-30): one creature alone, a mix, or an Antura creature over Taiar; the Send a Tear card says when one is off the island's levels and sends it all the same. Across each band, every damage type is the weakness of two creatures.
 
 None repeats a creature already in Talaran.
 

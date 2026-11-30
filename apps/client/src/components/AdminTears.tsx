@@ -20,7 +20,7 @@ interface Realm {
     warning_line: string
     open_line: string
     is_active: boolean
-    creatures: { name: string; level: number; tier: number }[]
+    creatures: { id: number; name: string; level: number; tier: number }[]
 }
 
 interface Tear {
@@ -47,7 +47,7 @@ interface Tear {
 interface Overview {
     realms: Realm[]
     tears: Tear[]
-    locations: { id: number; name: string; region: string | null }[]
+    locations: { id: number; name: string; region: string | null; tier: number }[]
 }
 
 const ENDED: Record<string, string> = { pool: 'held', time: 'closed on its own', admin: 'closed by staff' }
@@ -106,7 +106,8 @@ export default function AdminTears() {
 type Post = (path: string, body: unknown, done: string) => Promise<boolean>
 
 function SendCard({ data, post }: { data: Overview; post: Post }) {
-    const [realms, setRealms] = useState<string[]>(data.realms[0] ? [data.realms[0].key] : [])
+    // The creatures that come through: any of them, to any place (Nathan, 2026-11-30).
+    const [picked, setPicked] = useState<number[]>([])
     const [locationId, setLocationId] = useState('')
     const [horde, setHorde] = useState('')
     const [minutes, setMinutes] = useState('')
@@ -120,13 +121,19 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
     const [confirm, setConfirm] = useState(false)
 
     const place = data.locations.find(l => String(l.id) === locationId)
-    const first = data.realms.find(r => r.key === realms[0])
-    const toggle = (key: string) => setRealms(rs => rs.includes(key) ? rs.filter(k => k !== key) : [...rs, key])
+    const allCreatures = data.realms.flatMap(r => r.creatures.map(c => ({ ...c, realm: r })))
+    const chosen = picked.map(id => allCreatures.find(c => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c)
+    // The first creature's realm speaks for the tear (its warning and opening lines), as the server does.
+    const first = chosen[0]?.realm
+    const toggle = (id: number) => setPicked(ps => ps.includes(id) ? ps.filter(p => p !== id) : [...ps, id])
+    const setMany = (ids: number[], on: boolean) => setPicked(ps => on ? [...ps, ...ids.filter(id => !ps.includes(id))] : ps.filter(p => !ids.includes(p)))
+    // Picked creatures whose levels are not the island's: allowed, only said.
+    const offBand = place ? chosen.filter(c => c.tier !== Number(place.tier)) : []
 
     const send = async () => {
         setConfirm(false)
         const ok = await post('/tears/send', {
-            realms, locationId, horde, minutes, multiplier: mult, minKills, warnMinutes, opensInMinutes: opensIn,
+            creatures: picked, locationId, horde, minutes, multiplier: mult, minKills, warnMinutes, opensInMinutes: opensIn,
             perPlayerCap: cap, warningLine: warningLine || undefined, openLine: openLine || undefined,
         }, `Tear sent to ${place?.name ?? 'that place'}.`)
         if (ok) { setWarningLine(''); setOpenLine('') }
@@ -136,26 +143,44 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
         <div className="admin-action-card">
             <p className="admin-section-title">🌀 Send a Tear</p>
             <p className="ev-admin-note">
-                Creatures come through from each realm chosen, those whose level suits the island the place is on.
+                Tick the creatures that come through: any of them, from either realm, to any place. Players choose which to fight.
                 Blank numbers take the defaults: a horde of 300 on Taiar and 250 on Antura, two hours, +25%, five kills to place.
             </p>
-            <div className="ev-admin-fields">
-                {data.realms.map(r => (
-                    <label key={r.key} className="ev-admin-check">
-                        <input type="checkbox" checked={realms.includes(r.key)} disabled={!r.is_active} onChange={() => toggle(r.key)} />
-                        {r.name}
-                    </label>
-                ))}
-            </div>
-            {data.realms.filter(r => realms.includes(r.key)).map(r => (
-                <p key={r.key} className="ev-admin-note">
-                    <strong>{r.name}:</strong>{' '}
-                    {[1, 2].map(tier => {
-                        const of = r.creatures.filter(c => c.tier === tier)
-                        return of.length ? `tier ${tier}: ${of.map(c => `${c.name} ${c.level}`).join(', ')}` : null
-                    }).filter(Boolean).join(' · ')}
-                </p>
+            {data.realms.map(r => (
+                <div key={r.key} className="tear-realm">
+                    <p className="tear-realm-head">
+                        <strong>{r.name}</strong>
+                        <button className="btn" onClick={() => setMany(r.creatures.map(c => c.id), true)}>All</button>
+                        <button className="btn" onClick={() => setMany(r.creatures.map(c => c.id), false)}>None</button>
+                    </p>
+                    {[...new Set(r.creatures.map(c => c.tier))].sort((a, b) => a - b).map(tier => (
+                        <div key={tier} className="tear-tier">
+                            <span className="tear-tier-label">Tier {tier}</span>
+                            {r.creatures.filter(c => c.tier === tier).map(c => (
+                                <label key={c.id} className="ev-admin-check">
+                                    <input type="checkbox" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} />
+                                    {c.name} <span className="muted-text">{c.level}</span>
+                                </label>
+                            ))}
+                        </div>
+                    ))}
+                </div>
             ))}
+            <p className="ev-admin-note">
+                {chosen.length
+                    ? <>Coming through: {chosen.map(c => `${c.name} (${c.level})`).join(', ')}.</>
+                    : <>No creatures picked yet.</>}
+                {place && (
+                    <>{' '}<button className="btn" onClick={() => setPicked(allCreatures.filter(c => c.tier === Number(place.tier)).map(c => c.id))}>
+                        Pick {place.region ?? 'the island'}'s own (tier {place.tier})
+                    </button></>
+                )}
+            </p>
+            {offBand.length > 0 && place && (
+                <p className="ev-admin-note tear-offband">
+                    Not {place.region ?? 'this island'}'s levels (tier {place.tier}): {offBand.map(c => `${c.name} ${c.level}`).join(', ')}. They will come through all the same.
+                </p>
+            )}
             <div className="ev-admin-fields">
                 <label>Place
                     <select className="chat-input" value={locationId} onChange={e => setLocationId(e.target.value)}>
@@ -180,11 +205,11 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
                 <textarea className="chat-input" rows={2} value={openLine} onChange={e => setOpenLine(e.target.value)} placeholder={first?.open_line ?? ''} />
             </label>
             <div className="ev-admin-actions">
-                <button className="btn btn-gold" disabled={!realms.length || !locationId} onClick={() => setConfirm(true)}>Send</button>
+                <button className="btn btn-gold" disabled={!picked.length || !locationId} onClick={() => setConfirm(true)}>Send</button>
             </div>
             {confirm && (
                 <ConfirmModal
-                    message={`Send a tear to ${place?.name ?? 'that place'}${Number(opensIn) > 0 ? `, opening in ${opensIn} minutes` : ', opening now'}? Only one tear may be sent or open over a place at a time.`}
+                    message={`Send a tear to ${place?.name ?? 'that place'} with ${chosen.map(c => c.name).join(', ')}${Number(opensIn) > 0 ? `, opening in ${opensIn} minutes` : ', opening now'}? Only one tear may be sent or open over a place at a time.`}
                     confirmLabel="Send It"
                     onConfirm={send}
                     onCancel={() => setConfirm(false)}

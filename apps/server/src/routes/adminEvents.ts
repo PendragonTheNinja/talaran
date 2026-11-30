@@ -73,8 +73,10 @@ async function tearsOverview(): Promise<{ ok: true; realms: any[]; tears: any[];
     }
     // Where a tear may open: any place but an islet (sendTear refuses those too).
     // Sent here because a moderator cannot read the admin locations list.
-    const locations = await db('locations').where({ is_accessible: true }).whereNull('islet_kind')
-        .orderBy(['region', 'name']).select('id', 'name', 'region');
+    // With the island's tier, so the card can say when a creature picked is off the island's levels.
+    const locations = await db('locations as l').leftJoin('islands as i', 'i.name', 'l.region')
+        .where('l.is_accessible', true).whereNull('l.islet_kind')
+        .orderBy(['l.region', 'l.name']).select('l.id', 'l.name', 'l.region', db.raw('coalesce(i.tier, 1) as tier'));
     return { ok: true, realms: await realmsForStaff(), tears, locations };
 }
 

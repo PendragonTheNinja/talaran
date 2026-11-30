@@ -150,3 +150,13 @@
 .ev-admin-extra-add {
     margin-top: var(--space-sm);
 }
+
+/* Send a Tear: every invader a tick box, by realm and tier (AdminTears.tsx). */
+.tear-realm { margin: 6px 0; }
+.tear-realm-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.tear-realm-head .btn { font-size: 11px; padding: 2px 8px; }
+.tear-tier { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 2px 0 2px 8px; }
+.tear-tier-label { width: 48px; font-size: 12px; color: var(--color-text-muted); }
+.tear-tier .ev-admin-check { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
+.tear-offband { color: var(--color-gold-bright); }
+.ev-admin-note .btn { font-size: 11px; padding: 2px 8px; margin-left: 6px; }

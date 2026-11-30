@@ -76,7 +76,12 @@ async function rosterFor(x: Knex | Knex.Transaction, realmIds: number[], tier: n
 // ── Sending ──────────────────────────────────────────────────────────────────
 
 export interface SendTearRequest {
-    /** One realm's key, or several to send them through one tear. */
+    /**
+     * The invaders that come through, by creature id: any of them, to any place
+     * (Nathan, 2026-11-30), whatever their realm or the island's levels.
+     */
+    creatures?: (number | string)[]
+    /** Older form: whole realms, their creatures that fit the island. Used only when no creatures are named. */
     realms?: string[] | string
     locationId?: number | string
     horde?: number | string
@@ -99,19 +104,39 @@ export type SendTearResult = { ok: true; eventId: number; opensAt: string } | { 
 /** Staff send a tear (docs/invasions-spec.md §3). The caller has checked who is asking. */
 export async function sendTear(staffId: number, req: SendTearRequest): Promise<SendTearResult> {
     try {
-        const keys = [...new Set((Array.isArray(req.realms) ? req.realms : [req.realms]).filter((k): k is string => typeof k === 'string' && !!k))]
-        if (!keys.length) throw new Refusal('Choose a realm.')
-        const realms = await db('realms').whereIn('key', keys).where({ is_active: true })
-        if (realms.length !== keys.length) throw new Refusal('One of those realms is not open to tears.')
-
         const locationId = whole(req.locationId, [1, 2 ** 31 - 1], 'The place')
         const location = await db('locations').where({ id: locationId }).first('id', 'name', 'region', 'is_accessible', 'islet_kind')
         if (!location || !location.is_accessible) throw new Refusal('No such place.')
         if (location.islet_kind) throw new Refusal('A tear cannot open on an islet.')
-
         const tier = await islandTier(db, location.region)
-        const roster = await rosterFor(db, realms.map((r: any) => r.id), tier)
-        if (!roster.length) throw new Refusal(`None of those realms has creatures for ${location.region ?? 'that island'}'s levels.`)
+
+        // The roster: the creatures staff picked, any of them, to any place
+        // (Nathan, 2026-11-30); or, in the older form, whole realms' creatures
+        // that fit the island. The realms speak for the tear (its name and
+        // lines) in the order their creatures were picked.
+        let roster: any[]
+        let realms: any[]
+        let keys: string[]
+        const picked = Array.isArray(req.creatures)
+            ? [...new Set(req.creatures.map(c => Math.floor(Number(c))).filter(n => Number.isFinite(n) && n > 0))]
+            : []
+        if (picked.length) {
+            const rows = await db('creatures').whereIn('id', picked).whereNotNull('realm_id').where({ is_active: true })
+                .select('id', 'name', 'level', 'realm_id')
+            if (rows.length !== picked.length) throw new Refusal('One of those creatures cannot come through a tear.')
+            roster = picked.map(id => rows.find((c: any) => c.id === id)!)
+            const realmIds = [...new Set(roster.map((c: any) => c.realm_id as number))]
+            const realmRows = await db('realms').whereIn('id', realmIds)
+            realms = realmIds.map(id => realmRows.find((r: any) => r.id === id)).filter(Boolean)
+            keys = realms.map((r: any) => r.key)
+        } else {
+            keys = [...new Set((Array.isArray(req.realms) ? req.realms : [req.realms]).filter((k): k is string => typeof k === 'string' && !!k))]
+            if (!keys.length) throw new Refusal('Choose at least one creature.')
+            realms = await db('realms').whereIn('key', keys).where({ is_active: true })
+            if (realms.length !== keys.length) throw new Refusal('One of those realms is not open to tears.')
+            roster = await rosterFor(db, realms.map((r: any) => r.id), tier)
+            if (!roster.length) throw new Refusal(`None of those realms has creatures for ${location.region ?? 'that island'}'s levels.`)
+        }
 
         const minutes = req.minutes == null || req.minutes === '' ? TEAR_DEFAULTS.minutes : whole(req.minutes, LIMITS.minutes, 'The length')
         const horde = req.horde == null || req.horde === '' ? (TEAR_DEFAULTS.hordeByTier[tier] ?? 250) : whole(req.horde, LIMITS.horde, 'The horde')
@@ -404,10 +429,10 @@ export async function takeFromHordeWithin(
 export async function realmsForStaff(): Promise<any[]> {
     const realms = await db('realms').orderBy('id').select('id', 'key', 'name', 'description', 'warning_line', 'open_line', 'is_active')
     const creatures = await db('creatures').whereNotNull('realm_id').where({ is_active: true })
-        .orderBy(['level', 'name']).select('realm_id', 'name', 'level')
+        .orderBy(['level', 'name']).select('id', 'realm_id', 'name', 'level')
     return realms.map((r: any) => ({
         ...r,
-        creatures: creatures.filter((c: any) => c.realm_id === r.id).map((c: any) => ({ name: c.name, level: Number(c.level), tier: tierOfLevel(Number(c.level)) })),
+        creatures: creatures.filter((c: any) => c.realm_id === r.id).map((c: any) => ({ id: c.id, name: c.name, level: Number(c.level), tier: tierOfLevel(Number(c.level)) })),
     }))
 }
 
