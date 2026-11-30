@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import type { Socket } from 'socket.io';
 import db from '../db';
 import { logger } from '../lib/logger';
+import { raiseAlert } from './staffAlerts';
 
 /**
  * The connection log (docs/anti-cheat-plan.md step 2; Nathan, 2026-11-30).
@@ -112,7 +113,39 @@ export function recordConnection(playerId: number, seen: ConnectionSeen, kind: C
             asn = COALESCE(EXCLUDED.asn, player_connections.asn),
             registered_here = player_connections.registered_here OR EXCLUDED.registered_here`,
         [playerId, seen.device, seen.ip ?? 'unknown', ipPrefix(seen.ip), seen.country, seen.userAgent, seen.asn ?? null, registered],
-    ).catch((err: unknown) => logger.warn(`connection log failed for player ${playerId} (${kind}): ${err}`));
+    ).then(() => checkBanEvasion(playerId, seen))
+        .catch((err: unknown) => logger.warn(`connection log failed for player ${playerId} (${kind}): ${err}`));
+}
+
+/**
+ * Ban evasion (Nathan, 2026-11-30): this connection's device or address has
+ * been used by an account that is banned now. Raised to staff once a day per
+ * pair (services/staffAlerts.ts); accounts staff marked as one household are
+ * left out. Never acts on the account: staff judge.
+ */
+export async function checkBanEvasion(playerId: number, seen: ConnectionSeen): Promise<void> {
+    const ip = seen.ip && seen.ip !== 'unknown' ? seen.ip : null;
+    if (!seen.device && !ip) return;
+    const banned: { id: number; username: string; by: string }[] = (await db.raw(`
+        SELECT DISTINCT b.id, b.username,
+               CASE WHEN ? <> '' AND c.device_id = ? THEN 'device' ELSE 'address' END AS by
+          FROM player_connections c
+          JOIN players b ON b.id = c.player_id
+         WHERE c.player_id <> ?
+           AND (b.is_banned OR b.banned_until > now())
+           AND ((? <> '' AND c.device_id = ?) OR (?::text IS NOT NULL AND c.ip = ?))
+           AND NOT EXISTS (
+               SELECT 1 FROM known_household_members a JOIN known_household_members h ON h.household_id = a.household_id
+                WHERE a.player_id = ? AND h.player_id = b.id)`,
+        [seen.device, seen.device, playerId, seen.device, seen.device, ip, ip, playerId])).rows;
+    if (banned.length === 0) return;
+    const me = await db('players').where({ id: playerId }).first('username');
+    const day = new Date().toISOString().slice(0, 10);
+    for (const b of banned) {
+        raiseAlert('ban_evasion', `${playerId}:${b.id}:${day}`,
+            `${me?.username ?? `#${playerId}`} connected from the same ${b.by === 'device' ? 'device' : 'IP address'} as ${b.username}, who is banned.`,
+            { playerId, detail: { bannedId: b.id, banned: b.username, by: b.by } });
+    }
 }
 
 // ── Sessions: each game connection's start and end (step 5) ────────────────
@@ -150,6 +183,7 @@ export const EVIDENCE_DAYS = {
     behaviour_events: 30,
     input_hourly: 180,
     ground_pickups: 90,
+    xp_hourly: 30,
 } as const;
 
 const EVIDENCE_TIME_COLUMN: Record<keyof typeof EVIDENCE_DAYS, string> = {
@@ -157,6 +191,7 @@ const EVIDENCE_TIME_COLUMN: Record<keyof typeof EVIDENCE_DAYS, string> = {
     behaviour_events: 'at',
     input_hourly: 'hour',
     ground_pickups: 'picked_at',
+    xp_hourly: 'hour',
 };
 
 /**

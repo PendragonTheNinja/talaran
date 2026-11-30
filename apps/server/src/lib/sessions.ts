@@ -24,6 +24,7 @@ import { afterCommit } from './afterCommit';
 import { realtimeServer } from './realtime';
 import type { JwtPayload } from '../types';
 import { GUEST_TOKEN_SECONDS } from '../services/guest';
+import { staffOnlyMode } from '../services/serverFlags';
 
 const SESSION_CACHE_MS = 30_000;
 
@@ -36,6 +37,8 @@ interface SessionRow {
     banned_until: Date | null;
     is_guest: boolean;
     guest_expires_at: Date | null;
+    /** An admin or a moderator: let in while staff-only mode is on. */
+    is_staff: boolean;
 }
 
 const cache = new Map<number, { row: SessionRow | null; at: number }>();
@@ -45,7 +48,7 @@ async function loadSessionRow(playerId: number): Promise<SessionRow | null> {
     if (hit && Date.now() - hit.at < SESSION_CACHE_MS) return hit.row;
 
     const row = await db('players')
-        .select('token_version', 'is_banned', 'banned_until', 'is_guest', 'guest_expires_at')
+        .select('token_version', 'is_banned', 'banned_until', 'is_guest', 'guest_expires_at', 'is_admin', 'is_mod')
         .where({ id: playerId })
         .first();
     const value: SessionRow | null = row
@@ -55,6 +58,7 @@ async function loadSessionRow(playerId: number): Promise<SessionRow | null> {
             banned_until: row.banned_until ? new Date(row.banned_until) : null,
             is_guest: !!row.is_guest,
             guest_expires_at: row.guest_expires_at ? new Date(row.guest_expires_at) : null,
+            is_staff: !!row.is_admin || !!row.is_mod,
         }
         : null;
     cache.set(playerId, { row: value, at: Date.now() });
@@ -119,7 +123,7 @@ export async function endSessions(
 
 export type SessionVerdict =
     | { ok: true }
-    | { ok: false; status: 401 | 403; error: string; reason: string };
+    | { ok: false; status: 401 | 403 | 503; error: string; reason: string };
 
 /**
  * Is this verified token still a live session?
@@ -151,6 +155,13 @@ export async function checkSession(
 
     if (row.is_banned || (row.banned_until && row.banned_until.getTime() > Date.now())) {
         return { ok: false, status: 401, error: 'This account is banned.', reason: 'banned' };
+    }
+
+    // Staff-only mode (services/serverFlags.ts): everyone but staff waits.
+    // 503, not 401: the session is fine and the page keeps it.
+    const closed = staffOnlyMode();
+    if (closed.on && !row.is_staff) {
+        return { ok: false, status: 503, error: closed.message, reason: 'staff_only' };
     }
 
     // A guest deadline is set once, at creation, and never moves. See the note

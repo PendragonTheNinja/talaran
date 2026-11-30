@@ -14,7 +14,8 @@ import { setUpNewPlayerWithin } from '../services/newPlayer';
 import { namesRefusal } from '../services/wordFilter';
 import { noteDeed } from '../services/chronicle';
 import { sendVerification, sendVerificationLater, verifyEmail } from '../services/emailVerification';
-import { recordConnection, seenFromRequest } from '../services/connections';
+import { recordConnection, seenFromRequest, checkBanEvasion } from '../services/connections';
+import { staffOnlyMode } from '../services/serverFlags';
 import { deviceRefusalWithin, inboxTaken, isThrowawayEmail, recordRegistrationWithin, THROWAWAY_EMAIL } from '../services/accountLinks';
 
 /** A refusal from inside an account's transaction: thrown so it rolls back (CLAUDE.md §4.3). */
@@ -24,9 +25,18 @@ const router = Router();
 
 const RULES_REFUSAL = 'Please tick the box to agree to the rules.';
 
+/** Staff-only mode (services/serverFlags.ts) answers every way in for non-staff. */
+function closedToPlayers(res: Response): boolean {
+  const closed = staffOnlyMode();
+  if (!closed.on) return false;
+  res.status(503).json({ error: closed.message, reason: 'staff_only' });
+  return true;
+}
+
 // Register
 router.post('/register', async (req: Request, res: Response) => {
   const { username, password } = req.body;
+  if (closedToPlayers(res)) return;
 
   if (!username || !req.body.email || !password) {
     res.status(400).json({ error: 'Username, email, and password are required' });
@@ -111,6 +121,8 @@ router.post('/register', async (req: Request, res: Response) => {
     });
 
     const token = await issueSession(player.id)
+    // A new account on a banned owner's device or address (services/connections.ts).
+    checkBanEvasion(player.id, seen).catch((err) => logger.warn(`ban evasion check failed: ${err}`));
     // The link that proves the inbox; the answer does not wait on the mail.
     sendVerificationLater(player.id);
 
@@ -171,6 +183,10 @@ router.post('/login', async (req: Request, res: Response) => {
     // Noted before the ban checks: a banned account's owner trying to get back
     // in shows the device and address they are on now (services/connections.ts).
     recordConnection(player.id, seenFromRequest(req), 'login');
+
+    // Staff-only mode: staff in, everyone else told why (after the password,
+    // so the message is no clue to who is staff).
+    if (!player.is_admin && !(player as any).is_mod && closedToPlayers(res)) return;
 
     if (player.is_banned) {
       res.status(403).json({ error: 'This account has been permanently banned.' });
@@ -344,6 +360,7 @@ router.post('/verify-email/resend', requireAuth, async (req: AuthRequest, res: R
 // password, no username to pick. This is the whole answer to "I am not
 // signing up to find out whether your game is any good".
 router.post('/guest', async (req: Request, res: Response) => {
+  if (closedToPlayers(res)) return;
   try {
     const guest = await createGuest();
     if (!guest) {
@@ -501,6 +518,7 @@ router.post('/upgrade', requireAuthToClaim, async (req: AuthRequest, res: Respon
     );
 
     const token = await issueSession(playerId);
+    checkBanEvasion(playerId, seen).catch((err) => logger.warn(`ban evasion check failed: ${err}`));
     sendVerificationLater(playerId);
 
     res.json({ token, player: { id: playerId, username: name.value, email, is_guest: false } });

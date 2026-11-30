@@ -267,7 +267,8 @@ export async function checkQuestCompletion(playerId: number, questId: number): P
         const granted = await grantQuestItems(playerId, quest.reward_items, trx);
 
         for (const award of questXpAwards(quest)) {
-            await awardXp(playerId, award.skill, award.xp, trx);
+            // A reward, not an hour's work: left out of the impossible-rate check.
+            await awardXp(playerId, award.skill, award.xp, trx, { countsForRate: false });
         }
 
         const gold = Number(quest.reward_gold ?? 0);

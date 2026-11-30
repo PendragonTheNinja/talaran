@@ -13,6 +13,8 @@ import { pushToPlayer } from '../lib/realtime';
 import { namesRefusal, cleanPublicText, FilterRefusal } from './wordFilter'
 import { SERVER_ERROR } from '../lib/serviceResult';
 import { buffedSeconds, skillForWork } from './buffs';
+import { afterCommit } from '../lib/afterCommit';
+import { noteShopDeal } from './muleWatch';
 
 // Player Shops (docs/marketplace-spec.md §4).
 //
@@ -906,6 +908,8 @@ export async function buyFromShop(
                 shop_id: listing.shopId, item_id: locked.item_id, direction: 'sale',
                 quantity: qty, unit_price: unitPrice, gross, tax, counterparty_player_id: buyerId,
             });
+            // Value moved one way, for staff (services/muleWatch.ts).
+            afterCommit(trx, () => { void noteShopDeal(listing.ownerId, buyerId, locked.item_id, qty, gross); });
             // A sale this large is told in the tidings, of the shop's keeper.
             if (gross >= SHOP_BIG_SALE_GOLD) {
                 noteDeed(trx, { kind: 'shop_big_sale', playerId: listing.ownerId, subject: listing.itemName, data: { item: listing.itemName, n: qty, gold: gross } });
@@ -1040,6 +1044,7 @@ export async function sellToShop(
                 shop_id: order.shopId, item_id: locked.item_id, direction: 'purchase',
                 quantity: take, unit_price: unitPrice, gross, tax, counterparty_player_id: sellerId,
             });
+            afterCommit(trx, () => { void noteShopDeal(sellerId, order.ownerId, locked.item_id, take, gross); });
 
             const short = take < qty ? ` They only wanted ${outstanding.toLocaleString()}.` : '';
             return {

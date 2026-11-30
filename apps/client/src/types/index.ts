@@ -11,6 +11,9 @@ export interface Player {
   can_moderate_forum?: boolean
   /** A real account that has not confirmed its email yet (server lib/trust.ts). */
   needs_email_verification?: boolean
+  /** Staff: admins and moderators see staff alerts (StaffAlertToast.tsx). */
+  is_admin?: boolean
+  is_mod?: boolean
 }
 
 export interface PlayerSkill {

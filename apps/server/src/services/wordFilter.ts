@@ -1,6 +1,7 @@
 import db from '../db'
 import { logger } from '../lib/logger'
 import { compileFilter, filterText, nameRefusal, type CompiledFilter, type FilterResult, type FilterWord } from '../lib/wordFilter'
+import { raiseAlert } from './staffAlerts'
 
 // The language filter's list, kept in memory (lib/wordFilter.ts does the
 // matching). Re-read once a minute, so a word added in the admin content
@@ -57,6 +58,8 @@ export const SLUR_REFUSAL = 'That was not sent. Words like that are not allowed 
 export async function flagSlur(playerId: number, place: string, text: string, matched: string[]): Promise<void> {
     try {
         await db('filter_flags').insert({ player_id: playerId, place, text: text.slice(0, 4000), matched: matched.join(', ').slice(0, 200) })
+        // Staff online hear of it at once (services/staffAlerts.ts).
+        raiseAlert('slur', `${playerId}:${Date.now()}`, `A slur was stopped in ${place}: "${text.slice(0, 200)}"`, { playerId, detail: { place, matched } })
         logger.warn(`[filter] stopped a slur from player ${playerId} in ${place}`)
     } catch (err) {
         logger.error(`[filter] could not record a flag: ${err}`)

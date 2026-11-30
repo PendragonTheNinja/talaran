@@ -1,0 +1,11 @@
+/* ReportPlayer.tsx: above the profile it is opened from. */
+.report-overlay { z-index: 700; }
+.report-reasons { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; text-align: left; }
+.report-reason { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 15px; }
+.report-note { width: 100%; box-sizing: border-box; resize: vertical; font-size: 14px; }
+.report-error { color: #e66; font-size: 13px; }
+.profile-report-btn {
+    background: none; border: none; color: var(--color-text-muted); cursor: pointer;
+    font-size: 13px; text-decoration: underline; padding: 4px 0; align-self: flex-start;
+}
+.profile-report-btn:hover { color: var(--color-text-base); }

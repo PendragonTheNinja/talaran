@@ -7,6 +7,7 @@ import { logger } from '../lib/logger';
 import { getGold, lockPlayersInOrder, transferGoldWithin } from '../services/gold';
 import { pushToPlayer } from '../lib/realtime';
 import { isTradingPlace, tradingPlaces } from '../services/islands';
+import { noteTrade } from '../services/muleWatch';
 
 const router = Router();
 
@@ -581,6 +582,8 @@ router.post('/accept', requireAuth, requireTrusted, async (req: AuthRequest, res
             pushToPlayer(player1Id, 'trade_completed', {});
             pushToPlayer(player2Id, 'trade_completed', {});
             logger.info(`Trade ${tradeId} completed between ${player1Id} and ${player2Id}`);
+            // Value moved one way, for staff (services/muleWatch.ts).
+            void noteTrade(tradeId);
         }
 
         res.json({ success: true });

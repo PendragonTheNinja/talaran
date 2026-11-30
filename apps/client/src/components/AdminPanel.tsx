@@ -16,6 +16,8 @@ import AdminEvents from './AdminEvents'
 import AdminTears from './AdminTears'
 import AdminAntiCheat, { PlayerInvestigation } from './AdminAntiCheat'
 import AdminCountdown from './AdminCountdown'
+import AdminStaff from './AdminStaff'
+import PlayerStaffSection from './PlayerStaffSection'
 import { avatarSrc } from '../lib/avatar'
 import './AdminPanel.css'
 import ErrorLine from './ErrorLine'
@@ -77,7 +79,7 @@ interface AdminPanelProps {
 }
 
 export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPanelProps) {
-    const [mainTab, setMainTab] = useState<'players' | 'content' | 'balance' | 'manual' | 'events' | 'chronicle' | 'polls' | 'quests' | 'islets' | 'tears' | 'watch'>('players')
+    const [mainTab, setMainTab] = useState<'players' | 'content' | 'balance' | 'manual' | 'events' | 'chronicle' | 'polls' | 'quests' | 'islets' | 'tears' | 'watch' | 'staff'>('players')
     // A moderator with can_investigate gets the Watch tab (routes/adminAntiCheat.ts).
     const [investigates, setInvestigates] = useState(false)
     useEffect(() => {
@@ -435,9 +437,10 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
             <div className="admin-header">
                 <div className="admin-header-main">
                     <h3 className="gold-text">Admin Panel</h3>
-                    {!isAdmin && (runsEvents || investigates) && (
+                    {!isAdmin && isMod && (
                         <div className="admin-tabs">
                             <button className={`admin-tab ${mainTab === 'players' ? 'active' : ''}`} onClick={() => setMainTab('players')}>Players</button>
+                            <button className={`admin-tab ${mainTab === 'staff' ? 'active' : ''}`} onClick={() => setMainTab('staff')}>Staff</button>
                             {runsEvents && <button className={`admin-tab ${mainTab === 'tears' ? 'active' : ''}`} onClick={() => setMainTab('tears')}>Invasions</button>}
                             {investigates && <button className={`admin-tab ${mainTab === 'watch' ? 'active' : ''}`} onClick={() => setMainTab('watch')}>Watch</button>}
                         </div>
@@ -504,6 +507,12 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                             >
                                 Watch
                             </button>
+                            <button
+                                className={`admin-tab ${mainTab === 'staff' ? 'active' : ''}`}
+                                onClick={() => setMainTab('staff')}
+                            >
+                                Staff
+                            </button>
                         </div>
                     )}
                 </div>
@@ -527,7 +536,8 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
             mainTab === 'polls' ? <AdminCrier /> :
             mainTab === 'quests' ? <AdminQuests /> :
             mainTab === 'islets' ? <AdminIsletNames /> :
-            mainTab === 'watch' ? <AdminAntiCheat onOpenPlayer={(id) => { setMainTab('players'); loadPlayer(id) }} /> : (
+            mainTab === 'watch' ? <AdminAntiCheat onOpenPlayer={(id) => { setMainTab('players'); loadPlayer(id) }} /> :
+            mainTab === 'staff' ? <AdminStaff isAdmin={isAdmin} onOpenPlayer={(id) => { setMainTab('players'); loadPlayer(id) }} /> : (
             <div className={`admin-body admin-view-${view}`}>
                 {/* On a phone the player list and a player's page take turns (MobileShell.css). */}
                 {/* Sidebar */}
@@ -955,6 +965,7 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                             </div>
 
                             {/* Connections, linked accounts, and behaviour (routes/adminAntiCheat.ts). */}
+                            {selectedPlayer && <PlayerStaffSection key={`staff-${selectedPlayer.id}`} playerId={selectedPlayer.id} isAdmin={isAdmin} />}
                             {selectedPlayer && <PlayerInvestigation key={selectedPlayer.id} playerId={selectedPlayer.id} onOpenPlayer={loadPlayer} />}
 
                             {/* The language filter's automatic warnings: every time it changed their words. */}

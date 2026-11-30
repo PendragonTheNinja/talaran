@@ -5,7 +5,9 @@ import { failureStatus } from '../lib/serviceResult';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { logger } from '../lib/logger';
 import { REPEAT_WARNINGS_PER_WEEK } from '../services/wordFilter';
-import { xpForLevel, levelFromXp } from '../services/xp';
+import { staffSetXpWithin } from '../services/xp';
+import { addItemToInventoryWithin, notifyInventoryChanged } from '../services/inventory';
+import { logStaffAction } from '../services/staffLog';
 import { sendSystemMessage } from './messages';
 import { creditGold, debitGold } from '../services/gold';
 import { adminAdjustTalers } from '../services/talers';
@@ -248,6 +250,7 @@ router.post('/announce', requireAuth, async (req: AuthRequest, res: Response) =>
         // Also emit as a banner
         pushToAll('server_announcement', { message: message.trim() });
 
+        await logStaffAction(playerId, null, 'announce', { message: message.trim() });
         logger.info(`Server announcement by ${player.username}: ${message.trim()}`);
         res.json({ success: true });
     } catch (err) {
@@ -301,6 +304,7 @@ router.post('/warn', requireAuth, async (req: AuthRequest, res: Response) => {
             );
         }
 
+        await logStaffAction(staff.id, target.id, 'warn', { strike: strikeNumber, reason: reason ?? null });
         logger.info(`${staff.username} warned ${target.username} (strike ${strikeNumber}): ${reason}`);
         res.json({ success: true, strikeNumber });
     } catch (err) {
@@ -356,6 +360,7 @@ router.post('/teleport', requireAuth, async (req: AuthRequest, res: Response) =>
         // Tell their client to reload into the new location.
         pushToPlayer(targetId, 'force_refresh');
 
+        await logStaffAction(staff.id, target.id, 'teleport', { to: location.name });
         logger.info(`${staff.username} teleported ${target.username} to ${location.name}`);
         res.json({ success: true, message: `Moved ${target.username} to ${location.name}.` });
     } catch (err) {
@@ -399,16 +404,12 @@ router.post('/give-item', requireAuth, async (req: AuthRequest, res: Response) =
         const item = await db('items').where({ id: itemId }).first();
         if (!item) { res.status(404).json({ error: 'Item not found.' }); return; }
 
-        const existing = await db('player_inventory')
-            .where({ player_id: targetId, item_id: itemId }).first();
-        if (existing) {
-            await db('player_inventory')
-                .where({ player_id: targetId, item_id: itemId })
-                .increment('quantity', qty);
-        } else {
-            await db('player_inventory')
-                .insert({ player_id: targetId, item_id: itemId, quantity: qty });
-        }
+        // One atomic upsert (CLAUDE.md §4 rule 13), logged in the same transaction.
+        await db.transaction(async (trx) => {
+            await addItemToInventoryWithin(trx, target.id, item.id, qty);
+            await logStaffAction(playerId, target.id, 'give_item', { item: item.name, quantity: qty }, trx);
+        });
+        notifyInventoryChanged(target.id);
 
         logger.info(`${staff.username} gave ${qty}x ${item.name} to ${target.username}`);
         res.json({ success: true, message: `Gave ${qty}× ${item.name} to ${target.username}.` });
@@ -448,27 +449,16 @@ router.post('/grant-xp', requireAuth, async (req: AuthRequest, res: Response) =>
         const skill = await db('skills').where({ id: skillId }).first();
         if (!skill) { res.status(404).json({ error: 'Skill not found.' }); return; }
 
-        const existing = await db('player_skills')
-            .where({ player_id: targetId, skill_id: skillId }).first();
-        const currentXp = existing ? parseInt(existing.xp.toString()) : 0;
+        if (mode === 'setLevel' && (value < 1 || value > 100)) { res.status(400).json({ error: 'Level must be between 1 and 100.' }); return; }
 
-        let newXp: number;
-        if (mode === 'setLevel') {
-            if (value < 1 || value > 99) { res.status(400).json({ error: 'Level must be between 1 and 99.' }); return; }
-            newXp = xpForLevel(value);
-        } else {
-            newXp = Math.max(0, currentXp + value);
-        }
-
-        if (existing) {
-            await db('player_skills')
-                .where({ player_id: targetId, skill_id: skillId })
-                .update({ xp: newXp });
-        } else {
-            await db('player_skills').insert({ player_id: targetId, skill_id: skillId, xp: newXp });
-        }
-
-        const newLevel = levelFromXp(newXp);
+        // Through the XP module (services/xp.ts staffSetXpWithin), not a bare
+        // write: up is a staff grant through awardXp, down is relative and
+        // locked, and the staff log commits with it.
+        const { xp: newXp, level: newLevel } = await db.transaction(async (trx) => {
+            const result = await staffSetXpWithin(trx, target.id, skill.id, mode === 'setLevel' ? 'setLevel' : 'add', value);
+            await logStaffAction(playerId, target.id, 'grant_xp', { skill: skill.name, mode: mode === 'setLevel' ? 'setLevel' : 'add', value, xp: result.xp, level: result.level }, trx);
+            return result;
+        });
         logger.info(`${staff.username} set ${target.username}'s ${skill.name} to ${newXp} xp (level ${newLevel})`);
         res.json({
             success: true,
@@ -539,6 +529,7 @@ router.post('/grant-currency', requireAuth, async (req: AuthRequest, res: Respon
             balance = result.balance;
         }
 
+        await logStaffAction(staff.id, target.id, value > 0 ? 'grant_currency' : 'take_currency', { currency, amount: value, balance });
         logger.info(`${staff.username} ${verb} ${Math.abs(value)} ${label} ${value > 0 ? 'to' : 'from'} ${target.username}`);
         res.json({
             success: true,
@@ -625,6 +616,7 @@ router.post('/mute', requireAuth, async (req: AuthRequest, res: Response) => {
             `Your account has received a ${type === 'chat' ? 'chat mute' : 'forum ban'}.\n\nReason: ${reason || 'No reason given.'}\n\nDuration: ${durationHours ? formatDuration(durationHours) : 'Permanent'}`
         );
 
+        await logStaffAction(staff.id, target.id, type === 'chat' ? 'chat_mute' : 'forum_ban', { hours: durationHours ?? null, reason: reason ?? null });
         logger.info(`${staff.username} muted ${target.username} (${type}, ${formatDuration(durationHours)} || 'permanent'}h): ${reason}`);
         res.json({ success: true });
     } catch (err) {
@@ -688,6 +680,7 @@ router.post('/ban', requireAuth, async (req: AuthRequest, res: Response) => {
                 : `You have been permanently banned. Reason: ${reason || 'No reason given.'}`,
         });
 
+        await logStaffAction(staff.id, target.id, 'ban', { hours: durationHours ?? null, reason: reason ?? null });
         logger.info(`${staff.username} banned ${target.username} (${formatHours(durationHours) || 'permanent'}h): ${reason}`);
         res.json({ success: true });
     } catch (err) {
@@ -736,6 +729,7 @@ router.post('/avatar', requireAuth, async (req: AuthRequest, res: Response) => {
         }
 
         const staff = await db('players').where({ id: staffId }).select('username').first();
+        await logStaffAction(staffId, Number(targetId), `avatar_${action}`, { reason: reason ?? null });
         logger.info(`${staff?.username} avatar ${action} on ${target.username}: ${reason || 'no reason'}`);
         res.json({ success: true });
     } catch (err) {
@@ -767,6 +761,7 @@ router.post('/unban', requireAuth, async (req: AuthRequest, res: Response) => {
             forgetSession(targetId);
         }
 
+        await logStaffAction(staff.id, Number(targetId), `lift_${type}`, {});
         logger.info(`${staff.username} unbanned ${targetId} (${type})`);
         res.json({ success: true });
     } catch (err) {
@@ -793,6 +788,7 @@ router.post('/name-revert', requireAuth, async (req: AuthRequest, res: Response)
             res.status(failureStatus(result.error)).json({ error: result.error });
             return;
         }
+        await logStaffAction(staffId, targetId, 'name_revert', { name: result.name });
         res.json({ success: true, name: result.name });
     } catch (err) {
         logger.error(`name-revert error: ${err}`);
@@ -830,6 +826,7 @@ router.post('/mod-permissions', requireAuth, async (req: AuthRequest, res: Respo
             .onConflict(['player_id'])
             .merge();
 
+        await logStaffAction(staff.id, target.id, 'mod_permissions', chosen);
         logger.info(`${staff.username} updated mod permissions for ${target.username}`);
         res.json({ success: true });
     } catch (err) {
@@ -848,6 +845,7 @@ router.post('/message', requireAuth, async (req: AuthRequest, res: Response) => 
         }
 
         await sendSystemMessage(targetId, subject, body);
+        await logStaffAction(staffId, Number(targetId) || null, 'message', { subject: String(subject ?? '').slice(0, 200) });
         res.json({ success: true });
     } catch (err) {
         res.status(500).json({ error: 'Server error' });
@@ -894,7 +892,8 @@ router.post('/filter-flags/:id/review', requireAuth, async (req: AuthRequest, re
         const staffId = req.player!.playerId;
         if (!await hasPermission(staffId, 'can_moderate_chat')) { res.status(403).json({ error: 'No permission.' }); return; }
         const id = Math.floor(Number(req.params.id));
-        await db('filter_flags').where({ id }).whereNull('reviewed_at').update({ reviewed_at: db.fn.now(), reviewed_by: staffId });
+        const [flag] = await db('filter_flags').where({ id }).whereNull('reviewed_at').update({ reviewed_at: db.fn.now(), reviewed_by: staffId }).returning('player_id');
+        if (flag) await logStaffAction(staffId, Number(flag.player_id), 'review_slur_flag', { flagId: id });
         res.json({ success: true });
     } catch (err) {
         logger.error(`Filter flag review error: ${err}`);

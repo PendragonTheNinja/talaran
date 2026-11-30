@@ -1,0 +1,12 @@
+/* StaffAlertToast.tsx: staff only, bottom right, above the game. */
+.staff-alert-stack {
+    position: fixed; right: 16px; bottom: 16px; z-index: 9995;
+    display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px));
+}
+.staff-alert {
+    background: var(--color-bg-raised); border: 1px solid #a33; border-radius: var(--radius-md, 6px);
+    padding: 8px 10px; font-size: 13px; color: var(--color-text-base); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    display: flex; flex-direction: column; gap: 4px;
+}
+.staff-alert-head { display: flex; justify-content: space-between; align-items: center; color: #e66; }
+.staff-alert-x { background: none; border: none; color: var(--color-text-muted); font-size: 18px; cursor: pointer; line-height: 1; }

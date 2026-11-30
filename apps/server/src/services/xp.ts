@@ -7,6 +7,8 @@ import { applyEventBonus } from './worldEvents';
 import { guildCompanionBonus, noteGuildXp } from './guildCompanions';
 import { afterCommit } from '../lib/afterCommit';
 import { noteDeed, LEVEL_MILESTONES, TOTAL_LEVEL_STEP } from './chronicle';
+import { activeXpPerHour } from '../lib/xpRates';
+import { raiseAlert } from './staffAlerts';
 
 // XP curve — one formula, no branches. Derivation + rate ladder: docs/xp-rebalance.md
 //
@@ -128,7 +130,28 @@ export interface AwardXpOptions {
      * and time passing is never what an event rewards.
      */
     eventBonus?: boolean
+    /**
+     * False for XP given rather than worked for this hour: a quest's reward,
+     * or staff granting it. It still lands; it is left out of xp_hourly, so it
+     * never reads as an impossible rate.
+     */
+    countsForRate?: boolean
+    /**
+     * Staff granting XP (routes/admin.ts grant-xp): no event or guild bonus,
+     * not in xp_hourly, and not in lifetime XP earned, which is a measure of
+     * work done (the wipe's Alpha Pioneer line reads it).
+     */
+    staffGrant?: boolean
 }
+
+/**
+ * An hour's XP in one skill above this many times the best a skill pays at
+ * the player's level is raised to staff (services/staffAlerts.ts). The best
+ * rates run about 1.8 times the band (finished goods), and a world event or a
+ * harvest of many fields can lift an hour further, so three is a line real
+ * play does not cross.
+ */
+export const IMPOSSIBLE_XP_FACTOR = 3;
 
 export async function awardXp(
     playerId: number,
@@ -162,11 +185,12 @@ export async function awardXp(
     // A live world event for this skill where the player stands raises it
     // (services/worldEvents.ts). Here, in the one XP writer, so every skill is
     // covered and none can forget to ask.
-    if (skillName && opts.eventBonus !== false) xp = await applyEventBonus(playerId, skillName, xp, x, opts.units ?? 1);
+    const bonuses = opts.eventBonus !== false && !opts.staffGrant;
+    if (skillName && bonuses) xp = await applyEventBonus(playerId, skillName, xp, x, opts.units ?? 1);
 
     // Working beside a guildmate (services/guildCompanions.ts): 1%, exact on
     // average. Not for time passing, which no one does beside anyone.
-    if (skillName && opts.eventBonus !== false) {
+    if (skillName && bonuses) {
         const extra = await guildCompanionBonus(playerId, xp, x);
         if (extra > 0) {
             xp += extra;
@@ -191,7 +215,27 @@ export async function awardXp(
     // counter drifted below the sum of the player's skills, and "The Million"
     // sat still while the Skills page climbed past it. Anything that awards XP
     // comes through this function, so anything that awards XP now counts.
-    await incrementStats(playerId, { total_xp_earned: xp }, x);
+    if (!opts.staffGrant) await incrementStats(playerId, { total_xp_earned: xp }, x);
+
+    // This hour's XP in this skill (xp_hourly), and the impossible-rate check
+    // (docs/anti-cheat-plan.md). Kept EVIDENCE_DAYS.xp_hourly days.
+    if (opts.countsForRate !== false && !opts.staffGrant) {
+        const [hour] = await x('xp_hourly')
+            .insert({ player_id: playerId, skill_id: skillId, hour: x.raw(`date_trunc('hour', now())`), xp })
+            .onConflict(['player_id', 'skill_id', 'hour'])
+            .merge({ xp: x.raw('xp_hourly.xp + excluded.xp') })
+            .returning(['xp', 'hour']);
+        const level = levelFromXp(total);
+        const ceiling = activeXpPerHour(level) * IMPOSSIBLE_XP_FACTOR;
+        if (Number(hour?.xp) > ceiling) {
+            const hourXp = Number(hour.xp);
+            const at = new Date(hour.hour).toISOString().slice(0, 13);
+            const name = skillName ?? `skill ${skillId}`;
+            afterCommit(x, () => raiseAlert('impossible_xp', `${playerId}:${skillId}:${at}`,
+                `${hourXp.toLocaleString()} ${name} XP in one hour, at level ${level}: over ${IMPOSSIBLE_XP_FACTOR} times the most the skill pays (${Math.round(activeXpPerHour(level)).toLocaleString()} an hour).`,
+                { playerId, detail: { skill: name, hourXp, level, hour: at } }));
+        }
+    }
 
     if (!skillName) return;
 
@@ -328,4 +372,36 @@ export function xpTableSummary(): { level: number; totalXp: number }[] {
     summary.push({ level, totalXp: xpForLevel(level) });
   }
   return summary;
+}
+/**
+ * Staff setting or granting XP (routes/admin.ts grant-xp; Nathan, 2026-11-30):
+ * 'add' adds `value` XP (negative takes it away, never below 0), 'setLevel'
+ * puts the skill at the start of a level, up or down. Up goes through awardXp
+ * as a staff grant (no bonuses, not counted as work); down is the one other
+ * write to player_skills, here in the XP module, relative and under a lock.
+ * Run inside the transaction that logs it.
+ */
+export async function staffSetXpWithin(
+    trx: Knex.Transaction,
+    playerId: number,
+    skillId: number,
+    mode: 'add' | 'setLevel',
+    value: number,
+): Promise<{ xp: number; level: number }> {
+    await trx('player_skills').insert({ player_id: playerId, skill_id: skillId, xp: 0 }).onConflict(['player_id', 'skill_id']).ignore();
+    const row = await trx('player_skills').where({ player_id: playerId, skill_id: skillId }).forUpdate().first('xp');
+    const current = Number(row?.xp ?? 0);
+    const target = mode === 'setLevel' ? xpForLevel(value) : Math.max(0, current + value);
+    const delta = target - current;
+    if (delta > 0) {
+        await awardXp(playerId, skillId, delta, trx, { staffGrant: true });
+    } else if (delta < 0) {
+        await trx('player_skills').where({ player_id: playerId, skill_id: skillId })
+            .update({ xp: trx.raw('greatest(0, xp + ?)', [delta]) });
+        const skillName = await skillNameById(skillId, trx);
+        pushToPlayerAfterCommit(trx, playerId, 'skill_xp_changed', {
+            skillName, xp: target, level: levelFromXp(target), delta, leveledUp: false,
+        });
+    }
+    return { xp: target, level: levelFromXp(target) };
 }

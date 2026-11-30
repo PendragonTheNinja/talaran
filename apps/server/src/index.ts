@@ -62,6 +62,12 @@ import adminIsletNamesRoutes from './routes/adminIsletNames';
 import adminAntiCheatRoutes from './routes/adminAntiCheat';
 import countdownRoutes from './routes/countdown';
 import { startCountdownSweep } from './services/countdown';
+import { logMutations } from './services/staffLog';
+import { holdGate } from './services/tradeHold';
+import { loadServerFlags } from './services/serverFlags';
+import { startItemCensus } from './services/itemCensus';
+import reportRoutes from './routes/reports';
+import adminStaffRoutes from './routes/adminStaff';
 import crierRoutes from './routes/crier';
 import journalRoutes from './routes/journal';
 import museumRoutes from './routes/museum';
@@ -263,35 +269,37 @@ app.use('/api/news', newsRoutes);
 // Public: the manual must render for logged-out visitors.
 app.use('/api/manual', manualRoutes);
 app.use('/api/highscores', highscoresRoutes);
-app.use('/api/ground-items', groundItemsRoutes);
-app.use('/api/admin/content', adminContentRoutes);
-app.use('/api/admin/manual', adminManualRoutes);
-app.use('/api/admin/events', adminEventsRoutes);
-app.use('/api/admin/chronicle', adminChronicleRoutes);
-app.use('/api/admin/crier', adminCrierRoutes);
-app.use('/api/admin/quests', adminQuestsRoutes);
-app.use('/api/admin/islet-names', adminIsletNamesRoutes);
-app.use('/api/admin/anticheat', adminAntiCheatRoutes);
-app.use('/api/countdown', countdownRoutes);
+app.use('/api/ground-items', holdGate(/^\/drop$/), groundItemsRoutes);
+app.use('/api/admin/content', logMutations('content'), adminContentRoutes);
+app.use('/api/admin/manual', logMutations('manual'), adminManualRoutes);
+app.use('/api/admin/events', logMutations('events'), adminEventsRoutes);
+app.use('/api/admin/chronicle', logMutations('chronicle'), adminChronicleRoutes);
+app.use('/api/admin/crier', logMutations('polls'), adminCrierRoutes);
+app.use('/api/admin/quests', logMutations('quests'), adminQuestsRoutes);
+app.use('/api/admin/islet-names', logMutations('islet_names'), adminIsletNamesRoutes);
+app.use('/api/admin/anticheat', logMutations('anticheat'), adminAntiCheatRoutes);
+app.use('/api/countdown', logMutations('countdown'), countdownRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/admin/staff', logMutations('staff'), adminStaffRoutes);
 app.use('/api/crier', crierRoutes);
 app.use('/api/journal', journalRoutes);
 app.use('/api/museum', museumRoutes);
 app.use('/api/talers', talersRoutes);
 app.use('/api/paddle', paddleWebhookRoutes);
-app.use('/api/store', storeRoutes);
+app.use('/api/store', holdGate(/^\/gift$/), storeRoutes);
 app.use('/api/talar', talarRoutes);
 app.use('/api/church', churchRoutes);
 app.use('/api/marketplace', marketplaceRoutes);
-app.use('/api/shops', shopRoutes);
+app.use('/api/shops', holdGate(), shopRoutes);
 app.use('/api/palettes', paletteRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/push', pushRoutes);
-app.use('/api/guild-hall', guildHallRoutes);
+app.use('/api/guild-hall', holdGate(), guildHallRoutes);
 app.use('/api/boats', boatRoutes);
-app.use('/api/hires', hireRoutes);
+app.use('/api/hires', holdGate(), hireRoutes);
 app.use('/api/voyages', voyageRoutes);
-app.use('/api/trades', tradeRoutes);
+app.use('/api/trades', holdGate(), tradeRoutes);
 app.use('/api/quests', questRoutes);
 app.use('/api/npcs', npcRoutes);
 app.use('/api/hunting', huntingRoutes);
@@ -427,6 +435,10 @@ io.on('connection', (socket) => {
     // Counts as on screen until the page says otherwise (lib/pageVisibility.ts).
     setPageVisibility(socket.id, playerId, true);
     markOnline(playerId);   // second presence signal; see lib/presence.ts
+    // Staff hear staff alerts at once (services/staffAlerts.ts).
+    db('players').where({ id: playerId }).first('is_admin', 'is_mod')
+      .then((p) => { if (p?.is_admin || p?.is_mod) socket.join('staff'); })
+      .catch(() => { /* alerts still wait in the admin panel */ });
     noteInput(playerId);    // opening the game is input (services/idleLogout.ts)
     // Away on an islet past the grace: home to port before last_seen is
     // stamped (services/voyages.ts; nobody is stranded).
@@ -603,9 +615,15 @@ if (require.main === module) {
   startInventoryNotices();
   startPushNotifications();
 
+  startItemCensus();
+
+  // Staff-only mode is read before the doors open (services/serverFlags.ts):
+  // switched on before a restart, it must hold from the first request.
   const PORT = process.env.PORT || 3000;
-  server.listen(PORT, () => {
-    logger.info(`Talaran server running on port ${PORT}`);
+  void loadServerFlags().finally(() => {
+    server.listen(PORT, () => {
+      logger.info(`Talaran server running on port ${PORT}`);
+    });
   });
 
   // Take weekly snapshot on startup if not taken this week

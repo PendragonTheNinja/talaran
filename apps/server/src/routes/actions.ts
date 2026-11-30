@@ -10,6 +10,7 @@ import { botCheckGate, issueBotCheck } from '../services/botCheck';
 import { endFightIfAny } from '../services/combatFights';
 import { pushToPlayer } from '../lib/realtime';
 import { inputMsFrom, noteBehaviour } from '../services/behaviour';
+import { raiseAlert } from '../services/staffAlerts';
 
 const router = Router();
 
@@ -206,6 +207,23 @@ const handleBotCheckAnswer = async (req: AuthRequest, res: Response) => {
 router.post('/bot-check', requireAuth, handleBotCheckAnswer);
 // Back-compat alias so sessions open since before the deploy don't 404 on the removed idle route.
 router.post('/bot-check/idle', requireAuth, handleBotCheckAnswer);
+
+// A decoy (docs/anti-cheat-plan.md; Nathan, 2026-11-30). The game never calls
+// this. It is named in the page's code (client lib/api.ts, on window.talaran)
+// where only someone reading the code to script against it would find it, so
+// anything that calls it has been doing exactly that. It changes nothing; it
+// tells staff (services/staffAlerts.ts) and answers like a route that has
+// simply gone away.
+router.post('/finish-now', requireAuth, async (req: AuthRequest, res: Response) => {
+  const playerId = req.player!.playerId;
+  const day = new Date().toISOString().slice(0, 10);
+  const who = await db('players').where({ id: playerId }).first('username').catch(() => null);
+  raiseAlert('honeypot', `${playerId}:${day}`,
+    `${who?.username ?? `#${playerId}`} called the decoy route the game never uses: they are reading the game's code to script it.`,
+    { playerId });
+  noteBehaviour(playerId, 'action_start', { inputMs: inputMsFrom(req), detail: { route: 'decoy:/api/actions/finish-now' } });
+  res.status(410).json({ error: 'This is no longer available.' });
+});
 
 // Force a bot check on demand. Use case: a player about to step away wants to
 // pass a check now so their full 30-minute window starts fresh (handleBotCheckAnswer

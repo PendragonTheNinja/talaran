@@ -146,14 +146,9 @@ async function refreshFallow(propertyId: number): Promise<void> {
     }
 }
 
-// XP band (matches the balance calculator): active rate = 1.10 x 2000 x 1.33^((L-1)/12)
-const XP_REF_BASE = 2000;
-const XP_GROWTH = Math.pow(1.33, 1 / 12);
-const UNLOCK_DIP = 1.10;
-export function activeXpForSeconds(level: number, seconds: number): number {
-    const ratePerHour = UNLOCK_DIP * XP_REF_BASE * Math.pow(XP_GROWTH, Math.max(0, level - 1));
-    return Math.max(1, Math.round((ratePerHour * seconds) / 3600));
-}
+// XP band: one copy in lib/xpRates.ts, shared with the XP writer's rate check.
+import { activeXpForSeconds } from '../lib/xpRates';
+export { activeXpForSeconds };
 
 // Plots are built one at a time and capped by Farming level: 1 at level 1,
 // +1 every 3 levels, up to the island's ceiling (islands.plot_max: Taiar's 20,

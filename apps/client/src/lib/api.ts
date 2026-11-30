@@ -76,7 +76,7 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
     // instead and let App show the claim panel over the game.
     if (data.reason === 'guest_expired') {
       window.dispatchEvent(new CustomEvent('talaran:guest-expired'))
-    } else if (data.reason === 'guest' || data.reason === 'unverified') {
+    } else if (data.reason === 'guest' || data.reason === 'unverified' || data.reason === 'trade_hold') {
       // Surfaced centrally rather than at each call site. Dozens of endpoints
       // are gated and most of their catch blocks only log, so a guest hitting
       // one would see nothing happen at all. Announcing here covers every
@@ -93,6 +93,11 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
+    // Staff-only mode (server services/serverFlags.ts): the game is closed to
+    // players for a while. StaffOnlyNotice covers the page with the message.
+    if (res.status === 503 && data.reason === 'staff_only') {
+      window.dispatchEvent(new CustomEvent('talaran:staff-only', { detail: { message: data.error as string } }))
+    }
     const error: any = new Error(data.error || `Request failed: ${res.status}`)
     error.status = res.status
     error.body = data
@@ -100,4 +105,15 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
   }
 
   return res.json()
+}
+/**
+ * A decoy (server routes/actions.ts, /finish-now; docs/anti-cheat-plan.md).
+ * Nothing in the game calls it. It sits on window, where someone poking at
+ * the page's code to script it will find it; calling it changes nothing and
+ * tells staff. Do not wire it to anything.
+ */
+if (typeof window !== 'undefined') {
+  ;(window as unknown as { talaran?: unknown }).talaran = {
+    finishAction: () => apiFetch('/api/actions/finish-now', { method: 'POST' }),
+  }
 }

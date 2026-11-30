@@ -10,6 +10,8 @@ import './PlayerProfile.css'
 import { useSkillTooltip } from './SkillTooltip'
 import { avatarSrc } from '../lib/avatar'
 import { backdropClose } from '../lib/backdrop'
+import ReportPlayer from './ReportPlayer'
+import './ReportPlayer.css'
 
 interface ProfileSkill {
     name: string
@@ -95,6 +97,8 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
             .catch(() => { /* leave false */ })
     }, [])
     const [profile, setProfile] = useState<ProfileData | null>(null)
+    // Reporting this player to staff (ReportPlayer.tsx).
+    const [reporting, setReporting] = useState(false)
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState<'skills' | 'equipment' | 'guild' | 'pets'>('equipment')
     // The guild behind the tag, fetched when the tag is tapped (forum, 2026-11-17).
@@ -237,6 +241,12 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                     </button>
                                 )}
                             </div>
+                        )}
+                        {selfName && profile.player.username !== selfName && (
+                            <button className="profile-report-btn" onClick={() => setReporting(true)}>Report this player</button>
+                        )}
+                        {reporting && (
+                            <ReportPlayer targetId={profile.player.id} username={profile.player.username} onClose={() => setReporting(false)} />
                         )}
 
                         {/* Tabs */}

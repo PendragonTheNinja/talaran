@@ -29,6 +29,7 @@ import { wearSailingPieceWithin } from './sailorSet';
 import { sawPlanks, SAW_RECIPES } from './carpentry';
 import { canMineHere, canMineVein, getActiveVeins } from '../services/mining';
 import { isBotCheckDue, issueBotCheck } from './botCheck';
+import { noteTick, noteTickSkipped } from './serverHealth';
 import { shouldCancelForAbsence } from '../lib/presence';
 import { recordLoot } from './lootLog';
 import { noteFinds, type Find } from './chronicle';
@@ -346,8 +347,9 @@ export function startGameTick(io: Server): void {
   logger.info('Game tick started');
 
   setInterval(async () => {
-    if (ticking) return;
+    if (ticking) { noteTickSkipped(); return; }
     ticking = true;
+    const tickStarted = Date.now();
     try {
       await checkVeinAnnouncements();
 
@@ -374,6 +376,7 @@ export function startGameTick(io: Server): void {
       logger.error(`Game tick error: ${err}`);
     } finally {
       ticking = false;
+      noteTick(Date.now() - tickStarted);   // the admin Health tab (services/serverHealth.ts)
     }
   }, TICK_INTERVAL);
 }

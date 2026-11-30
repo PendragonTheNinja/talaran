@@ -89,3 +89,25 @@ Evidence kept (`EVIDENCE_DAYS` in `services/connections.ts`): sessions 90 days, 
 - **Email verification is built and on** (Nathan, 2026-11-30; `services/emailVerification.ts`): every new, claimed, or re-addressed account gets a link, and until it is opened `requireTrusted` holds back trading, shops, the forums, and the store. It needs `RESEND_API_KEY` on the box (it is off without one, so no account is ever shut out by a mail that cannot be sent); `ENFORCE_EMAIL_VERIFICATION=false` is the kill switch.
 - **The Cloudflare Transform Rule** for the network number: Rules > Transform Rules > Modify Request Header, set `X-Talaran-ASN` to the dynamic value `ip.src.asnum` for all requests. Until then the column stays empty.
 - **Give `can_investigate`** to any moderator who should see the Watch tab (Players > a moderator > Mod Permissions). Admins have it already.
+
+---
+
+## Staff tools (built 2026-11-30, migration `20261201160000`)
+
+Asked for by Nathan the same day, all before launch. Admin > Staff (`AdminStaff.tsx`, `routes/adminStaff.ts`) and a Staff section on every player's page (`PlayerStaffSection.tsx`).
+
+- **The staff log** (`staff_actions`, `services/staffLog.ts`): every staff action, who, to whom, what. The admin routes write explicit rows; every other staff router is wrapped by `logMutations(area)` at its mount in `index.ts`, which records any successful non-GET with its body (passwords and tokens left out). **A new staff route goes behind `logMutations` or calls `logStaffAction`.**
+- **Grant XP fixed:** through `staffSetXpWithin` in `services/xp.ts` (up through `awardXp` with `staffGrant`, which takes no bonuses and is not counted as work in lifetime XP or `xp_hourly`; down relative and locked). Levels 1 to 100, up or down. **Give Item fixed:** one upsert, logged in the same transaction.
+- **Notes** (`staff_notes`): private, every staff member sees them; removing one hides it and is logged.
+- **Ban evasion** (`checkBanEvasion` in `services/connections.ts`): any login, connection, registration, or claim on a device or IP used by a banned account raises an alert, once a day per pair; known households left out.
+- **Staff-only mode** (`services/serverFlags.ts`, `server_flags`): checked in `checkSession`, so every request and socket; login, registration, and guest starts refuse with the message; staff in. Kept across restarts and loaded before the server listens. Admin > Staff > Server.
+- **Impossible XP** (`xp_hourly`, written in `awardXp`): an hour in one skill above `IMPOSSIBLE_XP_FACTOR` (3) times `activeXpPerHour` at the player's level raises an alert. Quest rewards pass `countsForRate: false`. The rate is `lib/xpRates.ts`, the one copy (farming re-exports it).
+- **Item census** (`item_census`, `services/itemCensus.ts`): every item counted daily across packs, worn slots, storage, shop shelves, the ground, guild storehouses, and build stock; a day's rise of at least 20 units and 1,000 gold, and 3 times the item's usual daily rise (with 3 days of history), raises an alert. Biggest risers and "who holds an item" in Admin > Staff > Item Census.
+- **Reports** (`player_reports`, `services/reports.ts`, `routes/reports.ts`, `ReportPlayer.tsx` on profiles): six reasons, an optional note, the target's last 20 public chat lines taken by the server; one open report per reporter per target, 10 a day; alert on each; closed with an outcome in Admin > Staff > Reports.
+- **Trade hold** (`players.trade_hold_at`, `services/tradeHold.ts`): `holdGate` in front of trades, shops, the guild hall, hires, the ground's drop, and the store's gift refuses a held account (403, `trade_hold`); open trades are cancelled when it starts. Staff with `can_ban`.
+- **Mule and real-money watch** (`services/muleWatch.ts`): trades, shop deals, and drops picked up report their net value after commit; 2,000 or more one way into an account under 3 days old, or between linked accounts, raises an alert.
+- **The decoy** (`/api/actions/finish-now`, on `window.talaran.finishAction` in `lib/api.ts`): nothing calls it; anything that does is reading the code to script, and raises an alert.
+- **Item removal** (`removeItems`): pack first, then storage, locked and relative, with a required reason in the staff log and an optional message to the player. Admins.
+- **Health** (`services/serverHealth.ts`): players and connections, tick timing and skips (reported by `gameTick.ts`), overdue actions, event-loop lag, database pool, errors logged (counted in `lib/logger.ts`), memory, uptime. Admins.
+- **Alerts** (`staff_alerts`, `services/staffAlerts.ts`): one list for slurs, ban evasion, impossible XP, census jumps, the decoy, reports, and one-way value; deduplicated by key; pushed to staff online (socket room `staff`, `StaffAlertToast.tsx`); marked handled in Admin > Staff > Alerts.
+

@@ -9,6 +9,7 @@ import { addItemToInventoryWithin, notifyInventoryChanged } from '../services/in
 import { ensureEquipmentRow, restoreDeathLoadoutWithin } from '../services/equipment';
 import { pushToPlayer } from '../lib/realtime';
 import { settleBeforeGearChange } from '../services/combatFights';
+import { noteDropTaken } from '../services/muleWatch';
 
 const router = Router();
 
@@ -197,6 +198,10 @@ router.post('/pickup', requireAuth, async (req: AuthRequest, res: Response) => {
         }
         notifyInventoryChanged(playerId);
         if (claimed.length) pushToPlayer(playerId, 'equipment_changed');
+        // Someone else's drop: value moved one way, for staff (services/muleWatch.ts).
+        if (groundItem.dropped_by_player_id && groundItem.dropped_by_player_id !== playerId) {
+            void noteDropTaken(groundItem.dropped_by_player_id, playerId, groundItem.item_id, groundItem.quantity);
+        }
 
         // The claim above already deleted the row; this is where the old
         // read-then-delete used to happen.
