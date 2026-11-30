@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import RecordsBoard from './RecordsBoard'
 import './HighscoresPanel.css'
 import { useIsMobile } from '../lib/useIsMobile'
 import { useDockableWindow } from '../lib/useDockableWindow'
@@ -61,6 +62,8 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
     }, [selectedSkill, mode, page, limit, sortKey, sortDir])
 
     const loadHighscores = async () => {
+        // The Records tab reads its own list (RecordsBoard.tsx).
+        if (selectedSkill === 'records') return
         setLoading(true)
         try {
             const res = await fetch(
@@ -140,8 +143,16 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
                         onClick={() => { setSelectedSkill(String(skill.id)); setPage(1) }}
                     >{skill.name}</button>
                 ))}
+                {/* Who was first to each milestone and each find (RecordsBoard.tsx). */}
+                <button
+                    className={`hs-panel-skill-tab ${selectedSkill === 'records' ? 'active' : ''}`}
+                    onClick={() => setSelectedSkill('records')}
+                >Records</button>
             </div>
 
+            {selectedSkill === 'records' ? (
+                <div className="hs-panel-table-wrap"><RecordsBoard /></div>
+            ) : (<>
             {/* Mode + limit */}
             <div className="hs-panel-controls">
                 <div className="hs-mode-toggle">
@@ -225,6 +236,7 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
                     <button className="btn" disabled={page === totalPages} onClick={() => setPage(totalPages)}>»»</button>
                 </div>
             )}
+            </>)}
         </DockableWindow>
     )
 }

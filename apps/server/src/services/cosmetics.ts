@@ -91,11 +91,9 @@ STORE_ITEMS.push({
 
 /** What a player has chosen, and what they may choose from. */
 export async function cosmeticsState(playerId: number) {
-    const [unlocks, me, shop] = await Promise.all([
+    const [unlocks, me] = await Promise.all([
         getUnlocks(playerId),
-        db('players').where({ id: playerId }).first('avatar_frame', 'profile_backdrop'),
-        db('player_shops as s').join('player_properties as p', 'p.id', 's.property_id')
-            .where('p.player_id', playerId).first('s.sign_style', 's.awning_color').catch(() => null),
+        db('players').where({ id: playerId }).first('avatar_frame', 'profile_backdrop', 'shop_sign', 'shop_awning'),
     ]);
     const owned = (prefix: string, list: Cosmetic[]) => list.filter(c => hasUnlock(unlocks, `${prefix}:${c.key}`)).map(c => ({ key: c.key, name: c.name }));
     return {
@@ -107,8 +105,8 @@ export async function cosmeticsState(playerId: number) {
         bells: hasUnlock(unlocks, 'perk:bell_pack') ? BELLS : [],
         frame: me?.avatar_frame ?? null,
         backdrop: me?.profile_backdrop ?? null,
-        sign: shop?.sign_style ?? null,
-        awning: shop?.awning_color ?? null,
+        sign: me?.shop_sign ?? null,
+        awning: me?.shop_awning ?? null,
     };
 }
 
@@ -116,8 +114,8 @@ type Wear = { ok: true } | { ok: false; error: string };
 
 /**
  * Wear a cosmetic, or take it off with null. Only what the player owns, and
- * only from the lists above. A shop's sign and awning go on every shop the
- * player owns, one on each island.
+ * only from the lists above. A shop's sign and awning are the player's choice,
+ * worn by every shop they own, one on each island, and by any raised later.
  */
 export async function wearCosmetic(playerId: number, kind: unknown, key: unknown): Promise<Wear> {
     const choice = key === null || key === undefined || key === '' ? null : String(key);
@@ -143,18 +141,21 @@ export async function wearCosmetic(playerId: number, kind: unknown, key: unknown
             await db('players').where({ id: playerId }).update({ profile_backdrop: choice });
             return { ok: true };
         }
+        // The choice is the player's (players.shop_sign / shop_awning), so it
+        // is kept with no shop standing and worn by a shop raised later
+        // (services/shops.ts raiseShopWithin); any shops standing now wear it at once.
         case 'sign': {
             const bad = check('sign', SHOP_SIGNS); if (bad) return bad;
+            await db('players').where({ id: playerId }).update({ shop_sign: choice });
             const ids = await shopIds();
-            if (!ids.length) return { ok: false, error: 'You have no shop yet.' };
-            await db('player_shops').whereIn('id', ids).update({ sign_style: choice });
+            if (ids.length) await db('player_shops').whereIn('id', ids).update({ sign_style: choice });
             return { ok: true };
         }
         case 'awning': {
             const bad = check('perk:awning', AWNING_COLORS); if (bad) return bad;
+            await db('players').where({ id: playerId }).update({ shop_awning: choice });
             const ids = await shopIds();
-            if (!ids.length) return { ok: false, error: 'You have no shop yet.' };
-            await db('player_shops').whereIn('id', ids).update({ awning_color: choice });
+            if (ids.length) await db('player_shops').whereIn('id', ids).update({ awning_color: choice });
             return { ok: true };
         }
         default:

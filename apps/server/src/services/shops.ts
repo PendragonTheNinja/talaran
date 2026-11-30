@@ -330,12 +330,17 @@ export async function raiseShopWithin(trx: any, ownerId: number, townId: number,
         propertyId = typeof row === 'object' ? row.id : row;
     }
 
+    // The owner's sign and awning, bought with Talers, go up with the shop
+    // (players.shop_sign / shop_awning; services/cosmetics.ts).
+    const look = await trx('players').where({ id: ownerId }).first('shop_sign', 'shop_awning');
     await trx('player_shops').insert({
         property_id: propertyId,
         name: DEFAULT_SHOP_NAME(ownerName),
         description: null,
         sell_slots: tier.sellSlots,
         buy_slots: tier.buySlots,
+        sign_style: look?.shop_sign ?? null,
+        awning_color: look?.shop_awning ?? null,
     });
 }
 

@@ -96,7 +96,7 @@ export const STORE_ITEMS: StoreItem[] = [
     {
         key: 'theme:moonveil',
         name: 'Moonveil',
-        description: 'Cold slate and silver — Talaran under a winter moon.',
+        description: 'Cold slate and silver: Talaran under a winter moon.',
         price: 300,
         grants: ['theme:moonveil'],
         available: true,
@@ -112,7 +112,7 @@ export const STORE_ITEMS: StoreItem[] = [
     {
         key: 'theme:forgeheart',
         name: 'Forgeheart',
-        description: 'Coal-black iron and living ember — the smithy after dark.',
+        description: 'Coal-black iron and living ember. The smithy after dark.',
         price: 300,
         grants: ['theme:forgeheart'],
         available: true,
@@ -142,7 +142,7 @@ export const STORE_ITEMS: StoreItem[] = [
     {
         key: 'bundle:themes',
         name: 'Theme Bundle',
-        description: 'All three premium themes together — Moonveil, Mosswood, and Forgeheart.',
+        description: 'All three premium themes together: Moonveil, Mosswood, and Forgeheart.',
         price: 750,
         grants: ['theme:moonveil', 'theme:mosswood', 'theme:forgeheart'],
         available: true,

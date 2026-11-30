@@ -33,7 +33,7 @@ export const THEMES: ThemeMeta[] = [
     {
         id: 'tavern',
         name: 'Tavern',
-        description: 'The original look. Firelight, dark timber, and gold — Talaran by night.',
+        description: 'The original look. Firelight, dark timber, and gold: Talaran by night.',
         swatches: ['#0d0a07', '#2a2118', '#e8d5a3', '#c8922a'],
     },
     {
@@ -45,7 +45,7 @@ export const THEMES: ThemeMeta[] = [
     {
         id: 'moonveil',
         name: 'Moonveil',
-        description: 'Cold slate and silver — Talaran under a winter moon.',
+        description: 'Cold slate and silver: Talaran under a winter moon.',
         swatches: ['#0a0c12', '#1f2536', '#d6dff2', '#8fa3c4'],
         premium: true,
     },
@@ -59,7 +59,7 @@ export const THEMES: ThemeMeta[] = [
     {
         id: 'forgeheart',
         name: 'Forgeheart',
-        description: 'Coal-black iron and living ember — the smithy after dark.',
+        description: 'Coal-black iron and living ember. The smithy after dark.',
         swatches: ['#0b0a0a', '#241e1d', '#e6dcd4', '#cf5530'],
         premium: true,
     },

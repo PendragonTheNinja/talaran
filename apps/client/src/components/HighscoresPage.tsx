@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import './HighscoresPage.css'
+import RecordsBoard from './RecordsBoard'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -51,6 +52,8 @@ export default function HighscoresPage() {
     }, [selectedSkill, mode, page, limit, sortKey, sortDir])
 
     const loadHighscores = async () => {
+        // The Records tab reads its own list (RecordsBoard.tsx).
+        if (selectedSkill === 'records') return
         setLoading(true)
         try {
             const res = await fetch(
@@ -138,10 +141,17 @@ export default function HighscoresPage() {
                             {skill.name}
                         </button>
                     ))}
+                    {/* Who was first to each milestone and each find (RecordsBoard.tsx). */}
+                    <button
+                        className={`hs-skill-tab ${selectedSkill === 'records' ? 'active' : ''}`}
+                        onClick={() => setSelectedSkill('records')}
+                    >
+                        Records
+                    </button>
                 </div>
 
                 {/* Mode + limit */}
-                <div className="hs-controls-right">
+                {selectedSkill !== 'records' && <div className="hs-controls-right">
                     <div className="hs-mode-toggle">
                         <button
                             className={`hs-mode-btn ${mode === 'alltime' ? 'active' : ''}`}
@@ -166,9 +176,12 @@ export default function HighscoresPage() {
                         <option value={250}>250 per page</option>
                         <option value={500}>500 per page</option>
                     </select>
-                </div>
+                </div>}
             </div>
 
+            {selectedSkill === 'records' ? (
+                <div className="hs-table-wrap"><RecordsBoard /></div>
+            ) : (<>
             {/* Table */}
             <div className="hs-table-wrap">
                 {loading ? (
@@ -242,6 +255,8 @@ export default function HighscoresPage() {
                     <button className="hs-page-btn" disabled={page === totalPages} onClick={() => setPage(totalPages)}>»»</button>
                 </div>
             )}
+
+            </>)}
 
             {/* Footer */}
             <div className="hs-footer">
