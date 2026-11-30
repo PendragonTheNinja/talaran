@@ -61,9 +61,7 @@ Every voyage is recorded watch by watch: the weather, things seen over the side,
 
 ## Naming an islet
 
-Many islets have no name yet. **The first player to land on an unnamed islet can propose a name and a note to the Harbor Council**, while they are standing there. If they leave first, the chance passes to the next player to land. If the council turns a name down, the islet opens again; when it accepts one, it is announced to everyone.
-
-These names are for the alpha. The islets will be named again at 1.0.
+Many islets have no name yet. **The first player to land on an unnamed islet can propose a name and a note to the Harbor Council**, while they are standing there. If they leave first, the chance passes to the next player to land. If the council turns a name down, the islet opens again; when it accepts one, it is announced to everyone, and the name stands for good.
 
 ## Logging off at sea
 

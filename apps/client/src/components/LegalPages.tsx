@@ -66,12 +66,12 @@ export function TermsPage() {
                 apply to the payment itself, and Paddle will appear on your statement.
             </p>
 
-            <h2>4. Alpha status</h2>
+            <h2>4. Changes to the Game</h2>
             <p>
-                Talaran is in active development. Features, balance, and content will change, and
-                gameplay data may occasionally be adjusted or reset as development requires.
-                Cosmetic purchases and Taler balances will be preserved across any such changes
-                wherever reasonably possible.
+                Talaran is actively developed. Features, balance, and content will change over
+                time. We do not plan to reset characters or progress; gameplay data may be adjusted
+                where needed to correct errors, exploits, or rule breaking. Cosmetic purchases and
+                Taler balances will be preserved across any such changes wherever reasonably possible.
             </p>
 
             <h2>5. Disclaimers</h2>

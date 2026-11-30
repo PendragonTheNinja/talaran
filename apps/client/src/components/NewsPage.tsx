@@ -101,7 +101,7 @@ export default function NewsPage() {
 
             {/* Footer */}
             <div className="news-page-footer">
-                <span>© 2026 Talaran · Alpha</span>
+                <span>© 2026 Talaran</span>
                 <span>·</span>
                 <Link to="/" className="news-page-footer-link">Play the Game</Link>
             </div>

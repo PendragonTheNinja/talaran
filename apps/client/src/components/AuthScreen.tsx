@@ -275,18 +275,19 @@ export default function AuthScreen({ onLogin }: AuthScreenProps) {
                 <div className="home-wrap">
                     <div className="home-hero-in">
                         <div className="home-hero-copy">
-                            <p className="home-eyebrow">The World of Talaran · Open alpha</p>
+                            <p className="home-eyebrow">The World of Talaran · Now open</p>
                             <h1 className="home-wordmark">Talaran</h1>
-                            <p className="home-subhead">A medieval skilling game that runs in a browser tab.</p>
+                            <p className="home-subhead">A medieval world of trades that runs in a browser tab.</p>
                             <p className="home-lede">
-                                Fell timber and saw it into boards. Set snares and come back
-                                for whatever walked into them. Raise cattle, soak the hides in bark liquor,
-                                and sell the leather from <em>your own shop</em> at Talador. Fight what
-                                lives in the hills, or fill a cut stone with light at the Rift.
+                                Fell timber and saw it into planks. Raise cattle, soak the hides in bark
+                                liquor, and sell the leather from <em>your own shop</em> in Talador. Build
+                                a skiff and sail for islets nobody has named yet: the first to land puts
+                                the name forward. When a tear opens and the horde comes through, stand
+                                with everyone else and hold it.
                             </p>
                             <p className="home-lede-two">
-                                No download, no client, no install. Your work keeps running thirty minutes after
-                                walking away, and it is still waiting when you get back.
+                                No download and no install. Set your work going, close the tab, and it carries
+                                on for half an hour without you. This is the permanent world: what you build here stays.
                             </p>
                             <div className="home-cta">
                                 <button className="home-btn home-btn-gold" onClick={goRegister}>
@@ -582,10 +583,6 @@ export default function AuthScreen({ onLogin }: AuthScreenProps) {
                             </div>
                         ))}
                     </div>
-                    <p className="home-trades-note">
-                        Every one of these is live, and most of them feed another. The hunter draws a bow
-                        the carpenter made, and the cook bakes with the farmer's flour.
-                    </p>
                 </div>
             </section>
 
@@ -632,7 +629,7 @@ export default function AuthScreen({ onLogin }: AuthScreenProps) {
             <footer className="home-foot">
                 <div className="home-foot-in">
                     <span className="home-foot-brand">Talaran</span>
-                    <span>© 2026 · Alpha</span>
+                    <span>© 2026</span>
                     <span className="home-foot-sep">·</span>
                     <Link to="/rules">Rules</Link>
                     <span className="home-foot-sep">·</span>

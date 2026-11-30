@@ -7,18 +7,17 @@ interface WelcomeModalProps {
   onClose: () => void
 }
 
-// The first thing anyone reads. Three jobs, in this order:
+// The first thing anyone reads (rewritten for 1.0, 2026-11-30). Three jobs:
 //
 //   1. Say what kind of game this is, since the timed-work loop is the thing
 //      newcomers to the genre get wrong and quietly bounce off.
-//   2. Say plainly that there will be one wipe. Up front, in a box, before
-//      anyone has invested a weekend. Finding that out on week three is how you
-//      lose a player permanently and deserve to.
-//   3. Point at Quank and get out of the way. He does the actual teaching now,
-//      so this does not need to.
+//   2. Give a few first steps a new player can act on in the next five minutes:
+//      Quank, the starter kit, the roads out of town, the bot check.
+//   3. Point at Quank and get out of the way. He does the actual teaching.
 //
-// The old version handed out a hatchet and a pickaxe and named three skills.
-// The tutors give the tools, and there are ten trades.
+// It names no other quest-giver and no place a quest waits: quests are found by
+// exploring (CLAUDE.md §9). The alpha's wipe notice went with 1.0; this world
+// is the permanent one, and it says so.
 
 // Matches the panel convention used elsewhere: an entry animation on mount,
 // and a `closing` class held long enough for the exit to finish before the
@@ -51,55 +50,61 @@ export default function WelcomeModal({ username, onClose }: WelcomeModalProps) {
 
         <div className="welcome-body">
           <p className="welcome-text">
-            You have come ashore at Talador, on Taiar Island. There is a world north
-            and west of here: forests, ore, farmland, rivers, and a good deal of
-            walking in between.
+            You have come ashore at Talador, the port of Taiar Island. Forests, mines,
+            farmland, and rivers lie north and west of the town. Past the sea there is a
+            second island, Antura, for when you are ready for it.
           </p>
           <p className="welcome-text">
-            Talaran is a game of trades. You will mine, fell timber, hunt, fish, farm,
-            keep animals, forage, build, forge and craft, and each of those is a skill
-            that grows the more you do it. Work takes real time and continues while you
-            are away from the screen, so the rhythm here is to set something going,
-            live your life for a while, and come back to it.
-          </p>
-          <p className="welcome-text">
-            Nothing is bought at the start. Every trade has a teacher standing beside
-            it who will hand you the tools to begin.
+            Talaran is a game of trades. You mine, fell timber, hunt, fish, farm, keep
+            animals, forage, build, forge, cook, and craft, and each one grows the more you
+            do it. Work runs on real time. Set something going and it carries on for half
+            an hour after you close the tab.
           </p>
 
           <div className="welcome-notice">
-            <p className="welcome-notice-head">This is an alpha</p>
-            <p>
-              Talaran is still being built, and it is being built quickly. There will be
-              <strong> one single wipe</strong> of all characters and progress before the
-              full launch, and never another one after it. We would rather you knew that
-              now than found out in a month.
-            </p>
-            <p>
-              Everything you find, everything that breaks, and everything you wish were
-              different is worth telling us about. Alpha players shape what this becomes.
-            </p>
+            <p className="welcome-notice-head">Where to start</p>
+            <ol className="welcome-steps">
+              <li>
+                <strong>Speak to Quank</strong>, in the square. He knows the island and has
+                been waiting a long time for somebody to explain it to.
+              </li>
+              <li>
+                <strong>Look in your pack.</strong> You carry a hatchet, a pickaxe, and a pony.
+                Put the pony in your mount slot and the roads go quicker.
+              </li>
+              <li>
+                <strong>Walk out of town.</strong> The nearest trees and rocks are a short
+                road away; the map shows them.
+              </li>
+              <li>
+                <strong>Find the teachers.</strong> Every trade has someone on the island who
+                will start you off and give you the tools for it. Quank knows the first.
+              </li>
+              <li>
+                <strong>Answer the bot checks.</strong> Now and then a small sum appears while
+                you work. Your work waits until you answer it.
+              </li>
+            </ol>
           </div>
 
           <div className="welcome-hints">
             <div className="welcome-hint">
-              <span className="welcome-hint-icon">🪶</span>
-              <span>
-                Speak to <strong>Quank</strong>, here in Talador. He has been waiting
-                a long time to explain things to somebody.
-              </span>
-            </div>
-            <div className="welcome-hint">
               <span className="welcome-hint-icon">📖</span>
               <span>
-                The <strong>Manual</strong> covers the whole world in detail, and keeps
+                The <strong>Manual</strong> covers the whole world in detail and keeps
                 itself up to date.
               </span>
             </div>
             <div className="welcome-hint">
               <span className="welcome-hint-icon">💬</span>
               <span>
-                Ask anything in the <strong>help chat</strong>. Someone will know.
+                Ask anything in the <strong>Help</strong> chat. Someone will know.
+              </span>
+            </div>
+            <div className="welcome-hint">
+              <span className="welcome-hint-icon">⚓</span>
+              <span>
+                This is the <strong>permanent world</strong>. What you build here stays.
               </span>
             </div>
           </div>

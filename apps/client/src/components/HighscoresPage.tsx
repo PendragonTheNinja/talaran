@@ -257,7 +257,7 @@ export default function HighscoresPage() {
 
             {/* Footer */}
             <div className="hs-footer">
-                <span>© 2026 Talaran · Alpha</span>
+                <span>© 2026 Talaran</span>
                 <span>·</span>
                 <Link to="/" className="hs-footer-link">Play the Game</Link>
             </div>
