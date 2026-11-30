@@ -76,9 +76,28 @@ interface LocationPanelProps {
   layout?: 'stacked' | 'columns'
 }
 
+type PhoneTab = 'places' | 'people' | 'ground'
+const PHONE_TAB_KEY = 'talaran_location_tab'
+function readPhoneTab(): PhoneTab {
+  try {
+    const v = localStorage.getItem(PHONE_TAB_KEY)
+    return v === 'people' || v === 'ground' ? v : 'places'
+  } catch {
+    return 'places'
+  }
+}
+
 export default function LocationPanel({ locationData, currentAction, onStartAction, veins, onKilnMaxLogs, onActionLimitChange, groundItemsKey, onInventoryUpdate, onLocationRefresh, onViewProfile, onRequestTrade, currentPlayerId, selfName, smithingStatusKey, layout = 'stacked' }: LocationPanelProps) {
   const [groundItems, setGroundItems] = useState<any[]>([])
   const [playersHere, setPlayersHere] = useState<PlayerAtLocation[]>([])
+  // On the phone the panel is three tabs, Places, People, and Ground, each the
+  // full width, in place of three columns too narrow for a name (Nathan,
+  // 2026-11-30). The last one used is remembered on this device.
+  const [phoneTab, setPhoneTabState] = useState<PhoneTab>(readPhoneTab)
+  const setPhoneTab = (t: PhoneTab) => {
+    setPhoneTabState(t)
+    try { localStorage.setItem(PHONE_TAB_KEY, t) } catch { /* private window: not remembered */ }
+  }
   const [forgeOpen, setForgeOpen] = useState(false)
   // Self-contained: the panel fetches its own state, so no props to thread.
   const [tallyOpen, setTallyOpen] = useState(false)
@@ -484,11 +503,32 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
     if (vatDone) loadTanning()
   }, [vatDone])
 
+  const tabbed = layout === 'columns'
+  const shown = (t: PhoneTab) => !tabbed || phoneTab === t
+  // Everyone else standing here, NPCs included: the People tab's count.
+  const peopleCount = npcs.length + playersHere.filter(p => p.id !== currentPlayerId).length
+
   return (
     <aside className={`location-panel panel location-panel--${layout}`}>
 
+      {tabbed && (
+        <div className="location-tabs" role="tablist">
+          <button role="tab" aria-selected={phoneTab === 'places'} className={`location-tab${phoneTab === 'places' ? ' active' : ''}`} onClick={() => setPhoneTab('places')}>
+            Places
+          </button>
+          <button role="tab" aria-selected={phoneTab === 'people'} className={`location-tab${phoneTab === 'people' ? ' active' : ''}`} onClick={() => setPhoneTab('people')}>
+            People{peopleCount > 0 && <span className="location-tab-count">{peopleCount}</span>}
+          </button>
+          <button role="tab" aria-selected={phoneTab === 'ground'}
+            className={`location-tab${phoneTab === 'ground' ? ' active' : ''}${showTakeBack && phoneTab !== 'ground' ? ' location-tab-call' : ''}`}
+            onClick={() => setPhoneTab('ground')}>
+            Ground{groundItems.length > 0 && <span className="location-tab-count">{groundItems.length}</span>}
+          </button>
+        </div>
+      )}
+
       {/* Location actions */}
-      <div className="location-panel-section">
+      <div className="location-panel-section" hidden={!shown('places')}>
         <div className="panel-title" style={{ cursor: 'pointer' }} onClick={() => onLocationRefresh?.()}>
           {locationData?.location?.given_name || locationData?.location?.name || 'Location Menu'}
         </div>
@@ -1099,11 +1139,11 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         )}
       </div>
 
-      <div className="divider" />
+      {!tabbed && <div className="divider" />}
 
       {/* Players at location */}
-      <div className="location-panel-section">
-        <div className="panel-title">Players Here</div>
+      <div className="location-panel-section" hidden={!shown('people')}>
+        {!tabbed && <div className="panel-title">Players Here</div>}
 
         {/* NPCs are people standing in the room, so they belong in the list of
             people standing in the room — pinned above the players and sorted
@@ -1137,13 +1177,16 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
                 style={{ cursor: 'pointer' }}
                 onClick={() => onViewProfile?.(p.id)}
               >
-                {p.username}
-                {/* Inside the name span, so it sits against the last letter.
-                    The guild tag is pushed to the far right by its own margin,
-                    and a badge out there reads as another tag rather than as
-                    part of who you are. */}
+                {/* Badge and pet inside the name span, so they sit against
+                    the last letter. The guild tag is pushed to the far right by
+                    its own margin, and a badge out there reads as another tag
+                    rather than as part of who you are. On a column too narrow
+                    for all three, the name gives way with an ellipsis and the
+                    badge and pet keep their size: they once fell onto a line of
+                    their own and doubled the row (Nathan, 2026-11-30). */}
+                <span className="location-player-text">{p.username}</span>
                 <Badge badgeKey={p.badge_key} glyph={p.badge} size={20} title="A feat badge" />
-                <PetMark petKey={p.pet_key} emoji={p.pet_emoji} size={18} title="A pet" />
+                <PetMark petKey={p.pet_key} emoji={p.pet_emoji} size={24} title="A pet" />
               </span>
               {/* Trails the name, matching chat and the highscores. Outside the
                   clickable name so it does not read as part of the profile
@@ -1163,13 +1206,15 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         )}
       </div>
 
-      <div className="divider" />
+      {!tabbed && <div className="divider" />}
 
       {/* Ground items */}
-      <div className="location-panel-section">
-        <div className="panel-title">
-          <span>On the Ground</span>
-        </div>
+      <div className="location-panel-section" hidden={!shown('ground')}>
+        {!tabbed && (
+          <div className="panel-title">
+            <span>On the Ground</span>
+          </div>
+        )}
         {showTakeBack && (
           <div className="ground-take-back">
             <button className="btn btn-gold" disabled={takingBack} onClick={takeBack}>

@@ -219,30 +219,78 @@
 
 /* Mobile 3-column layout: actions | players | ground, side by side */
 .location-panel--columns {
-  flex-direction: row;
-  gap: var(--space-sm);
-  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
 }
 
+/* The phone: Places, People, and Ground as tabs, each list the full width
+   (LocationPanel.tsx phoneTab). */
 .location-panel--columns .location-panel-section {
-  flex: 1 1 0;
-  min-width: 0;
-  /* let columns shrink evenly */
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  /* each column scrolls on its own */
   overflow-x: hidden;
-  border-right: 1px solid var(--color-border-dark);
-  padding-right: var(--space-sm);
 }
 
-.location-panel--columns .location-panel-section:last-child {
-  border-right: none;
-  padding-right: 0;
+.location-panel-section[hidden] {
+  display: none;
 }
 
-/* keep section titles readable when narrow */
-.location-panel--columns .panel-title {
+.location-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: var(--space-xs) var(--space-xs) 2px;
+}
+
+.location-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--color-bg-deep);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-sm);
+  padding: 5px 6px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.location-tab.active {
+  color: var(--color-gold-bright);
+  border-color: var(--color-border-gold);
+}
+
+.location-tab-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--color-bg-hover);
+  color: var(--color-text-base);
   font-size: 11px;
+  line-height: 16px;
+  font-family: inherit;
+}
+
+/* Your own things are lying here and only you can take them back for a few
+   minutes: the Ground tab says so even while another tab is open. */
+.location-tab.location-tab-call {
+  color: var(--color-gold-bright);
+  border-color: var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 22%, var(--color-bg-deep));
+  animation: location-tab-call 1.6s ease-in-out infinite;
+}
+
+@keyframes location-tab-call {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 6px 1px var(--color-gold); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-tab.location-tab-call { animation: none; }
 }
 
 /* NPCs sit at the head of the player list with a tag instead of an emoji, so a
@@ -318,6 +366,38 @@
   margin-top: -7px;
   margin-bottom: -7px;
   vertical-align: middle;
+}
+
+/* The worn pet: as large as the badge, and pulled back the same way, so it
+   overhangs the row instead of stretching it. */
+.location-player .pet-mark {
+  margin-left: 2px;
+  margin-top: -7px;
+  margin-bottom: -7px;
+}
+
+/* A player's name with its badge and pet: one line, always. When the column is
+   too narrow for all of it, the name is cut short with an ellipsis and the
+   badge and pet keep their size. NPC names are left to wrap as before. */
+.location-player > .location-player-name:not(.npc-name) {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.location-player-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.location-player-name .name-badge-img,
+.location-player-name .name-badge,
+.location-player-name .pet-mark {
+  flex-shrink: 0;
 }
 
 /* Same treatment for the character fallback, so a badge with no art yet sits at
