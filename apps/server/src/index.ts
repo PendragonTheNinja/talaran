@@ -82,7 +82,7 @@ import marketplaceRoutes from './routes/marketplace';
 import shopRoutes from './routes/shops';
 import paletteRoutes from './routes/palettes';
 import settingsRoutes from './routes/settings';
-import { generalLimit, authLimit, chatReadLimit, forumLimit, guestLimit } from './middleware/rateLimit';
+import { generalLimit, authLimit, chatReadLimit, forumLimit, guestLimit, registerLimit } from './middleware/rateLimit';
 import playerRoutes from './routes/player';
 import locationRoutes from './routes/location';
 import inventoryRoutes from './routes/inventory';
@@ -243,6 +243,7 @@ app.use('/api', generalLimit);
 
 // Guest creation gets its own, tighter budget before the shared auth limit.
 app.use('/api/auth/guest', guestLimit);
+app.use(['/api/auth/register', '/api/auth/upgrade'], registerLimit);
 app.use('/api/auth', authLimit, authRoutes);
 // chatLimit and chatReadLimit existed but were never applied. They are applied
 // per route inside routes/chat.ts, NOT here: mounting the 30-per-minute send

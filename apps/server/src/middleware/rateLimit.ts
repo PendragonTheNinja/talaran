@@ -65,11 +65,20 @@ export const generalLimit = rateLimit({
     legacyHeaders: false,
 });
 
-// Auth limit, 10 attempts per 15 minutes. Address-keyed on purpose: there is
-// no trustworthy player id before a successful login.
+// Auth limit, 10 FAILED attempts per 15 minutes. Address-keyed on purpose:
+// there is no trustworthy player id before a successful login.
+//
+// Only failures count (2026-11-30). It counted every request, successful ones
+// too, so one address making a couple of accounts and logging in a few times
+// was locked out of logging in for a quarter of an hour: the new-player
+// walkthrough (apps/client/e2e/new-player.mjs) hit it on its third run, and on
+// launch day so would a household, a school, or a stream's audience behind one
+// address. Guessing passwords is all failures, so it is still stopped at ten.
+// Making accounts has its own allowance (registerLimit, below).
 export const authLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
+    skipSuccessfulRequests: true,
     keyGenerator: clientKey,
     message: { error: 'Too many login attempts. Please try again later.' },
     standardHeaders: true,
@@ -102,6 +111,20 @@ export const forumLimit = rateLimit({
     max: 120,
     keyGenerator: playerKey,
     message: { error: 'You are posting too quickly.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+// Making an account (register, or claiming a guest) — 20 an hour per address,
+// successful or not. With failures alone counted at the auth limit, this is
+// what bounds a flood of new accounts from one address; twenty is room for a
+// whole household or a classroom on launch day. The device cap
+// (services/accountLinks.ts) holds one browser to two.
+export const registerLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 20,
+    keyGenerator: clientKey,
+    message: { error: 'Too many new accounts from here in the last hour. Please try again later.' },
     standardHeaders: true,
     legacyHeaders: false,
 });

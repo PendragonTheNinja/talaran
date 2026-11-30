@@ -42,6 +42,19 @@ LOADTEST_DATABASE_URL=postgres://.../talaran_loadtest pnpm load:test -- --levels
 
 Options: `--levels` (players at each stage), `--minutes` (how long each stage holds), `--chat` (world lines a player per hour, default 6). It writes `loadtest-report.md` and `loadtest-server.log` beside it, and deletes every player it made. A stage is marked **bent** when answers slow past a second at the 95th percentile, more than 1% of requests fail, actions fall overdue, the tick skips, requests queue for the database, or fewer than 80% of the expected completions arrive.
 
+### First results (2026-11-30, the development sandbox, not the live box)
+
+Two-minute stages, every player chopping and reloading as the page does, ts-node rather than compiled code, Postgres on the same machine:
+
+| Players | Requests/s | Slowest answers (p95) | Failures | Game tick p95 / max | Overdue actions |
+|---|---|---|---|---|---|
+| 50 | 3 | 18 ms | 0 | 242 / 243 ms | 0 |
+| 200 | 18 | 15 ms | 0 | 358 / 521 ms | 0 |
+| 500 | 42 | 27 ms | 0 | 549 / 688 ms | 0 |
+| 1,000 | 84 | 42 ms | 0 | 1,153 / 1,702 ms | 0 |
+
+Requests stay fast at every stage; the database never queued. The limit in sight is the **game tick**: it resolves finished actions one after another, and its time grows with how many finish per tick. At 1,000 players on 45-second chops its slowest run was 1.7 of its 2 seconds, so somewhere around **1,200 to 1,500 players doing fast actions at once** it would start running late (actions finishing a little after their timers, then more). Shorter actions (the 20-second floor) bring that point closer; longer ones push it out. If the live box's run shows the same shape, the fix is to resolve finished actions a few at a time instead of one at a time; it is a change to the heart of the game, so it should be made only if the numbers say it is needed, and proven with race:check.
+
 ## 5. The new player's first minutes (`apps/client/e2e/new-player.mjs`)
 
 A real browser makes two new accounts (desktop and phone) and walks the first minutes: home page, register, the welcome, Quank, the starter kit, world chat, the Manual, Settings, the Quests menu, log out, log back in. It fails on any page error, server error, or missing step, with a screenshot of each step in `apps/client/e2e/out/`.
@@ -54,6 +67,8 @@ WALKTHROUGH_URL=https://talaran.net node e2e/new-player.mjs
 ```
 
 Against live it makes two accounts named `Walk…`: run it while staff-only mode is OFF (or from a staff account's browser), and remove them afterwards.
+
+Its first runs found one real problem, fixed the same day: the sign-in rate limit counted successful logins and sign-ups, so one address (a household, a school, a stream's audience) was locked out of logging in after about ten. Now only failed attempts count toward it (ten failures still lock the address for 15 minutes), and making accounts has its own allowance of 20 an hour per address (`registerLimit` in `middleware/rateLimit.ts`).
 
 ## 6. On the day, in order
 

@@ -17,7 +17,10 @@
  * accounts it makes are named Walk<number>; delete them afterwards on a live
  * server (Admin > Players).
  */
-import { chromium, devices } from 'playwright'
+import { createRequire } from 'module'
+// Loaded the CommonJS way, which finds a local install or one on NODE_PATH
+// (NODE_PATH=$(npm root -g) for a global install).
+const { chromium, devices } = createRequire(import.meta.url)('playwright')
 import fs from 'fs'
 
 const BASE = process.env.WALKTHROUGH_URL || 'http://localhost:5173'
@@ -41,6 +44,21 @@ async function walk(label, contextOptions) {
     const expect = async (what, fn, ms = 10_000) => {
         try { await fn(ms); console.log(`  ok   ${what}`) }
         catch (e) { problems.push(`[${label}] ${what}: ${String(e.message ?? e).split('\n')[0]}`); console.log(`  FAIL ${what}`); await shot(`fail-${what.replace(/\W+/g, '-')}`) }
+    }
+
+    const phone = label === 'phone'
+    /** Open something from the top bar (desktop) or the ☰ menu (phone). */
+    const openMenu = async (item, ms) => {
+        if (phone) {
+            await page.locator('.mobile-menu-btn').first().click({ timeout: ms })
+            await page.locator('.mobile-menu-item', { hasText: item }).first().click({ timeout: ms })
+        } else if (item === 'Settings') {
+            await page.getByRole('button', { name: /⚙/ }).first().click({ timeout: ms })
+        } else if (item === 'Quests') {
+            await page.getByText(/^quests$/i).first().click({ timeout: ms })
+        } else {
+            await page.getByRole('button', { name: new RegExp(`^${item}$`, 'i') }).first().click({ timeout: ms })
+        }
     }
 
     console.log(`\n${label}: ${name}`)
@@ -70,7 +88,7 @@ async function walk(label, contextOptions) {
     })
 
     await expect('Quank stands in Players Here and talks', async ms => {
-        if (label === 'phone') await page.getByRole('button', { name: /^people/i }).first().click({ timeout: ms }).catch(() => {})
+        if (phone) await page.locator('.location-tab', { hasText: 'People' }).first().click({ timeout: ms })
         await page.getByText('Quank', { exact: true }).first().click({ timeout: ms })
         await page.locator('.npc-dialogue .npc-text').first().waitFor({ timeout: ms })
     })
@@ -88,6 +106,7 @@ async function walk(label, contextOptions) {
     if (await close.isVisible().catch(() => false)) await close.click()
 
     await expect('world chat sends a line', async ms => {
+        if (phone) await page.locator('.mobile-nav-btn', { hasText: 'Chat' }).first().click({ timeout: ms })
         const input = page.locator('input.chat-input[placeholder*="Type a message"], textarea.chat-input[placeholder*="Type a message"]').first()
         await input.fill(`Hello from the walkthrough (${label})`, { timeout: ms })
         await input.press('Enter')
@@ -95,7 +114,7 @@ async function walk(label, contextOptions) {
     })
 
     await expect('the Manual opens', async ms => {
-        await page.getByRole('button', { name: /^manual$/i }).first().click({ timeout: ms })
+        await openMenu('Manual', ms)
         await page.getByText(/how actions work|getting started/i).first().waitFor({ timeout: ms })
     })
     await shot('manual')
@@ -103,15 +122,25 @@ async function walk(label, contextOptions) {
     await page.locator('.modal-close-btn').first().click().catch(() => {})
 
     await expect('Settings shows the bot check wait of 30 minutes', async ms => {
-        await page.getByRole('button', { name: /settings|⚙/i }).first().click({ timeout: ms })
-        await page.getByText(/combat/i).first().click({ timeout: ms }).catch(() => {})
-        await page.getByText(/wait between bot checks is/i).first().waitFor({ timeout: ms })
+        await openMenu('Settings', ms)
+        await page.locator('.settings-tabs button', { hasText: 'Combat' }).first().click({ timeout: ms })
+        await page.getByText(/wait between bot checks is 30 minutes/i).first().waitFor({ timeout: ms })
     })
     await shot('settings')
+    await page.keyboard.press('Escape')
+    await page.locator('.modal-close-btn').first().click().catch(() => {})
+
+    await expect('the Quests menu shows what Quank asked', async ms => {
+        await openMenu('Quests', ms)
+        // Quank's first errand is a tutorial; the Quests menu names it.
+        await page.getByText(/a word from quank/i).last().waitFor({ timeout: ms })
+    })
+    await shot('quests')
+    await page.keyboard.press('Escape')
     await page.locator('.modal-close-btn').first().click().catch(() => {})
 
     await expect('logging out goes home', async ms => {
-        await page.getByRole('button', { name: /log out/i }).first().click({ timeout: ms })
+        await openMenu('Log Out', ms)
         await page.waitForURL(u => !/\/game/.test(u.toString()), { timeout: ms })
     })
     await expect('logging back in returns to the game', async ms => {

@@ -253,7 +253,10 @@ async function main(): Promise<void> {
                     await new Promise(r => setTimeout(r, gap));
                 }
             }
-            // Measure only once everyone is working.
+            // Measure only once everyone is working: one action's length (a level 1
+            // Lanai chop is 45 seconds) for the newest arrivals' first to finish.
+            console.log('  settling for a minute before measuring...');
+            await new Promise(r => setTimeout(r, 60_000));
             samples = []; completions = 0; socketDrops = 0; botChecks = 0;
             const health: any[] = [];
             const started = Date.now();
