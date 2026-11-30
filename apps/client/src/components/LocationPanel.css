@@ -1,5 +1,8 @@
 .location-panel {
-  width: 210px;
+  /* Wider on a wide screen, so names have room beside a badge and a pet
+     (Nathan, 2026-11-30): 210px up to about 1500px of window, then growing
+     with it to 260px, taken from the scene, which is over 1000px there. */
+  width: clamp(210px, 14vw, 260px);
   min-width: 180px;
   flex-shrink: 1;
   display: flex;
@@ -291,6 +294,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .location-tab.location-tab-call { animation: none; }
+}
+
+/* Desktop rows keep a narrower inset than the phone's, for the same reason. */
+.location-panel--stacked .location-player {
+  padding: 0 var(--space-xs);
 }
 
 /* NPCs sit at the head of the player list with a tag instead of an emoji, so a
