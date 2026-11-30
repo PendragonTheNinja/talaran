@@ -18,7 +18,9 @@
 
 ---
 
-## 1. Invasion creatures: 12, 256×256, `images/bestiary/`
+## 1. Invasion creatures: 12, 128×128, `images/bestiary/`
+
+Every creature portrait is 128×128 (Nathan, 2026-11-30; the largest place one is drawn is the fight view, at 104 px). Make or export at 128, or larger and let it be scaled down.
 
 | File | Prompt (after CREATURE) |
 |---|---|
