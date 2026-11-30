@@ -1,5 +1,5 @@
 /**
- * Which pictures the game asks for that are not in apps/client/public/images.
+ * Which pictures and sounds the game asks for that are not in apps/client/public.
  *
  *   pnpm images:audit            (from apps/server; needs DATABASE_URL)
  *
@@ -13,6 +13,11 @@
  *   minimap    /images/locations/<Island>/<Place>.jpg   MiniMap.tsx (islets too: the minimap shows there)
  *   scenes     /images/scenes/<Island>/<Place>.webp     lib/scenePictures.ts (islets too)
  *   maps       /images/maps/<Island>.jpg, and <Island>_Islets.jpg for an island with islets (lib/islandMap.ts)
+ *   cosmetics  /images/frames/<key>.png, /images/backdrops/<key>.jpg, /images/shops/sign-<key>.png,
+ *              /images/emotes/<key>.png (services/cosmetics.ts lists; Cosmetics.tsx draws them)
+ *   pets       /images/pets/<key>.png (sprite strip), /images/emotes/pet-<key>.png, and for skill and
+ *              holiday pets /images/badges/pet-<key>.png (supporter pets have none, by decision)
+ *   sounds     /sounds/bells/<key>.mp3 (the Bell Pack; lib/bell.ts)
  *
  * Read-only. Lists what is missing, then what is on disk that nothing asks for
  * (a misspelled filename usually shows up in both lists).
@@ -21,6 +26,7 @@
 import fs from 'fs';
 import path from 'path';
 import db from '../db';
+import { FRAMES, BACKDROPS, SHOP_SIGNS, EMOTES, BELLS } from '../services/cosmetics';
 
 const PUBLIC = path.join(__dirname, '..', '..', '..', 'client', 'public');
 const OVERRIDES: Record<string, string> = JSON.parse(
@@ -67,6 +73,20 @@ async function main(): Promise<void> {
         wants.push({ group: 'Feat badges', label: `${f.name} (${f.badge_key})`, file: `images/badges/${f.badge_key}.png` });
     }
 
+    // Supporter cosmetics: every one is sold before its art exists and falls back until then.
+    for (const f of FRAMES) wants.push({ group: 'Avatar frames', label: f.name, file: `images/frames/${f.key}.png` });
+    for (const b of BACKDROPS) wants.push({ group: 'Profile backdrops', label: b.name, file: `images/backdrops/${b.key}.jpg` });
+    for (const g of SHOP_SIGNS) wants.push({ group: 'Shop signs', label: g.name, file: `images/shops/sign-${g.key}.png` });
+    for (const e of EMOTES) wants.push({ group: 'Chat emotes', label: `:${e}:`, file: `images/emotes/${e}.png` });
+    for (const b of BELLS) wants.push({ group: 'Bell sounds', label: b.name, file: `sounds/bells/${b.key}.mp3` });
+
+    // Pets: a sprite strip and an emote each; a badge for skill and holiday pets.
+    for (const p of await db('pets').where({ is_active: true }).orderBy('id').select('key', 'name', 'kind')) {
+        wants.push({ group: 'Pet sprites', label: p.name, file: `images/pets/${p.key}.png`, where: p.kind });
+        wants.push({ group: 'Pet emotes', label: p.name, file: `images/emotes/pet-${p.key}.png`, where: p.kind });
+        if (p.kind !== 'supporter') wants.push({ group: 'Pet badges', label: p.name, file: `images/badges/pet-${p.key}.png`, where: p.kind });
+    }
+
     const places = await db('locations').whereNotNull('region').orderBy(['region', 'name']).select('name', 'region', 'islet_kind', 'is_accessible');
     for (const p of places) {
         if (p.islet_kind || p.is_accessible) {
@@ -108,14 +128,15 @@ async function main(): Promise<void> {
     // On disk but asked for by nothing (in the folders this checks).
     const asked = new Set(wants.map(w => w.file));
     const extra: string[] = [];
-    for (const dir of ['items', 'bestiary', 'skills', 'badges', 'locations', 'scenes', 'maps']) {
+    for (const dir of ['images/items', 'images/bestiary', 'images/skills', 'images/badges', 'images/locations', 'images/scenes', 'images/maps',
+        'images/frames', 'images/backdrops', 'images/shops', 'images/emotes', 'images/pets', 'sounds/bells']) {
         const walk = (rel: string) => {
-            const abs = path.join(PUBLIC, 'images', rel);
+            const abs = path.join(PUBLIC, rel);
             if (!fs.existsSync(abs)) return;
             for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
                 const r = path.join(rel, e.name);
                 if (e.isDirectory()) walk(r);
-                else if (/\.(png|jpe?g|webp)$/i.test(e.name) && !asked.has(`images/${r.split(path.sep).join('/')}`)) extra.push(`images/${r}`);
+                else if (/\.(png|jpe?g|webp|mp3|ogg)$/i.test(e.name) && !asked.has(r.split(path.sep).join('/'))) extra.push(r);
             }
         };
         walk(dir);
