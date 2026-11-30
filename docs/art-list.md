@@ -70,7 +70,7 @@ Every creature portrait is 128×128 (Nathan, 2026-11-30; the largest place one i
 
 ## 4. Badges: 6 now, 64×64, `images/badges/`
 
-**Done (2026-11-30):** the five supporter badges. Still wanted: `the-mender.png`.
+**Done (2026-11-30):** the five supporter badges. Still wanted: `the-mender.png`, and `alpha-pioneer.png` (Alpha Pioneer, the alpha testers' badge, given by the 1.0 wipe; BADGE + a small banner planted on a hill, or your own idea).
 
 Each is BADGE + the emblem. Until a file is there, the game shows the emoji.
 
