@@ -9,6 +9,7 @@ import actionRoutes from './routes/actions';
 import { startGameTick } from './services/gameTick';
 import { startPlaytimeTracking } from './services/playtime';
 import { startIdleLogout, noteInput } from './services/idleLogout';
+import { recordConnection, seenFromSocket, startConnectionRetention } from './services/connections';
 import { startGroundItemSweep } from './services/groundItems';
 import { startCrierSweep } from './services/crierPolls';
 import { startInventoryNotices } from './lib/inventoryNotify';
@@ -181,7 +182,7 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Origin', origin);
   }
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Talaran-Device');
   res.header('Access-Control-Expose-Headers', 'X-Server-Time');
   if (req.method === 'OPTIONS') {
     res.sendStatus(200);
@@ -359,6 +360,8 @@ io.use((socket, next) => {
 // Put each player in their own room for targeted messages
 io.on('connection', (socket) => {
   logger.info(`Socket connected: ${socket.id}`);
+  // Every game connection, by device and address (services/connections.ts).
+  if (socket.data.playerId) recordConnection(socket.data.playerId, seenFromSocket(socket), 'socket');
   // When this tab last had a waiting bot check sent to it (see page_visibility).
   let lastVisibleResend = 0;
 
@@ -567,6 +570,7 @@ if (require.main === module) {
   startGameTick(io);
   startPlaytimeTracking();
   startIdleLogout();
+  startConnectionRetention();
   startGroundItemSweep();
   startCrierSweep();
   startWorldEventScheduler();

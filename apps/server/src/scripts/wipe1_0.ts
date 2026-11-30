@@ -31,7 +31,7 @@ import { STORE_TITLES } from '../services/store';
 const KEEP = [
     'taler_purchases', 'taler_ledger', 'taler_adjustments', 'store_gifts', 'player_unlocks',
     'player_settings', 'player_palettes', 'push_subscriptions', 'player_journal_notes',
-    'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings',
+    'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings', 'player_connections',
     'forum_poll_votes', 'forum_post_votes', 'forum_posts', 'forum_thread_follows', 'forum_threads', 'messages', 'news_posts',
     'crier_chit_ledger', 'crier_poll_dismissals', 'crier_poll_responses', 'crier_polls',
     'content_changes', 'manual_pages',

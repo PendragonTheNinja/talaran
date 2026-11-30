@@ -71,7 +71,7 @@ Only timing is kept from key presses, never which keys (and never chat text). Ra
 ## Build order
 
 1. **Built 2026-11-30:** idle logout and the bot check's earned wait.
-2. **Connection log:** `player_connections` (device, IP, prefix, country, browser, first and last seen, count) on every login, register, guest, claim, and socket join; email normalising. *Before launch.*
+2. **Built 2026-11-30: the connection log.** `player_connections` (`services/connections.ts`, migration `20261201130000`): one row per player, device, and address, counted, with prefix, country, browser, and whether the account was made there; written on every login (before the ban check, so a banned owner's new device shows), register, guest, claim, and socket connection. The device is `lib/device.ts` on the client. Raw addresses are cleared after 90 days, prefixes kept. Kept by the wipe. Email normalising moves to step 4, where it is read.
 3. **Registration cap and known households.** *Before launch.*
 4. **Links view and Possible multis.** *Before launch.*
 5. **Playing at once and wealth flow.** Ground pickups need a log of who dropped what (a new row on pickup). *Before launch.*

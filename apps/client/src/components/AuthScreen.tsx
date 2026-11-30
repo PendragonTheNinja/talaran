@@ -4,6 +4,7 @@ import './AuthScreen.css'
 import { Link, useNavigate } from 'react-router-dom'
 import { RulesAgree } from './RulesPage'
 import ErrorLine from './ErrorLine'
+import { deviceHeaders } from '../lib/device'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -191,7 +192,7 @@ export default function AuthScreen({ onLogin }: AuthScreenProps) {
         try {
             const res = await fetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...deviceHeaders() },
                 body: JSON.stringify(body),
             })
 
@@ -219,7 +220,7 @@ export default function AuthScreen({ onLogin }: AuthScreenProps) {
         setInfo('')
         setGuestLoading(true)
         try {
-            const res = await fetch(`${API_URL}/api/auth/guest`, { method: 'POST' })
+            const res = await fetch(`${API_URL}/api/auth/guest`, { method: 'POST', headers: deviceHeaders() })
             const data = await res.json()
             if (!res.ok) {
                 setError(data.error || 'Could not start a guest session.')

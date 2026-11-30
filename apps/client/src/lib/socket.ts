@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client'
+import { deviceId } from './device'
 
 const SERVER_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -29,7 +30,8 @@ export function connectSocket(playerId: number): Socket {
     // so a reconnect presents the token the player holds NOW. Read once, the
     // socket kept presenting the token it started with, and after a password
     // change issued a fresh one it could never reconnect.
-    auth: (cb) => cb({ token: localStorage.getItem('talaran_token') }),
+    // The device token rides along (lib/device.ts, server services/connections.ts).
+    auth: (cb) => cb({ token: localStorage.getItem('talaran_token'), device: deviceId() }),
   })
   idleSignedOut = false
   let connectedBefore = false

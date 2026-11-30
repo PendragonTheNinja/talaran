@@ -4,6 +4,7 @@ import { RulesAgree } from './RulesPage'
 import './GuestBanner.css'
 import { backdropClose } from '../lib/backdrop'
 import ErrorLine from './ErrorLine'
+import { deviceHeaders } from '../lib/device'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -112,6 +113,7 @@ export default function GuestBanner({
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${localStorage.getItem('talaran_token')}`,
+                    ...deviceHeaders(),
                 },
                 body: JSON.stringify({ username, email, password, agreeRules }),
             })

@@ -14,6 +14,7 @@ import { setUpNewPlayerWithin } from '../services/newPlayer';
 import { namesRefusal } from '../services/wordFilter';
 import { noteDeed } from '../services/chronicle';
 import { sendVerification, sendVerificationLater, verifyEmail } from '../services/emailVerification';
+import { recordConnection, seenFromRequest } from '../services/connections';
 
 const router = Router();
 
@@ -96,6 +97,7 @@ router.post('/register', async (req: Request, res: Response) => {
     });
 
     const token = await issueSession(player.id)
+    recordConnection(player.id, seenFromRequest(req), 'register');
     // The link that proves the inbox; the answer does not wait on the mail.
     sendVerificationLater(player.id);
 
@@ -149,6 +151,9 @@ router.post('/login', async (req: Request, res: Response) => {
       res.status(401).json({ error: 'Invalid username or password' });
       return;
     }
+    // Noted before the ban checks: a banned account's owner trying to get back
+    // in shows the device and address they are on now (services/connections.ts).
+    recordConnection(player.id, seenFromRequest(req), 'login');
 
     if (player.is_banned) {
       res.status(403).json({ error: 'This account has been permanently banned.' });
@@ -325,6 +330,7 @@ router.post('/guest', async (req: Request, res: Response) => {
 
     // A day; the guest deadline column is the real limit.
     const token = await issueSession(guest.id, { isGuest: true });
+    recordConnection(guest.id, seenFromRequest(req), 'guest');
 
     res.status(201).json({
       token,
@@ -463,6 +469,7 @@ router.post('/upgrade', requireAuthToClaim, async (req: AuthRequest, res: Respon
     );
 
     const token = await issueSession(playerId);
+    recordConnection(playerId, seenFromRequest(req), 'claim');
     sendVerificationLater(playerId);
 
     res.json({ token, player: { id: playerId, username: name.value, email, is_guest: false } });
