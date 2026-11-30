@@ -190,13 +190,16 @@ export function ShopFront({ sign, awning, children }: { sign: string | null | un
  * the same pieces drawn as they are worn, at a size for a card, with the same
  * fallbacks, so an item sold before its art still shows something.
  */
-export function CosmeticPreview({ kind, cosKey }: { kind: 'frame' | 'backdrop' | 'sign' | 'pet'; cosKey: string }) {
+export function CosmeticPreview({ kind, cosKey, avatar }: { kind: 'frame' | 'backdrop' | 'sign' | 'pet'; cosKey: string; avatar?: string | null }) {
     switch (kind) {
         case 'frame':
+            // Around the player's own picture, or a stand-in until they have one.
             return (
                 <span className="cosmetic-preview">
                     <FramedAvatar frame={cosKey} size={58}>
-                        <span className="cosmetic-preview-face" aria-hidden>👤</span>
+                        {avatar
+                            ? <img className="cosmetic-preview-avatar" src={avatar} alt="" />
+                            : <span className="cosmetic-preview-face" aria-hidden>👤</span>}
                     </FramedAvatar>
                 </span>
             )

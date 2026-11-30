@@ -192,3 +192,11 @@
     font-size: 14px;
     white-space: nowrap;
 }
+
+.cosmetic-preview-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}

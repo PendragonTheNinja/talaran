@@ -5,10 +5,11 @@ import DockableWindow from './DockableWindow'
 import { useDockableWindow } from '../lib/useDockableWindow'
 import { useIsMobile } from '../lib/useIsMobile'
 import { useTalerStore, type SupportTab } from '../lib/talerStore'
-import { openSettings } from '../lib/avatar'
+import { openSettings, avatarSrc, AVATAR_CHANGED } from '../lib/avatar'
 import { THEMES, applyTheme, previewTheme, initTheme, saveTheme, type ThemeId } from '../lib/theme'
 import type { StoreItem } from '../lib/talerStore'
 import { CosmeticPreview, ShopFront } from './Cosmetics'
+import PlayerProfile, { type TryOn } from './PlayerProfile'
 import ConfirmModal from './ConfirmModal'
 import './SupportPanel.css'
 import './SettingsPanel.css'
@@ -99,6 +100,12 @@ const unownedFirst = (items: StoreItem[]) => [...items.filter(i => !i.owned), ..
 /** Out of season, a seasonal item is shown only to those who own it (as themes are). */
 const showable = (i: StoreItem) => !i.seasonal || i.owned || !!i.saleEndsAt
 
+/** "Hide what I own", remembered on this device (a convenience, never needed). */
+const HIDE_OWNED_KEY = 'talaran_store_hide_owned'
+function readHideOwned(): boolean {
+    try { return localStorage.getItem(HIDE_OWNED_KEY) === '1' } catch { return false }
+}
+
 const REASON_LABELS: Record<string, string> = {
     purchase: 'Taler purchase',
     unlock: 'Unlock',
@@ -122,6 +129,25 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
     const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null)
     const isMobile = useIsMobile()
     const dock = useDockableWindow('support')
+    // Hide what is already owned on the Themes, Cosmetics, and Perks tabs.
+    const [hideOwned, setHideOwned] = useState(readHideOwned)
+    const toggleHideOwned = () => {
+        const next = !hideOwned
+        setHideOwned(next)
+        try { localStorage.setItem(HIDE_OWNED_KEY, next ? '1' : '0') } catch { /* this device only */ }
+    }
+    // The player's own picture, for the frames' previews, kept current if it changes.
+    const [avatar, setAvatar] = useState<string | null>(null)
+    useEffect(() => {
+        apiFetch<{ player: { avatar_url?: string | null } }>(`/api/player/${playerId}/profile`)
+            .then(d => setAvatar(avatarSrc(d.player.avatar_url)))
+            .catch(() => { })
+        const onChanged = (e: Event) => setAvatar(avatarSrc((e as CustomEvent<string | null>).detail))
+        window.addEventListener(AVATAR_CHANGED, onChanged)
+        return () => window.removeEventListener(AVATAR_CHANGED, onChanged)
+    }, [playerId])
+    // A frame or backdrop being tried on: the player's own profile, drawn with it.
+    const [tryOn, setTryOn] = useState<{ kind: 'frame' | 'backdrop'; key: string; item: StoreItem } | null>(null)
 
     const loadBalance = async () => {
         const d = await apiFetch<{ balance: number; history: LedgerEntry[] }>('/api/talers')
@@ -189,7 +215,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
         }
     }
 
-    // After Paddle reports completion, the webhook credits asynchronously —
+    // After Paddle reports completion, the webhook credits asynchronously:
     // poll until the balance moves (up to ~30s), then celebrate.
     const startCreditPolling = (before: number) => {
         setCrediting(true)
@@ -201,7 +227,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                 if (now > before || attempts >= 15) {
                     if (pollTimer.current) clearInterval(pollTimer.current)
                     setCrediting(false)
-                    if (now <= before) setError('Payment received — Talers are taking longer than usual to arrive. They will appear shortly.')
+                    if (now <= before) setError('Payment received. Talers are taking longer than usual to arrive; they will appear shortly.')
                 }
             } catch { /* keep polling */ }
         }, 2000)
@@ -272,10 +298,17 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                 <div className="support-balance">
                     <span className="support-balance-label">Your Talers</span>
                     <span className="support-balance-value gold-text">
-                        {balance === null ? '—' : balance.toLocaleString()}
+                        {balance === null ? '…' : balance.toLocaleString()}
                     </span>
-                    {crediting && <span className="support-crediting">Payment received — crediting…</span>}
+                    {crediting && <span className="support-crediting">Payment received. Crediting…</span>}
                 </div>
+
+                {tab !== 'talers' && (
+                    <label className="store-hide-owned">
+                        <input type="checkbox" checked={hideOwned} onChange={toggleHideOwned} />
+                        Hide what I own
+                    </label>
+                )}
 
                 <ErrorLine message={error} className="guild-error" />
                 {notice && <p className="guild-success">{notice}</p>}
@@ -290,7 +323,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                         </p>
 
                         {!paddleConfigured() ? (
-                            <p className="muted-text">Purchases aren't available just yet — check back soon.</p>
+                            <p className="muted-text">Purchases aren't available just yet. Check back soon.</p>
                         ) : (
                             <div className="support-tiers">
                                 {tiers.map(t => (
@@ -329,7 +362,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                         )}
 
                         <p className="support-legal muted-text">
-                            Payments are securely processed by Paddle, our merchant of record — your statement
+                            Payments are securely processed by Paddle, our merchant of record, so your statement
                             will show Paddle. Talers have no real-world value, are non-transferable, and are
                             non-refundable once spent. See our <a href="/terms">Terms</a>,{' '}
                             <a href="/refunds">Refund Policy</a>, and <a href="/privacy">Privacy Policy</a>.
@@ -356,6 +389,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                                 const saleLastDay = t.seasonal ? lastSaleDay(it?.saleEndsAt ?? null) : null
                                 // Out of season, a seasonal theme is shown only to those who own it.
                                 if (t.seasonal && !owned && !saleLastDay) return null
+                                if (hideOwned && owned) return null
                                 const price = it?.price ?? SINGLE_THEME_PRICE
                                 return (
                                     <div key={t.id} className={`settings-theme-card ${owned ? '' : 'locked'}`}>
@@ -420,7 +454,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                         </p>
                         {store && PERK_GROUPS.map((g, gi) => {
                             const taken = PERK_GROUPS.slice(0, gi)
-                            const items = store.items.filter(i => isPerk(i.key) && i.key !== 'perk:awning' && showable(i)
+                            const items = store.items.filter(i => isPerk(i.key) && i.key !== 'perk:awning' && showable(i) && !(hideOwned && i.owned)
                                 && g.match(i.key) && !taken.some(t => t.match(i.key)))
                             if (!items.length) return null
                             return (
@@ -455,7 +489,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                             once bought; choose what you wear in Settings, Profile.
                         </p>
                         {store && COSMETIC_GROUPS.map(g => {
-                            const items = store.items.filter(i => i.key.startsWith(g.prefix) && showable(i))
+                            const items = store.items.filter(i => i.key.startsWith(g.prefix) && showable(i) && !(hideOwned && i.owned))
                             if (!items.length) return null
                             return (
                                 <section key={g.title} className="store-shelf">
@@ -464,7 +498,15 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                                     <div className="store-cosmetic-grid">
                                         {unownedFirst(items).map(c => (
                                             <div key={c.key} className={`store-cosmetic ${c.owned ? 'owned' : ''}`}>
-                                                <CosmeticPreview kind={g.kind} cosKey={c.key.slice(g.prefix.length)} />
+                                                {(g.kind === 'frame' || g.kind === 'backdrop') && !c.owned ? (
+                                                    // Tap the picture to try it on, on your own profile.
+                                                    <button className="store-try" onClick={() => setTryOn({ kind: g.kind as 'frame' | 'backdrop', key: c.key.slice(g.prefix.length), item: c })}>
+                                                        <CosmeticPreview kind={g.kind} cosKey={c.key.slice(g.prefix.length)} avatar={avatar} />
+                                                        <span className="store-try-label">Try it on</span>
+                                                    </button>
+                                                ) : (
+                                                    <CosmeticPreview kind={g.kind} cosKey={c.key.slice(g.prefix.length)} avatar={avatar} />
+                                                )}
                                                 <span className="store-card-name">{c.name.replace(/^(Backdrop|Pet): /, '')}</span>
                                                 <span className="store-card-desc">{c.description}</span>
                                                 {c.owned
@@ -482,7 +524,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                         })}
                         {(() => {
                             const awning = item('perk:awning')
-                            if (!awning) return null
+                            if (!awning || (hideOwned && awning.owned)) return null
                             return (
                                 <section className="store-shelf">
                                     <h4 className="store-shelf-title">Shop Awning</h4>
@@ -517,6 +559,22 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                 >
                     <input className="chat-input" value={giftTo} maxLength={32} placeholder="Their name" onChange={e => setGiftTo(e.target.value)} autoFocus />
                 </ConfirmModal>
+            )}
+            {tryOn && (
+                <PlayerProfile
+                    playerId={playerId}
+                    onClose={() => setTryOn(null)}
+                    tryOn={{
+                        [tryOn.kind]: tryOn.key,
+                        name: tryOn.item.name.replace(/^Backdrop: /, ''),
+                        price: tryOn.item.effectivePrice,
+                        onBuy: () => {
+                            const it = tryOn.item
+                            setTryOn(null)
+                            setConfirmBuy({ key: it.key, name: it.name, price: it.effectivePrice })
+                        },
+                    } as TryOn}
+                />
             )}
             {confirmBuy && (
                 <ConfirmModal

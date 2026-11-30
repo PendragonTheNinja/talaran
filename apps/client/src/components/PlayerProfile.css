@@ -271,3 +271,25 @@
    for the backdrop) painted over it and took its clicks (Nathan, 2026-11-30).
    It sits above both. */
 .profile-popup > .profile-close { z-index: 3; }
+
+/* Trying a frame or backdrop on from the store (SupportPanel.tsx). Above the
+   store's window, which may be popped out over everything else. */
+.profile-overlay-tryon { z-index: 1100; }
+.profile-tryon {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-lg);
+    margin-right: 36px;
+    font-size: 13px;
+    color: var(--color-text-base);
+    background: var(--color-bg-deep);
+    border-bottom: 1px solid var(--color-border-gold);
+    border-radius: var(--radius-lg) 0 0 0;
+}
+.profile-tryon-actions { display: flex; gap: 6px; }
+.profile-tryon-actions .btn { font-size: 11px; padding: 3px 10px; white-space: nowrap; }

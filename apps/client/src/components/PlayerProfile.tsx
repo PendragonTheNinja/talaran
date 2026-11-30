@@ -72,6 +72,20 @@ interface PlayerProfileProps {
     selfName?: string
     /** Asks them to trade; shown only when the server says you both stand in a port. */
     onTrade?: (playerId: number) => void
+    /**
+     * Trying on a frame or backdrop from the store (SupportPanel.tsx): your own
+     * profile drawn as it would look with it. Only on this screen; nothing is
+     * saved or bought from here except through onBuy.
+     */
+    tryOn?: TryOn
+}
+
+export interface TryOn {
+    frame?: string
+    backdrop?: string
+    name: string
+    price: number
+    onBuy: () => void
 }
 
 const SLOTS = [
@@ -89,7 +103,7 @@ const SLOTS = [
     { key: 'trophy', label: 'Trophy' },
 ]
 
-export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage, selfName, onTrade }: PlayerProfileProps) {
+export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage, selfName, onTrade, tryOn }: PlayerProfileProps) {
     const [hasPalettePerk, setHasPalettePerk] = useState(false)
     useEffect(() => {
         apiFetchPalettes<{ hasPerk: boolean }>('/api/palettes')
@@ -125,9 +139,18 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
 
     const formatDate = (str: string) => formatGameDateLong(new Date(str))
     return (
-        <div className="profile-overlay" {...backdropClose(onClose)}>
+        <div className={`profile-overlay${tryOn ? ' profile-overlay-tryon' : ''}`} {...backdropClose(onClose)}>
             <div className="profile-popup" onClick={e => e.stopPropagation()}>
                 <button className="modal-close-btn profile-close" onClick={onClose}>✕</button>
+                {tryOn && (
+                    <div className="profile-tryon">
+                        <span>Trying on <span className="gold-text">{tryOn.name}</span>. Only you see this, and nothing is bought yet.</span>
+                        <span className="profile-tryon-actions">
+                            <button className="btn btn-gold" onClick={tryOn.onBuy}>Buy for {tryOn.price.toLocaleString()} Talers</button>
+                            <button className="btn" onClick={onClose}>Take it off</button>
+                        </span>
+                    </div>
+                )}
 
                 {loading ? (
                     <p className="muted-text" style={{ padding: '32px', textAlign: 'center', fontSize: '14px' }}>Loading...</p>
@@ -135,12 +158,17 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                     <p className="muted-text" style={{ padding: '32px', textAlign: 'center', fontSize: '14px' }}>Player not found.</p>
                 ) : (
                     <>
-                        <ProfileBackdrop backdrop={profile.player.profile_backdrop} />
+                        <ProfileBackdrop backdrop={tryOn?.backdrop ?? profile.player.profile_backdrop} />
                         {/* Header */}
                         <div className="profile-header">
-                            {avatarSrc(profile.player.avatar_url) && (
-                                <FramedAvatar frame={profile.player.avatar_frame} size={96}>
+                            {avatarSrc(profile.player.avatar_url) ? (
+                                <FramedAvatar frame={tryOn?.frame ?? profile.player.avatar_frame} size={96}>
                                     <img className="profile-avatar" src={avatarSrc(profile.player.avatar_url)!} alt={profile.player.username} />
+                                </FramedAvatar>
+                            ) : tryOn?.frame && (
+                                // No picture yet: a frame tried on still shows, around a stand-in.
+                                <FramedAvatar frame={tryOn.frame} size={96}>
+                                    <span className="cosmetic-preview-face" aria-hidden>👤</span>
                                 </FramedAvatar>
                             )}
                             <div className="profile-header-main">
