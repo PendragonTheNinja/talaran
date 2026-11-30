@@ -30,6 +30,8 @@ type Mode = 'alltime' | 'weekly'
 export default function HighscoresPage() {
     const [skills, setSkills] = useState<Skill[]>([])
     const [selectedSkill, setSelectedSkill] = useState<string>('total')
+    // Highscores or the hall of records (RecordsBoard.tsx): two views of one page.
+    const [view, setView] = useState<'scores' | 'records'>('scores')
     const [mode, setMode] = useState<Mode>('alltime')
     const [players, setPlayers] = useState<PlayerRow[]>([])
     const [totalCount, setTotalCount] = useState(0)
@@ -52,8 +54,6 @@ export default function HighscoresPage() {
     }, [selectedSkill, mode, page, limit, sortKey, sortDir])
 
     const loadHighscores = async () => {
-        // The Records tab reads its own list (RecordsBoard.tsx).
-        if (selectedSkill === 'records') return
         setLoading(true)
         try {
             const res = await fetch(
@@ -111,10 +111,17 @@ export default function HighscoresPage() {
             {/* Hero */}
             <div className="hs-hero">
                 <p className="hs-eyebrow">Hall of Fame</p>
-                <h1 className="hs-title">Highscores</h1>
-                <p className="hs-subtitle">The finest adventurers of Talaran</p>
+                <h1 className="hs-title">{view === 'records' ? 'Records' : 'Highscores'}</h1>
+                <p className="hs-subtitle">{view === 'records' ? 'The first to every milestone and every find' : 'The finest adventurers of Talaran'}</p>
+                <div className="hs-view-switch" role="tablist">
+                    <button role="tab" aria-selected={view === 'scores'} className={`hs-view-btn ${view === 'scores' ? 'active' : ''}`} onClick={() => setView('scores')}>Highscores</button>
+                    <button role="tab" aria-selected={view === 'records'} className={`hs-view-btn ${view === 'records' ? 'active' : ''}`} onClick={() => setView('records')}>Records</button>
+                </div>
             </div>
 
+            {view === 'records' ? (
+                <div className="hs-table-wrap"><RecordsBoard /></div>
+            ) : (<>
             {/* Controls */}
             <div className="hs-controls">
                 {/* Skill tabs */}
@@ -141,17 +148,10 @@ export default function HighscoresPage() {
                             {skill.name}
                         </button>
                     ))}
-                    {/* Who was first to each milestone and each find (RecordsBoard.tsx). */}
-                    <button
-                        className={`hs-skill-tab ${selectedSkill === 'records' ? 'active' : ''}`}
-                        onClick={() => setSelectedSkill('records')}
-                    >
-                        Records
-                    </button>
                 </div>
 
                 {/* Mode + limit */}
-                {selectedSkill !== 'records' && <div className="hs-controls-right">
+                <div className="hs-controls-right">
                     <div className="hs-mode-toggle">
                         <button
                             className={`hs-mode-btn ${mode === 'alltime' ? 'active' : ''}`}
@@ -176,12 +176,9 @@ export default function HighscoresPage() {
                         <option value={250}>250 per page</option>
                         <option value={500}>500 per page</option>
                     </select>
-                </div>}
+                </div>
             </div>
 
-            {selectedSkill === 'records' ? (
-                <div className="hs-table-wrap"><RecordsBoard /></div>
-            ) : (<>
             {/* Table */}
             <div className="hs-table-wrap">
                 {loading ? (

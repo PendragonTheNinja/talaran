@@ -37,6 +37,8 @@ interface HighscoresPanelProps {
 export default function HighscoresPanel({ onClose, closing }: HighscoresPanelProps) {
     const [skills, setSkills] = useState<Skill[]>([])
     const [selectedSkill, setSelectedSkill] = useState<string>('total')
+    // Highscores or the hall of records (RecordsBoard.tsx): two views of one window.
+    const [view, setView] = useState<'scores' | 'records'>('scores')
     const [mode, setMode] = useState<Mode>('alltime')
     const [players, setPlayers] = useState<PlayerRow[]>([])
     const [totalCount, setTotalCount] = useState(0)
@@ -62,8 +64,6 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
     }, [selectedSkill, mode, page, limit, sortKey, sortDir])
 
     const loadHighscores = async () => {
-        // The Records tab reads its own list (RecordsBoard.tsx).
-        if (selectedSkill === 'records') return
         setLoading(true)
         try {
             const res = await fetch(
@@ -109,7 +109,10 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
             dragHandleClassName="hs-panel-header"
         >
             <div className="hs-panel-header">
-                <h3 className="gold-text">Highscores</h3>
+                <div className="hs-view-switch" role="tablist">
+                    <button role="tab" aria-selected={view === 'scores'} className={`hs-view-btn ${view === 'scores' ? 'active' : ''}`} onClick={() => setView('scores')}>Highscores</button>
+                    <button role="tab" aria-selected={view === 'records'} className={`hs-view-btn ${view === 'records' ? 'active' : ''}`} onClick={() => setView('records')}>Records</button>
+                </div>
                 <div className="hs-header-actions">
                     {!isMobile && (
                         <>
@@ -125,6 +128,9 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
                 </div>
             </div>
 
+            {view === 'records' ? (
+                <div className="hs-panel-table-wrap"><RecordsBoard /></div>
+            ) : (<>
             {/* Skill tabs */}
             <div className="hs-panel-skill-tabs">
                 <button
@@ -143,16 +149,8 @@ export default function HighscoresPanel({ onClose, closing }: HighscoresPanelPro
                         onClick={() => { setSelectedSkill(String(skill.id)); setPage(1) }}
                     >{skill.name}</button>
                 ))}
-                {/* Who was first to each milestone and each find (RecordsBoard.tsx). */}
-                <button
-                    className={`hs-panel-skill-tab ${selectedSkill === 'records' ? 'active' : ''}`}
-                    onClick={() => setSelectedSkill('records')}
-                >Records</button>
             </div>
 
-            {selectedSkill === 'records' ? (
-                <div className="hs-panel-table-wrap"><RecordsBoard /></div>
-            ) : (<>
             {/* Mode + limit */}
             <div className="hs-panel-controls">
                 <div className="hs-mode-toggle">

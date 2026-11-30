@@ -195,3 +195,35 @@
     color: var(--color-gold-bright);
     font-size: 11px;
 }
+/* Highscores or Records (the hall of records, RecordsBoard.tsx): the window's
+   two views, in place of its title. The one showing is pressed in; the other
+   is greyed until hovered. */
+.hs-view-switch {
+    display: flex;
+    gap: 4px;
+}
+
+.hs-view-btn {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    padding: 4px 14px;
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.hs-view-btn:hover {
+    opacity: 1;
+}
+
+.hs-view-btn.active {
+    opacity: 1;
+    color: var(--color-gold-bright);
+    background: var(--color-bg-deep);
+    border-color: var(--color-border-gold);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    cursor: default;
+}
