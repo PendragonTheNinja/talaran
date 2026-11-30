@@ -211,7 +211,7 @@ async function wipe(trx: Knex.Transaction): Promise<string[]> {
     await trx('players').whereIn('id', keptIds).update({ ...PLAYER_RESET, current_location_id: town.id });
     await tidyWorn(trx, keptIds);
     for (const id of keptIds) await setUpNewPlayerWithin(trx, id, { noteArrival: false });
-    say(`Accounts reset to a new character in Talador, with the starter kit: ${keptIds.length}.`);
+    say(`Accounts reset to a new character in Talador: ${keptIds.length}.`);
 
     // ── After: check, or roll back ──
     say('');

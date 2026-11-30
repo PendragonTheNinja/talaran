@@ -1,12 +1,16 @@
 import type { Knex } from 'knex';
 import { noteDeed } from './chronicle';
 
-/** What every new character starts with, registered or guest. */
-export const STARTER_ITEMS = ['Ambren Hatchet', 'Ambren Pickaxe', "Novice's Pony"];
+/**
+ * What every new character starts with, registered or guest: nothing (Nathan,
+ * 2026-11-30). Quank hands over the first hatchet, pickaxe, fishing rod, and the
+ * Novice's Pony when his talk is done (migration 20261201170000).
+ */
+export const STARTER_ITEMS: string[] = [];
 
 /**
  * Give a just-inserted player everything a new character has: every skill at
- * zero XP, a stats row, and the starter items. Runs inside the caller's
+ * zero XP, a stats row, and the starter items (none today). Runs inside the caller's
  * transaction, so a failure part way leaves no account at all rather than one
  * without skills.
  *

@@ -1,4 +1,8 @@
-You start in Talador, the port town of Taiar Island, with three things in your pack: an **Ambren Hatchet**, an **Ambren Pickaxe**, and a **Novice's Pony**.
+You start in Talador, the port town of Taiar Island, with an empty pack.
+
+## Talk to Quank first
+
+**Quank** stands in the square in Talador. Tap his name in **Players Here**. He explains how the world works and asks you to look at this Manual and the Taiar Marketplace. Go back to him when you have, and he gives you your first tools: an **Ambren Hatchet**, an **Ambren Pickaxe**, an **Ambren Fishing Rod**, a **Novice's Pony**, and some gold.
 
 ## Equip the pony
 
@@ -8,7 +12,7 @@ Travel takes real time. Choose where to go from the map or the roads listed at y
 
 ## Start with Woodcutting and Mining
 
-Most things in Talaran are made from timber or metal, and you already carry the tools for both.
+Most things in Talaran are made from timber or metal, and Quank's tools cover both.
 
 - **Woodcutting:** equip the hatchet and go to **Lanaivale**, west of Talador. Choose **Chop Lanai Tree**.
 - **Mining:** equip the pickaxe and go to **Origrund**, in the mountains northwest of Talador. Choose **Mine Granite Rock**. Ambren ore veins open from the rock as you mine it.
@@ -21,7 +25,7 @@ Nobody posts work on a board. The people who teach each trade stand in towns and
 
 On Taiar:
 
-- **Quank** in Talador explains the basics.
+- **Quank** in Talador explains the basics and gives you your first tools.
 - **Georold** in Talador teaches combat.
 - **Geoffrey** in Emberra teaches Smithing.
 - **Geossica** in Verdale teaches Carpentry.

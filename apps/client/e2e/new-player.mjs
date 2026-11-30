@@ -9,7 +9,7 @@
  * Needs Playwright with Chromium (npx -y playwright@1 install chromium once).
  * It makes two new accounts (one on a desktop screen, one on a phone screen)
  * and walks each through: the home page, registering, the welcome, Quank's
- * first talk, the pack and starter kit, world chat, the Manual, Settings (the
+ * first talk, the empty pack, world chat, the Manual, Settings (the
  * bot check's wait), the Quests menu, logging out, and logging back in.
  *
  * It fails on any page error, any server error (a 5xx), and any step that
@@ -82,9 +82,10 @@ async function walk(label, contextOptions) {
     await page.waitForTimeout(1500)
     await shot('game')
 
-    await expect('the starter kit is in the pack', async ms => {
+    await expect('the pack starts empty (Quank hands out the first tools)', async () => {
         if (label === 'phone') return   // the phone keeps the pack in a tab; checked on desktop
-        await page.locator('img[alt="Ambren Hatchet"], [title*="Ambren Hatchet"]').first().waitFor({ timeout: ms })
+        const tools = await page.locator('img[alt="Ambren Hatchet"], img[alt="Ambren Pickaxe"], img[alt="Novice\'s Pony"]').count()
+        if (tools) throw new Error(`a new character carries ${tools} starter item(s)`)
     })
 
     await expect('Quank stands in Players Here and talks', async ms => {

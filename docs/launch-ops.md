@@ -57,7 +57,7 @@ Requests stay fast at every stage; the database never queued. The limit in sight
 
 ## 5. The new player's first minutes (`apps/client/e2e/new-player.mjs`)
 
-A real browser makes two new accounts (desktop and phone) and walks the first minutes: home page, register, the welcome, Quank, the starter kit, world chat, the Manual, Settings, the Quests menu, log out, log back in. It fails on any page error, server error, or missing step, with a screenshot of each step in `apps/client/e2e/out/`.
+A real browser makes two new accounts (desktop and phone) and walks the first minutes: home page, register, the welcome, Quank, the empty pack, world chat, the Manual, Settings, the Quests menu, log out, log back in. It fails on any page error, server error, or missing step, with a screenshot of each step in `apps/client/e2e/out/`.
 
 ```bash
 cd apps/client

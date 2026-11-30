@@ -4,7 +4,7 @@
 
 ## The idea in one paragraph
 
-**Accounts stay; progress goes.** Every registered player keeps their name, password, email, avatar, settings, and everything they paid for. Everything they earned by playing (levels, items, gold, homesteads, shops, quests, feats, pets found, records, and museum gifts) is cleared, and each account starts again exactly as a brand-new character would, standing in the starting town with the starter kit. The world loses its alpha history too (firsts, islet names, the Chronicle's days), so 1.0's players make all of it afresh. A full backup is taken first and kept for good.
+**Accounts stay; progress goes.** Every registered player keeps their name, password, email, avatar, settings, and everything they paid for. Everything they earned by playing (levels, items, gold, homesteads, shops, quests, feats, pets found, records, and museum gifts) is cleared, and each account starts again exactly as a brand-new character would, standing in the starting town with nothing in their pack, as every new character does (Quank hands out the first tools). The world loses its alpha history too (firsts, islet names, the Chronicle's days), so 1.0's players make all of it afresh. A full backup is taken first and kept for good.
 
 ---
 
@@ -79,7 +79,7 @@ Before 1.0, separately: **an idle logout**, since the game never logs anyone out
 - **A dry run by default.** It does the whole wipe inside a transaction, prints what it cleared and its checks, then rolls back. The real run is the same code ending in a commit, so the dry run shows exactly what will happen.
 - **Every table that refers to a player is named** in the script as KEEP, CLEAR, or SPECIAL. A table added later that nobody has decided about stops the run and is named. So does a table the script names that no longer exists, or a clear that would cascade into a kept table.
 - **Refusals:** any other connection to the database (stop the game server first); a real run without `--backup <file>`, or with a backup more than a day old.
-- **Checks before it commits:** every kept account's rows in every KEEP table unchanged; every Taler balance unchanged to the coin; every account with every skill at zero, one stats row, and the starter kit; no gold anywhere and an empty gold ledger; no quests, property, animals, firsts, museum gifts, islet names, Chronicle, ground items, or guild halls left. Any failure rolls back everything.
+- **Checks before it commits:** every kept account's rows in every KEEP table unchanged; every Taler balance unchanged to the coin; every account with every skill at zero, one stats row, and an empty pack; no gold anywhere and an empty gold ledger; no quests, property, animals, firsts, museum gifts, islet names, Chronicle, ground items, or guild halls left. Any failure rolls back everything.
 - **What it gives back:** each kept account reset to a new character's values in Talador, set up by `setUpNewPlayerWithin` (the same set-up registration uses), with no Chronicle arrival noted. Worn titles, badges, pets, and showcases are trimmed to what the account still owns.
 
 **Rehearsed (2026-11-30)** on a scratch database with six accounts and a guest: the dry run changed nothing; the four refusals each refused; the real run committed and every check held; the game loaded on the result; an alpha free name change was usable at once; `race:check` held all 106 scenarios; and restoring the backup brought back the exact state from before.

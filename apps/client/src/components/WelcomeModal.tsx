@@ -12,7 +12,7 @@ interface WelcomeModalProps {
 //   1. Say what kind of game this is, since the timed-work loop is the thing
 //      newcomers to the genre get wrong and quietly bounce off.
 //   2. Give a few first steps a new player can act on in the next five minutes:
-//      Quank, the starter kit, the roads out of town, the bot check.
+//      Quank (who hands out the first tools), the roads out of town, the bot check.
 //   3. Point at Quank and get out of the way. He does the actual teaching.
 //
 // It names no other quest-giver and no place a quest waits: quests are found by
@@ -67,10 +67,6 @@ export default function WelcomeModal({ username, onClose }: WelcomeModalProps) {
               <li>
                 <strong>Speak to Quank</strong>, in the square. He knows the island and has
                 been waiting a long time for somebody to explain it to.
-              </li>
-              <li>
-                <strong>Look in your pack.</strong> You carry a hatchet, a pickaxe, and a pony.
-                Put the pony in your mount slot and the roads go quicker.
               </li>
               <li>
                 <strong>Walk out of town.</strong> The nearest trees and rocks are a short
