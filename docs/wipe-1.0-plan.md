@@ -1,6 +1,6 @@
 # The 1.0 wipe: plan
 
-*Draft, 2026-11-30, for Nathan to mark up. Nothing here is built yet. The wipe runs immediately before the permanent server opens on December 11th, 2026 (Nathan, 2026-11-29).*
+*2026-11-30. Decisions made (below); the script is `pnpm wipe:1.0`. The wipe runs immediately before the permanent server opens on December 11th, 2026 (Nathan, 2026-11-29).*
 
 ## The idea in one paragraph
 
@@ -41,19 +41,19 @@ Each kept account is then reset to a new character's values (`players` column de
 
 ---
 
-## Your call
+## Decided (Nathan, 2026-11-30)
 
-My recommendation first in each.
+1. **Alpha Pioneer.** A badge and title of its own, kept through the wipe, for every non-guest account that **did at least an hour of actions** in the alpha, not merely stayed logged in. The game does not record time spent working, so the line is experience: **at least 2,000 XP earned in all** (`player_stats.total_xp_earned`). The XP law pays at least 2,000 for every hour of work (2,000 an hour is the slowest rate, at level 1), so anyone who worked an hour has it, and an account that only sat logged in does not. The feat is `alpha-pioneer` (hidden, granted only by the wipe, never earned in play); its badge art is `images/badges/alpha-pioneer.png`, the glyph standing in until then.
+2. **Guilds stay**: name, tag, members, ranks, and the guild forum. Every hall, storehouse, and purse is emptied.
+3. **The Chronicle is cleared.** The backup keeps the alpha's days.
+4. **Everyone gets their free name change again.** Alpha free changes are re-marked `free_alpha` so they stop counting; the history staff see is kept.
+5. **Pets found in the alpha are cleared.** Supporter pets and bought holiday pets stay.
+6. **Time played is reset** to zero.
+7. **Crier's Chits are kept.**
+8. **Everything bought with Talers stays**, the shop sign and awning included: the choice now lives on the player (`players.shop_sign` / `shop_awning`, migration `20261201100000`), so the first shop raised in 1.0 wears it.
+9. **The hour:** to be decided.
 
-1. **An alpha thank-you.** Every non-guest account with at least **one hour played** in the alpha gets a feat that survives the wipe: badge and title "Alpha Pioneer" (or your wording). It costs one feat row and one line in the script, and it is the only lasting proof anyone was here first. *Recommend yes.* Threshold: one hour, or something else?
-2. **Guilds.** Keep each guild (name, tag, members, ranks, guild forum) but empty its hall, storehouse, and funds, since those hold items and gold. *Recommend keep, emptied.* The alternative is clearing guilds entirely so names can be claimed afresh.
-3. **The Chronicle.** Clear Wenna's alpha days so 1.0 starts at day one. The backup keeps them, and they could become a read-only "Alpha Chronicle" page later. *Recommend clear.*
-4. **The free name change.** Give everyone their free change again, so a fresh start can come with a fresh name. Bought name-change tokens are kept either way. The change history staff see is kept too: the script re-marks alpha free changes (`player_name_changes.paid_with`) so they no longer count, rather than deleting them. *Recommend yes.*
-5. **Pets found in the alpha.** Cleared with the rest of the progress (supporter and holiday pets stay). *Recommend clear;* keeping them would make 1.0's rarest find already owned by alpha players.
-6. **Playtime.** Reset `total_seconds_played` to 0 (it shows on profiles as time played). Crier polls also read it, so for the first three hours nobody can answer a poll. *Recommend reset.*
-7. **Crier's Chits.** Keep them: they buy nothing yet, and they were earned by giving feedback, not by playing. *Recommend keep.*
-8. **Shop sign and awning.** They live on the shop, so they vanish with it. I can move the choice onto the player, so a rebuilt shop wears it again. *Recommend yes;* a small change, done before the wipe.
-9. **The hour.** The wipe and the opening as one window: stop the server, back up, wipe, check, start. About 30 to 45 minutes. What time on December 11th, and in which time zone do you want it announced?
+Before 1.0, separately: **an idle logout**, since the game never logs anyone out today (Nathan, 2026-11-30).
 
 ---
 
@@ -73,19 +73,35 @@ The countdown bar is the only new code here: a date in the database that the cli
 
 ## How it runs
 
-1. **The script**, `pnpm wipe:1.0` in `apps/server`, built after your answers above.
-   - **Dry run by default:** it prints, table by table, how many rows it would delete or change, and touches nothing.
-   - `--yes-wipe-the-alpha` does it, inside **one transaction**: any failure rolls back everything.
-   - It refuses to run while the game server is up (it checks for a recent tick), and refuses a database without a backup file of today beside it.
-   - It ends by checking itself: every kept account has its skills and starter kit, no player has gold or items, the gold ledger sums to zero, Taler balances are unchanged to the coin, and `reconcileGold()` is empty. Any failure rolls back.
-2. **Rehearsals:** at least twice on a copy of the live database (one a few days before, one the day before), plus `race:check` against the result, logging in as `Pendragon` and two test accounts.
-3. **On the day:**
-   1. Announce, then `pm2 stop talaran`.
-   2. `pg_dump` the whole database to a file named for the date, and copy `uploads/avatars`. Keep both off the box as well, for good.
-   3. Deploy any last code (`git pull`, `npm run migrate`, build).
-   4. Dry run, read the counts, then the real run.
-   5. `pm2 start talaran`, log in, check, open.
-4. **If something goes wrong:** the transaction means a failed run changes nothing; a bad result after a successful run is undone by restoring the dump.
+**Built (2026-11-30):** `apps/server/src/scripts/wipe1_0.ts`, run as `pnpm wipe:1.0` from `apps/server`, with migration `20261201110000_wipe_prep` (the Alpha Pioneer feat, and `free_alpha` for name changes).
+
+- **A dry run by default.** It does the whole wipe inside a transaction, prints what it cleared and its checks, then rolls back. The real run is the same code ending in a commit, so the dry run shows exactly what will happen.
+- **Every table that refers to a player is named** in the script as KEEP, CLEAR, or SPECIAL. A table added later that nobody has decided about stops the run and is named. So does a table the script names that no longer exists, or a clear that would cascade into a kept table.
+- **Refusals:** any other connection to the database (stop the game server first); a real run without `--backup <file>`, or with a backup more than a day old.
+- **Checks before it commits:** every kept account's rows in every KEEP table unchanged; every Taler balance unchanged to the coin; every account with every skill at zero, one stats row, and the starter kit; no gold anywhere and an empty gold ledger; no quests, property, animals, firsts, museum gifts, islet names, Chronicle, ground items, or guild halls left. Any failure rolls back everything.
+- **What it gives back:** each kept account reset to a new character's values in Talador, set up by `setUpNewPlayerWithin` (the same set-up registration uses), with no Chronicle arrival noted. Worn titles, badges, pets, and showcases are trimmed to what the account still owns.
+
+**Rehearsed (2026-11-30)** on a scratch database with six accounts and a guest: the dry run changed nothing; the four refusals each refused; the real run committed and every check held; the game loaded on the result; an alpha free name change was usable at once; `race:check` held all 106 scenarios; and restoring the backup brought back the exact state from before.
+
+### On the day
+
+```bash
+pm2 stop talaran
+cd /var/www/talaran && git pull && npx pnpm@10.33.0 install --frozen-lockfile
+cd apps/server
+pg_dump "$DATABASE_URL" > ~/talaran-alpha-final-$(date +%F).sql     # keep this file forever, off the box too
+tar czf ~/talaran-avatars-$(date +%F).tgz uploads/avatars
+npm run migrate
+npx pnpm@10.33.0 wipe:1.0                                            # the dry run: read it
+npx pnpm@10.33.0 wipe:1.0 --backup ~/talaran-alpha-final-$(date +%F).sql --yes-wipe-the-alpha
+npx pnpm@10.33.0 values:derive -- --write && npx pnpm@10.33.0 combat:derive
+cd ../client && npm run build && cd ../..
+pm2 start talaran
+```
+
+Rehearse it at least twice on a copy of the live database first (once a few days before, once the day before).
+
+**If something goes wrong:** a failed run changes nothing. A bad result after a good run is undone by restoring the dump into an emptied database.
 
 ## Not affected
 

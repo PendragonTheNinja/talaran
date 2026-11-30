@@ -34,13 +34,13 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
  */
 router.get('/badges', async (_req: Request, res: Response) => {
     try {
-        // Supporter badges are hidden feats (they never sit on the Feats
-        // panel's list of things to earn), but they are worn in the open, so
-        // what they are is no secret; without them their hover said only
-        // "A feat badge" (Nathan, 2026-11-30).
+        // Supporter badges and Alpha Pioneer (criterion 'granted') are hidden
+        // feats (they never sit on the Feats panel's list of things to earn),
+        // but they are worn in the open, so what they are is no secret; without
+        // them their hover said only "A feat badge" (Nathan, 2026-11-30).
         const rows = await db('feats')
             .whereNotNull('badge_key').where({ is_active: true })
-            .where(q => q.where({ is_hidden: false }).orWhere({ criterion_kind: 'supporter' }))
+            .where(q => q.where({ is_hidden: false }).orWhereIn('criterion_kind', ['supporter', 'granted']))
             .select('badge_key as key', 'name', 'title', 'description');
         res.set('Cache-Control', 'public, max-age=300');
         res.json({ badges: rows });

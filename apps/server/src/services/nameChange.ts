@@ -31,7 +31,10 @@ export async function nameChangeState(playerId: number): Promise<NameChangeState
     const player = await db('players').where({ id: playerId }).first('username', 'name_change_tokens')
     if (!player) return null
     const free = await db('player_name_changes').where({ player_id: playerId, paid_with: 'free' }).whereNull('reverted_at').first('id')
-    const last = await db('player_name_changes').where({ player_id: playerId }).whereNull('reverted_at').orderBy('changed_at', 'desc').first('changed_at')
+    // An alpha change (re-marked 'free_alpha' by the 1.0 wipe) starts no wait:
+    // 1.0 is a fresh start, the free change included (Nathan, 2026-11-30).
+    const last = await db('player_name_changes').where({ player_id: playerId }).whereNull('reverted_at')
+        .whereNot({ paid_with: 'free_alpha' }).orderBy('changed_at', 'desc').first('changed_at')
     const nextAt = last ? new Date(new Date(last.changed_at).getTime() + NAME_CHANGE_COOLDOWN_DAYS * DAY_MS) : null
     return {
         name: player.username,
@@ -59,7 +62,7 @@ export async function changeName(playerId: number, raw: unknown): Promise<{ ok: 
             if (player.username === name.value) throw new Refusal('That is already your name.')
 
             const last = await trx('player_name_changes').where({ player_id: playerId }).whereNull('reverted_at')
-                .orderBy('changed_at', 'desc').first('changed_at')
+                .whereNot({ paid_with: 'free_alpha' }).orderBy('changed_at', 'desc').first('changed_at')
             if (last && Date.now() - new Date(last.changed_at).getTime() < NAME_CHANGE_COOLDOWN_DAYS * DAY_MS) {
                 throw new Refusal(`You may change your name once in ${NAME_CHANGE_COOLDOWN_DAYS} days.`)
             }

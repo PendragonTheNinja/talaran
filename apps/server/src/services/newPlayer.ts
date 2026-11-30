@@ -14,7 +14,7 @@ export const STARTER_ITEMS = ['Ambren Hatchet', 'Ambren Pickaxe', "Novice's Pony
  * registration ran its copy outside any transaction (audit L-4). One copy, so
  * a change to the starting kit reaches every new character.
  */
-export async function setUpNewPlayerWithin(trx: Knex.Transaction, playerId: number): Promise<void> {
+export async function setUpNewPlayerWithin(trx: Knex.Transaction, playerId: number, opts: { noteArrival?: boolean } = {}): Promise<void> {
     const allSkills = await trx('skills').select('id');
     if (allSkills.length) {
         await trx('player_skills').insert(
@@ -24,7 +24,9 @@ export async function setUpNewPlayerWithin(trx: Knex.Transaction, playerId: numb
     await trx('player_stats').insert({ player_id: playerId });
     // The Chronicle (services/chronicle.ts): one more stranger ashore. Counted,
     // never named; guests included. Written after this account commits.
-    noteDeed(trx, { kind: 'newcomers', playerId });
+    // A real arrival goes in the Chronicle; the 1.0 wipe re-starts every kept
+    // account at once and passes noteArrival: false (scripts/wipe1_0.ts).
+    if (opts.noteArrival !== false) noteDeed(trx, { kind: 'newcomers', playerId });
 
     for (const name of STARTER_ITEMS) {
         const item = await trx('items').where({ name }).first();
