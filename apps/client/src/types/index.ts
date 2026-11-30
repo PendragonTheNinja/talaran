@@ -9,6 +9,8 @@ export interface Player {
   guest_expires_at?: string | null
   /** May pin, lock, delete and edit others' forum posts: an admin, or a moderator with forum rights. */
   can_moderate_forum?: boolean
+  /** A real account that has not confirmed its email yet (server lib/trust.ts). */
+  needs_email_verification?: boolean
 }
 
 export interface PlayerSkill {

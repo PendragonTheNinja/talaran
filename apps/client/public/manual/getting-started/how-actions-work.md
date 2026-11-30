@@ -29,8 +29,6 @@ A fight is different: if you disconnect, you flee, unless you have turned on **K
 
 If you go **30 minutes** without clicking, typing, or scrolling, and no action is running, you are signed out of the world. Press **I'm back** to carry on; nothing is lost. A running action keeps you in, because its bot checks show you are there.
 
-Only time when you are actually playing counts as time played: an action running, or something clicked or typed in the last few minutes.
-
 ## Bot checks
 
 While you work, a short question appears now and then, such as a simple sum. Your action waits until you answer it, then carries on.

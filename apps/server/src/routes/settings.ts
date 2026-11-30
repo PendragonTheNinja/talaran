@@ -7,6 +7,7 @@ import {
     passwordProblem, hashPassword, passwordMatches, cleanEmail, EMAIL_PROBLEM, isUniqueViolation,
 } from '../lib/credentials';
 import { sendEmail, emailChangedEmail } from '../lib/email';
+import { sendVerificationLater } from '../services/emailVerification';
 import { OFFLINE_GRACE_MS } from '../lib/presence';
 import { DEATH_PILE_PRIVATE_MINUTES } from '../services/groundItems';
 import { COMBAT_BOT_CHECK_MINUTES, DEFAULT_COMBAT_BOT_CHECK_MINUTES, botCheckProgress } from '../services/botCheck';
@@ -187,8 +188,12 @@ router.post('/email', requireAuth, async (req: AuthRequest, res: Response) => {
             return;
         }
 
-        await db('players').where({ id: playerId }).update({ email: newEmail, email_verified_at: null });
+        await db('players').where({ id: playerId }).update({
+            email: newEmail, email_verified_at: null, verify_token: null, verify_token_expires: null,
+        });
         logger.info(`Player ${playerId} changed email`);
+        // A link to the new address (services/emailVerification.ts).
+        sendVerificationLater(playerId);
 
         // After the write, and never allowed to fail the change: the address
         // has already moved, and a mail outage must not make the player think

@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import db from '../db';
 import { AuthRequest } from '../middleware/auth';
+import { emailConfigured } from './email';
 
 // One predicate for "may this account touch other people's stuff?"
 //
@@ -17,16 +18,13 @@ import { AuthRequest } from '../middleware/auth';
 // trading, the marketplace, player shops, dropping items, private messages,
 // forum posts, world chat, and anything involving real money.
 
-// Verification enforcement is behind a flag, and it has to be.
-//
-// The migration backfills every existing account as verified, but any account
-// created *after* it gets NULL. With the verification half of the predicate
-// live before the verify endpoint exists, every new registration would be
-// permanently untrusted with no way out. So this stays false until step 3
-// ships the token, the email and the endpoint, and it doubles afterwards as a
-// kill switch if the mail provider goes down.
+// Verification is enforced (Nathan, 2026-11-30): the link, the email, and the
+// endpoint exist (services/emailVerification.ts). Two ways it stays off:
+// ENFORCE_EMAIL_VERIFICATION=false, the kill switch if the mail provider goes
+// down, and no RESEND_API_KEY at all (a development machine, CI), where no
+// link could ever arrive and every new account would be shut out for good.
 export const ENFORCE_EMAIL_VERIFICATION =
-    process.env.ENFORCE_EMAIL_VERIFICATION === 'true';
+    process.env.ENFORCE_EMAIL_VERIFICATION !== 'false' && emailConfigured();
 
 export interface TrustState {
     isGuest: boolean;
@@ -72,7 +70,7 @@ export async function loadTrust(playerId: number): Promise<TrustState> {
 const GUEST_MESSAGE =
     'Guest accounts cannot do this. Claim your character to unlock trading, shops, and the forums.';
 const UNVERIFIED_MESSAGE =
-    'Verify your email address to unlock trading, shops, and the forums.';
+    'Confirm your email address to trade, sell, and post. The link is in your inbox, and the bar at the top of the game sends another.';
 
 /**
  * Blocks guests and unverified accounts. Assumes requireAuth has already run.

@@ -12,7 +12,7 @@ import { combatStanding } from '../services/combat';
 import { unlocksAt } from '../services/unlocks';
 import { getTalarState } from '../services/talar';
 import { changeName, formerName, nameChangeState } from '../services/nameChange';
-import { requireTrusted } from '../lib/trust';
+import { requireTrusted, trustOf } from '../lib/trust';
 import { failureStatus } from '../lib/serviceResult';
 
 const router = Router();
@@ -43,7 +43,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     const player = await db('players')
       .where({ id: playerId })
       .select('id', 'username', 'email', 'current_location_id', 'has_seen_welcome', 'is_admin', 'is_mod', 'gold',
-        'is_guest', 'guest_expires_at', 'hp_missing')
+        'is_guest', 'guest_expires_at', 'hp_missing', 'email_verified_at')
       .first();
 
     if (!player) {
@@ -56,6 +56,10 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     player.gold = Number(player.gold ?? 0);
     // What the forum lets this player moderate (pin, lock, delete or edit others' posts).
     player.can_moderate_forum = await hasPermission(playerId, 'can_moderate_forum');
+    // A real account the trust gate still holds back for want of a confirmed
+    // email: the game shows the banner that asks for it (lib/trust.ts).
+    player.needs_email_verification = !player.is_guest && !trustOf(player).trusted;
+    delete player.email_verified_at;
 
     // Get all skills with player XP
     const skills = await db('skills')

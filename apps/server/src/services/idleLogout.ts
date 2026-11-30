@@ -8,7 +8,7 @@ import { serverStartedAt } from '../lib/presence';
  * IDLE_LOGOUT_MS, with no work running, is taken out of the world. Their page
  * shows "Welcome back" and one click puts them back; nothing is lost and no
  * password is asked for. The point is that "online", Players Here, and time
- * played mean a person, not an open tab.
+ * played mean a person, not a tab left open for days.
  *
  * Input is the client's to report (lib/socket.ts sends `activity` on a click,
  * a key, or a scroll, at most every 20 seconds); joining counts as input too.
@@ -22,13 +22,6 @@ import { serverStartedAt } from '../lib/presence';
  * on an unanswered check is idle, as is no action at all.
  */
 export const IDLE_LOGOUT_MS = 30 * 60_000;
-
-/**
- * How recent input must be for a connected minute to count as played when no
- * work is running (services/playtime.ts). Time played drives the bot check's
- * interval and the Crier's polls, so a tab left open must not earn it.
- */
-export const ACTIVE_WINDOW_MS = 5 * 60_000;
 
 const SWEEP_MS = 60_000;
 
@@ -57,14 +50,6 @@ export async function workingPlayers(ids: readonly number[]): Promise<Set<number
         .whereNull('p.bot_check_answer')
         .select('a.player_id');
     return new Set(rows.map(r => Number(r.player_id)));
-}
-
-/** Connected players who count as here this minute: recent input, or work running. */
-export async function activePlayers(ids: readonly number[]): Promise<number[]> {
-    const now = Date.now();
-    const quiet = ids.filter(id => now - lastInputAt(id) >= ACTIVE_WINDOW_MS);
-    const working = await workingPlayers(quiet);
-    return ids.filter(id => now - lastInputAt(id) < ACTIVE_WINDOW_MS || working.has(id));
 }
 
 /**

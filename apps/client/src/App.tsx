@@ -13,6 +13,7 @@ import TradeWindow from './components/TradeWindow'
 import GuestBanner, { ClaimSuccessModal } from './components/GuestBanner'
 import UpdateBar from './components/UpdateBar'
 import IdleReturn from './components/IdleReturn'
+import VerifyEmailBar from './components/VerifyEmailBar'
 import type { CombatProfile } from './components/EquipmentPanel'
 
 // Loaded when first shown, not with the landing page (audit 2026-11-09, D2):
@@ -23,6 +24,7 @@ const NewsPage = lazy(() => import('./components/NewsPage'))
 const ManualPage = lazy(() => import('./components/ManualPage'))
 const SupportUsPage = lazy(() => import('./components/SupportUsPage'))
 const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage'))
+const VerifyEmailPage = lazy(() => import('./components/VerifyEmailPage'))
 const HighscoresPage = lazy(() => import('./components/HighscoresPage'))
 const ChroniclePage = lazy(() => import('./components/ChroniclePage'))
 
@@ -223,6 +225,8 @@ function App() {
         // Will be handled by MessagesPanel when open
         // Just increment the count
       })
+      // The emailed link was opened, here or on another device: the banner goes.
+      socket.on('email_verified', () => { loadPlayerData() })
       socket.on('force_logout', (data: { message: string }) => {
         alert(data.message)
         handleLogout()
@@ -440,6 +444,7 @@ function App() {
       <Route path="/manual/:section/:slug" element={<ManualPage />} />
       <Route path="/store" element={<SupportUsPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/rules" element={<RulesPage />} />
       <Route path="/refunds" element={<RefundPage />} />
@@ -460,6 +465,7 @@ function App() {
           <>
             <UpdateBar />
             <IdleReturn onReturn={() => { loadPlayerData(); loadLocationData(); loadInventory(); loadEquipment() }} />
+            {playerData?.player?.needs_email_verification && <VerifyEmailBar />}
             {(playerData?.player?.is_guest || player?.is_guest || tokenSaysGuest()) && (
               <GuestBanner
                 player={{ ...(player as Player), ...(playerData?.player ?? {}) }}

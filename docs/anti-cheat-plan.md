@@ -15,7 +15,7 @@ What a cheater cannot hide is the reason they cheat. A second account exists to 
 ## Decided
 
 1. **Idle logout** (built): 30 minutes with no click, key, or scroll AND no work running signs the player out of the world; "I'm back" puts them back. A running action is not idle; the bot check polices it.
-2. **Time played counts only presence** (built): a minute is credited when there was input in the last 5 minutes or work running. An open tab earns nothing.
+2. **Time played counts every connected minute** (Nathan, 2026-11-30): the idle logout caps an idle stretch at 30 minutes, which is enough.
 3. **The bot check's wait grows with time played** (built): 30 minutes, one more minute for every 66 h 40 m played, 60 minutes at 2,000 hours. Long on purpose: each minute should feel earned.
 4. **One account per device**, with **known households**: staff can mark accounts as sharing a home (with a note), which stops them being flagged as links and lets the device hold more.
 5. **Everything on the list below**, and more where it helps.
@@ -70,7 +70,7 @@ Only timing is kept from key presses, never which keys (and never chat text). Ra
 
 ## Build order
 
-1. **Built 2026-11-30:** idle logout, time played as presence, the bot check's earned wait.
+1. **Built 2026-11-30:** idle logout and the bot check's earned wait.
 2. **Connection log:** `player_connections` (device, IP, prefix, country, browser, first and last seen, count) on every login, register, guest, claim, and socket join; email normalising. *Before launch.*
 3. **Registration cap and known households.** *Before launch.*
 4. **Links view and Possible multis.** *Before launch.*
@@ -84,5 +84,5 @@ Only timing is kept from key presses, never which keys (and never chat text). Ra
 ## For Nathan to do
 
 - **The privacy policy** already says IP address and browser information are collected for abuse prevention and bot detection. It should also say how long they are kept (raw IPs 90 days, then only the prefix) and that click and key timing is recorded (never what is typed). Legal text is yours to word.
-- **Email verification**: `ENFORCE_EMAIL_VERIFICATION=true` exists (`lib/trust.ts`) and is off unless set on the box. Turning it on at 1.0 makes each extra account cost an inbox.
+- **Email verification is built and on** (Nathan, 2026-11-30; `services/emailVerification.ts`): every new, claimed, or re-addressed account gets a link, and until it is opened `requireTrusted` holds back trading, shops, the forums, and the store. It needs `RESEND_API_KEY` on the box (it is off without one, so no account is ever shut out by a mail that cannot be sent); `ENFORCE_EMAIL_VERIFICATION=false` is the kill switch.
 - **The Cloudflare Transform Rule** for the ASN header (step 10).

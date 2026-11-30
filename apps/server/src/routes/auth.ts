@@ -4,7 +4,7 @@ import { Player } from '../types';
 import { logger } from '../lib/logger';
 import crypto from 'crypto';
 import { sendEmail, passwordResetEmail } from '../lib/email';
-import { requireAuthToClaim, AuthRequest } from '../middleware/auth';
+import { requireAuth, requireAuthToClaim, AuthRequest } from '../middleware/auth';
 import { createGuest, GuestCapacityError, GUEST_SESSION_MINUTES } from '../services/guest';
 import { issueSession, endSessions } from '../lib/sessions';
 import {
@@ -13,6 +13,7 @@ import {
 import { setUpNewPlayerWithin } from '../services/newPlayer';
 import { namesRefusal } from '../services/wordFilter';
 import { noteDeed } from '../services/chronicle';
+import { sendVerification, sendVerificationLater, verifyEmail } from '../services/emailVerification';
 
 const router = Router();
 
@@ -94,8 +95,9 @@ router.post('/register', async (req: Request, res: Response) => {
       return created;
     });
 
-    // Initialize all skills at 0 XP for the new player
     const token = await issueSession(player.id)
+    // The link that proves the inbox; the answer does not wait on the mail.
+    sendVerificationLater(player.id);
 
     logger.info(`New player registered: ${player.username}`);
     res.status(201).json({ token, player });
@@ -271,6 +273,43 @@ router.post('/reset-password', async (req: Request, res: Response) => {
   }
 });
 
+// ── Email verification (services/emailVerification.ts) ───────────────────
+
+// The link from the email. No login needed: the token is the proof, and the
+// page that sends it may be opened on another device.
+router.post('/verify-email', async (req: Request, res: Response) => {
+  const { token } = req.body ?? {};
+  if (!token || typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token)) {
+    res.status(400).json({ error: 'This link is not right. Ask for a new one from the game.' });
+    return;
+  }
+  try {
+    const player = await verifyEmail(token);
+    if (!player) {
+      res.status(400).json({ error: 'This link has been used or has run out. Ask for a new one from the game.' });
+      return;
+    }
+    res.json({ success: true, username: player.username });
+  } catch (err) {
+    logger.error(`Verify-email error: ${err}`);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Another link, from the banner in the game. At most one a minute.
+router.post('/verify-email/resend', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await sendVerification(req.player!.playerId);
+    if (result === 'sent') res.json({ success: true, message: 'A new link is on its way. Check your inbox.' });
+    else if (result === 'not_needed') res.json({ success: true, message: 'Your email is already confirmed.' });
+    else if (result === 'too_soon') res.status(429).json({ error: 'A link was sent less than a minute ago. Check your inbox, or try again shortly.' });
+    else res.status(502).json({ error: 'The email could not be sent. Try again in a few minutes.' });
+  } catch (err) {
+    logger.error(`Verify-email resend error: ${err}`);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // ── Guest sessions ────────────────────────────────────────────────────────
 
 // Create a throwaway character and drop straight into the game. No email, no
@@ -424,6 +463,7 @@ router.post('/upgrade', requireAuthToClaim, async (req: AuthRequest, res: Respon
     );
 
     const token = await issueSession(playerId);
+    sendVerificationLater(playerId);
 
     res.json({ token, player: { id: playerId, username: name.value, email, is_guest: false } });
   } catch (err) {

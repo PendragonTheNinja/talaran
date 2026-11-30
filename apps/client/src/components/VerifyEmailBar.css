@@ -1,0 +1,15 @@
+/* VerifyEmailBar.tsx: the update bar's look, one row lower so both can show. */
+.verify-email-bar {
+    top: 58px;
+    z-index: 9997;
+}
+
+.verify-email-text {
+    white-space: normal;
+}
+
+@media (max-width: 767px) {
+    .verify-email-bar {
+        top: 108px;
+    }
+}

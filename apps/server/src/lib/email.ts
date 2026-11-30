@@ -110,6 +110,36 @@ export function emailChangedEmail(username: string, newEmail: string): { subject
     return { subject, html, text };
 }
 
+/**
+ * The link that proves an inbox (services/emailVerification.ts). Plain words,
+ * no em dashes: players read this.
+ */
+export function verifyEmailEmail(username: string, link: string): { subject: string; html: string; text: string } {
+    const subject = 'Confirm your Talaran email address';
+    const text =
+        `Hello ${username},\n\n` +
+        `Open the link below to confirm this is your email address. Until you do, trading, ` +
+        `shops, and the forums stay closed to your account. The link works for 7 days.\n\n` +
+        `${link}\n\n` +
+        `If you did not make a Talaran account, you can ignore this email.\n\n` +
+        `Talaran`;
+    const html = `
+    <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 520px; margin: 0 auto; color: #2a2118;">
+      <h1 style="color: #8a6a28; font-size: 24px;">Talaran</h1>
+      <p>Hello ${escapeHtml(username)},</p>
+      <p>Confirm this is your email address. Until you do, trading, shops, and the forums stay closed to your account. The link works for <strong>7 days</strong>.</p>
+      <p style="margin: 28px 0;">
+        <a href="${link}" style="background: #8a6a28; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold;">Confirm my email</a>
+      </p>
+      <p style="font-size: 13px; color: #6f5d40;">If the button does not work, paste this link into your browser:<br>
+        <a href="${link}" style="color: #8a6a28;">${link}</a>
+      </p>
+      <p style="font-size: 13px; color: #6f5d40;">If you did not make a Talaran account, you can ignore this email.</p>
+      <p style="font-size: 13px; color: #6f5d40;">Talaran</p>
+    </div>`;
+    return { subject, html, text };
+}
+
 /** "pendragon@example.com" becomes "p•••@example.com". */
 export function maskEmail(email: string): string {
     const at = email.lastIndexOf('@');

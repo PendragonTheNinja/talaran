@@ -9,8 +9,8 @@ import { pushToPlayer } from '../lib/realtime';
  * The wait between bot checks grows with time played (Nathan, 2026-11-30):
  * 30 minutes at first, one minute more for every 66 hours 40 minutes played,
  * and a full hour at 2,000 hours. Long on purpose: each extra minute is meant
- * to be earned and noticed. Time played counts only minutes a person was
- * actually there (services/playtime.ts), so an open tab earns nothing.
+ * to be earned and noticed. Time played is every connected minute
+ * (services/playtime.ts); the idle logout ends an idle connection at 30.
  */
 export const BOT_CHECK_BASE_MINUTES = 30;
 export const BOT_CHECK_MAX_MINUTES = 60;
