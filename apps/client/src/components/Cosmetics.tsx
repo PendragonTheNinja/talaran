@@ -184,3 +184,43 @@ export function ShopFront({ sign, awning, children }: { sign: string | null | un
         </span>
     )
 }
+
+/**
+ * A store tile's picture of a cosmetic (SupportPanel.tsx, the Cosmetics tab):
+ * the same pieces drawn as they are worn, at a size for a card, with the same
+ * fallbacks, so an item sold before its art still shows something.
+ */
+export function CosmeticPreview({ kind, cosKey }: { kind: 'frame' | 'backdrop' | 'sign' | 'pet'; cosKey: string }) {
+    switch (kind) {
+        case 'frame':
+            return (
+                <span className="cosmetic-preview">
+                    <FramedAvatar frame={cosKey} size={58}>
+                        <span className="cosmetic-preview-face" aria-hidden>👤</span>
+                    </FramedAvatar>
+                </span>
+            )
+        case 'backdrop':
+            return <span className="cosmetic-preview cosmetic-preview-wide"><BackdropThumb backdrop={cosKey} /></span>
+        case 'sign':
+            return (
+                <span className="cosmetic-preview">
+                    <ShopFront sign={cosKey} awning={null}><span className="cosmetic-preview-shopname">Your Shop</span></ShopFront>
+                </span>
+            )
+        case 'pet':
+            return <span className="cosmetic-preview"><PetMark petKey={cosKey} size={44} /></span>
+    }
+}
+
+/** A backdrop as a thumbnail: the whole picture, not faded as behind a profile. */
+function BackdropThumb({ backdrop }: { backdrop: string }) {
+    const s = useProbe(backdropSrc(backdrop))
+    return (
+        <span
+            className={`cosmetic-backdrop-thumb${s?.ok ? '' : ` backdrop-fallback backdrop-${backdrop}`}`}
+            style={s?.ok ? { backgroundImage: `url(${backdropSrc(backdrop)})` } : undefined}
+            aria-hidden
+        />
+    )
+}

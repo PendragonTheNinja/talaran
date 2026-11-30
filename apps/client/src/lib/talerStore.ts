@@ -30,12 +30,12 @@ export interface StoreState {
 
 const STORE_CHANGED = 'talaran:store-changed'
 
-/** Open the Support panel at a tab ('talers' | 'themes' | 'perks'). GameLayout listens. */
+/** Open the Support panel at a tab ('talers' | 'themes' | 'cosmetics' | 'perks'). GameLayout listens. */
 export function openSupport(tab?: SupportTab) {
     window.dispatchEvent(new CustomEvent<{ tab?: SupportTab }>('talaran:open-support', { detail: { tab } }))
 }
 
-export type SupportTab = 'talers' | 'themes' | 'perks'
+export type SupportTab = 'talers' | 'themes' | 'cosmetics' | 'perks'
 
 export function useTalerStore() {
     const [store, setStore] = useState<StoreState | null>(null)

@@ -7,6 +7,8 @@ import { useIsMobile } from '../lib/useIsMobile'
 import { useTalerStore, type SupportTab } from '../lib/talerStore'
 import { openSettings } from '../lib/avatar'
 import { THEMES, applyTheme, previewTheme, initTheme, saveTheme, type ThemeId } from '../lib/theme'
+import type { StoreItem } from '../lib/talerStore'
+import { CosmeticPreview, ShopFront } from './Cosmetics'
 import ConfirmModal from './ConfirmModal'
 import './SupportPanel.css'
 import './SettingsPanel.css'
@@ -48,11 +50,54 @@ function lastSaleDay(saleEndsAt: string | null): string | null {
         .toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' })
 }
 
-/** Where a perk is used, once owned: the Settings tab that holds it. */
+/** Where a perk or cosmetic is used, once owned: the Settings tab that holds it. */
 const PERK_SETTINGS: Record<string, string> = {
     'perk:custom_palette': 'themes',
     'perk:custom_sound': 'game',
+    'perk:bell_pack': 'game',
+    'perk:name_color': 'profile',
+    'perk:emotes': 'profile',
+    'perk:awning': 'profile',
 }
+
+/**
+ * The Perks tab in groups, so it reads as a few short shelves rather than one
+ * long scroll (Nathan, 2026-11-30). A perk that matches no group falls into
+ * the last, so a new one is never lost from the store.
+ */
+const PERK_GROUPS: { title: string; hint?: string; match: (key: string) => boolean }[] = [
+    { title: 'Your Name', match: k => k === 'perk:name_color' || k === 'token:name_change' },
+    { title: 'Titles', hint: "Worn beside your name like a feat's title, chosen in your Feats.", match: k => k.startsWith('title:') },
+    { title: 'Look and Sound', match: () => true },
+]
+
+/** A title's own line, without the sentence every title shares (said once, on its shelf). */
+const perkBlurb = (p: StoreItem) => p.key.startsWith('title:')
+    ? p.description.replace(/\s*Worn beside your name like a feat's title, chosen in your Feats\.$/, '')
+    : p.description
+
+/** Perks are everything sold that is not a theme, a bundle, or a cosmetic. */
+const isPerk = (key: string) => key.startsWith('perk:') || key.startsWith('title:') || key.startsWith('token:')
+
+/**
+ * The Cosmetics tab's shelves (server services/cosmetics.ts). The awning is a
+ * perk by key ('perk:awning', one buy gives every color) but sold here, beside
+ * the shop signs, where a player looks for it.
+ */
+type CosmeticKind = 'frame' | 'backdrop' | 'sign' | 'pet'
+const COSMETIC_GROUPS: { title: string; hint: string; prefix: string; kind: CosmeticKind }[] = [
+    { title: 'Avatar Frames', hint: 'Around your picture on your profile.', prefix: 'frame:', kind: 'frame' },
+    { title: 'Profile Backdrops', hint: 'The picture behind the top of your profile.', prefix: 'backdrop:', kind: 'backdrop' },
+    { title: 'Shop Signs', hint: "Behind your shop's name, on every island.", prefix: 'sign:', kind: 'sign' },
+    { title: 'Holiday Pets', hint: 'Walk beside your name in chat and among the folk about. Sold in their season, kept for good.', prefix: 'pet:', kind: 'pet' },
+]
+const AWNING_COLORS = ['red', 'green', 'blue', 'gold', 'purple', 'white']
+
+/** Not owned first, then owned; each in the server's order. */
+const unownedFirst = (items: StoreItem[]) => [...items.filter(i => !i.owned), ...items.filter(i => i.owned)]
+
+/** Out of season, a seasonal item is shown only to those who own it (as themes are). */
+const showable = (i: StoreItem) => !i.seasonal || i.owned || !!i.saleEndsAt
 
 const REASON_LABELS: Record<string, string> = {
     purchase: 'Taler purchase',
@@ -180,6 +225,21 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
         }
     }
 
+    /** Buy, or where to use it once owned, and Give: the same on every card. */
+    const itemActions = (p: StoreItem, settingsTab?: string) => {
+        const where = PERK_SETTINGS[p.key] ?? settingsTab
+        return (
+            <span className="settings-theme-actions">
+                {p.owned
+                    ? where && <button className="btn" onClick={() => { onClose(); openSettings(where) }}>{settingsTab ? 'Wear it' : 'Settings'}</button>
+                    : <button className="btn btn-gold" disabled={!p.available} onClick={() => setConfirmBuy({ key: p.key, name: p.name, price: p.effectivePrice })}>Buy</button>}
+                {p.available && (
+                    <button className="btn" onClick={() => setGiftFor({ key: p.key, name: p.name, price: p.price })}>Give</button>
+                )}
+            </span>
+        )
+    }
+
     return (
         <DockableWindow
             dock={dock}
@@ -205,6 +265,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
             <div className="support-tabs" role="tablist">
                 <button role="tab" aria-selected={tab === 'talers'} className={`support-tab ${tab === 'talers' ? 'active' : ''}`} onClick={() => setTab('talers')}>Talers</button>
                 <button role="tab" aria-selected={tab === 'themes'} className={`support-tab ${tab === 'themes' ? 'active' : ''}`} onClick={() => setTab('themes')}>Themes</button>
+                <button role="tab" aria-selected={tab === 'cosmetics'} className={`support-tab ${tab === 'cosmetics' ? 'active' : ''}`} onClick={() => setTab('cosmetics')}>Cosmetics</button>
                 <button role="tab" aria-selected={tab === 'perks'} className={`support-tab ${tab === 'perks' ? 'active' : ''}`} onClick={() => setTab('perks')}>Perks</button>
             </div>
             <div className="support-panel">
@@ -223,7 +284,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                     <>
                         <p className="support-pitch">
                             <span className="gold-text">Talers</span> are Talaran's in-game currency, spent
-                            on cosmetic upgrades — interface themes and custom palettes. Cosmetic only: never
+                            on cosmetic upgrades: themes, frames, backdrops, shop signs, pets, and perks. Cosmetic only: never
                             power, never progression. And since Talaran is a one-person project, every purchase
                             also helps keep the servers lit and the world growing.
                         </p>
@@ -357,30 +418,92 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                         <p className="support-pitch">
                             Perks are yours for good once bought, on every device you play from.
                         </p>
-                        {store?.items.filter(i => i.key.startsWith('perk:') || i.key.startsWith('title:') || i.key.startsWith('token:')).map(p => (
-                            <div key={p.key} className={`settings-theme-card support-perk-card ${p.owned ? '' : 'locked'}`}>
-                                <span className="settings-theme-name">
-                                    {p.name}
-                                    {!p.owned && <span className="settings-theme-price gold-text"> · {p.effectivePrice.toLocaleString()} Talers</span>}
-                                </span>
-                                <span className="muted-text" style={{ fontSize: '13px' }}>{p.description}</span>
-                                <span className="settings-theme-actions">
-                                    {p.owned ? (
-                                        <>
-                                            <span className="settings-theme-active gold-text">Owned</span>
-                                            {PERK_SETTINGS[p.key] && (
-                                                <button className="btn" onClick={() => { onClose(); openSettings(PERK_SETTINGS[p.key]) }}>Open in Settings</button>
-                                            )}
-                                        </>
-                                    ) : (
-                                        <button className="btn btn-gold" onClick={() => setConfirmBuy({ key: p.key, name: p.name, price: p.effectivePrice })}>Buy</button>
-                                    )}
-                                    {p.available && (
-                                        <button className="btn" onClick={() => setGiftFor({ key: p.key, name: p.name, price: p.price })}>Give</button>
-                                    )}
-                                </span>
-                            </div>
-                        ))}
+                        {store && PERK_GROUPS.map((g, gi) => {
+                            const taken = PERK_GROUPS.slice(0, gi)
+                            const items = store.items.filter(i => isPerk(i.key) && i.key !== 'perk:awning' && showable(i)
+                                && g.match(i.key) && !taken.some(t => t.match(i.key)))
+                            if (!items.length) return null
+                            return (
+                                <section key={g.title} className="store-shelf">
+                                    <h4 className="store-shelf-title">{g.title}</h4>
+                                    {g.hint && <p className="store-shelf-hint">{g.hint}</p>}
+                                    <div className="store-perk-grid">
+                                        {unownedFirst(items).map(p => (
+                                            <div key={p.key} className={`store-perk ${p.owned ? 'owned' : ''}`}>
+                                                <span className="store-perk-head">
+                                                    <span className="store-card-name">{p.name.replace(/^Title: /, '')}</span>
+                                                    {p.owned
+                                                        ? <span className="store-card-owned">Owned</span>
+                                                        : <span className="store-card-price">{p.effectivePrice.toLocaleString()}</span>}
+                                                </span>
+                                                <span className="store-card-desc">{perkBlurb(p)}</span>
+                                                {itemActions(p)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )
+                        })}
+                        {!store && <p className="muted-text">Opening the ledger…</p>}
+                    </>
+                )}
+
+                {tab === 'cosmetics' && (
+                    <>
+                        <p className="support-pitch">
+                            Frames, backdrops, shop signs, and pets: how you look to everyone else. Yours for good
+                            once bought; choose what you wear in Settings, Profile.
+                        </p>
+                        {store && COSMETIC_GROUPS.map(g => {
+                            const items = store.items.filter(i => i.key.startsWith(g.prefix) && showable(i))
+                            if (!items.length) return null
+                            return (
+                                <section key={g.title} className="store-shelf">
+                                    <h4 className="store-shelf-title">{g.title}</h4>
+                                    <p className="store-shelf-hint">{g.hint}</p>
+                                    <div className="store-cosmetic-grid">
+                                        {unownedFirst(items).map(c => (
+                                            <div key={c.key} className={`store-cosmetic ${c.owned ? 'owned' : ''}`}>
+                                                <CosmeticPreview kind={g.kind} cosKey={c.key.slice(g.prefix.length)} />
+                                                <span className="store-card-name">{c.name.replace(/^(Backdrop|Pet): /, '')}</span>
+                                                <span className="store-card-desc">{c.description}</span>
+                                                {c.owned
+                                                    ? <span className="store-card-owned">Owned</span>
+                                                    : <span className="store-card-price">{c.effectivePrice.toLocaleString()} Talers</span>}
+                                                {c.seasonal && !c.owned && c.saleEndsAt && (
+                                                    <span className="settings-theme-season">On sale until {lastSaleDay(c.saleEndsAt)}</span>
+                                                )}
+                                                {itemActions(c, 'profile')}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )
+                        })}
+                        {(() => {
+                            const awning = item('perk:awning')
+                            if (!awning) return null
+                            return (
+                                <section className="store-shelf">
+                                    <h4 className="store-shelf-title">Shop Awning</h4>
+                                    <div className={`store-perk store-awning ${awning.owned ? 'owned' : ''}`}>
+                                        <span className="store-awning-row">
+                                            {AWNING_COLORS.map(c => (
+                                                <ShopFront key={c} sign={null} awning={c}><span className="store-awning-label">{c[0].toUpperCase() + c.slice(1)}</span></ShopFront>
+                                            ))}
+                                        </span>
+                                        <span className="store-perk-head">
+                                            <span className="store-card-name">{awning.name}</span>
+                                            {awning.owned
+                                                ? <span className="store-card-owned">Owned</span>
+                                                : <span className="store-card-price">{awning.effectivePrice.toLocaleString()}</span>}
+                                        </span>
+                                        <span className="store-card-desc">{awning.description}</span>
+                                        {itemActions(awning)}
+                                    </div>
+                                </section>
+                            )
+                        })()}
                         {!store && <p className="muted-text">Opening the ledger…</p>}
                     </>
                 )}
