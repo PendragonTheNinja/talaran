@@ -7,7 +7,8 @@ import { hasContent } from '../../lib/migrationContent';
 // services/newPlayer.ts is empty from this change.
 //
 // Georemy handed a rod on accepting his lesson, the only way a new player had
-// one; Quank gives it now, so Georemy's start rod and his line about it go.
+// one; this took it away, and 20261201180000 gives it back (Nathan: he still
+// gives one).
 // Quank's lines that said the teachers give tools say they teach instead.
 
 const QUANK_QUEST = 'A Word From Quank';
