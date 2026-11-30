@@ -15,6 +15,7 @@ import { FILTER_PLACE } from '../lib/filterPlaces'
 import AdminEvents from './AdminEvents'
 import AdminTears from './AdminTears'
 import AdminAntiCheat, { PlayerInvestigation } from './AdminAntiCheat'
+import AdminCountdown from './AdminCountdown'
 import { avatarSrc } from '../lib/avatar'
 import './AdminPanel.css'
 import ErrorLine from './ErrorLine'
@@ -547,6 +548,10 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                             📢 Broadcast
                         </button>
                     </div>
+
+                    {isAdmin && (
+                        <AdminCountdown onDone={(msg, err) => { setSuccess(msg); setError(err) }} />
+                    )}
 
                     <div className="admin-divider" />
 

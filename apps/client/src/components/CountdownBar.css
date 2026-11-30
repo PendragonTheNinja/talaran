@@ -1,0 +1,29 @@
+/* CountdownBar.tsx: a thin strip across the very top of the game. */
+.countdown-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9996;
+    display: flex;
+    justify-content: center;
+    padding: 4px 16px;
+    background: var(--color-bg-raised);
+    border-bottom: 1px solid var(--color-border-gold);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--color-text-bright);
+    text-align: center;
+    pointer-events: none;
+}
+
+.countdown-left {
+    color: var(--color-gold);
+    font-family: var(--font-num, inherit);
+    font-variant-numeric: tabular-nums;
+}
+
+.countdown-bar-last .countdown-left {
+    color: #e66;
+}

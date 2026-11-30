@@ -14,6 +14,7 @@ import GuestBanner, { ClaimSuccessModal } from './components/GuestBanner'
 import UpdateBar from './components/UpdateBar'
 import IdleReturn from './components/IdleReturn'
 import VerifyEmailBar from './components/VerifyEmailBar'
+import CountdownBar from './components/CountdownBar'
 import type { CombatProfile } from './components/EquipmentPanel'
 
 // Loaded when first shown, not with the landing page (audit 2026-11-09, D2):
@@ -464,6 +465,7 @@ function App() {
         ) : (
           <>
             <UpdateBar />
+            <CountdownBar />
             <IdleReturn onReturn={() => { loadPlayerData(); loadLocationData(); loadInventory(); loadEquipment() }} />
             {playerData?.player?.needs_email_verification && <VerifyEmailBar />}
             {(playerData?.player?.is_guest || player?.is_guest || tokenSaysGuest()) && (

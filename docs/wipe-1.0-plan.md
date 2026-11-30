@@ -68,7 +68,7 @@ Before 1.0, separately: **an idle logout**, since the game never logs anyone out
 | Last hour | A countdown bar at the top of the game (beside the update bar), and chat at 30, 10, and 1 minute | "The alpha closes in 10 minutes." |
 | Opening | News post (the 1.0 patch notes), chat | Welcome to 1.0. |
 
-The countdown bar is the only new code here: a date in the database that the client shows, so it can be set without a deploy.
+**The countdown bar is built** (2026-11-30): Admin > Players, "Countdown Bar" (admins): a message ("The alpha closes"), the moment, and how long before it the bar shows. Every open page shows "The alpha closes in 42:10" across the top, set, moved, or cleared live; chat gets a server line at 30, 10, and 1 minute (`services/countdown.ts`, `routes/countdown.ts`, `CountdownBar.tsx`, migration `20261201150000`). It is general: use it for any restart.
 
 ---
 

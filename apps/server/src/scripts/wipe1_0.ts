@@ -34,6 +34,7 @@ const KEEP = [
     'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings',
     // anti-cheat evidence (docs/anti-cheat-plan.md)
     'player_connections', 'player_sessions', 'behaviour_events', 'input_hourly', 'known_households', 'known_household_members',
+    'countdowns',
     'forum_poll_votes', 'forum_post_votes', 'forum_posts', 'forum_thread_follows', 'forum_threads', 'messages', 'news_posts',
     'crier_chit_ledger', 'crier_poll_dismissals', 'crier_poll_responses', 'crier_polls',
     'content_changes', 'manual_pages',
