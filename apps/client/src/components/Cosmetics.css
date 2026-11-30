@@ -11,7 +11,8 @@
 .pet-mark-sprite {
     background-repeat: no-repeat;
     image-rendering: pixelated;
-    animation: pet-walk 0.8s steps(var(--pet-frames, 1)) infinite;
+    /* 0.4s a frame for the usual 4-frame strip (three at rest, one breath). */
+    animation: pet-walk 1.6s steps(var(--pet-frames, 1)) infinite;
 }
 @keyframes pet-walk {
     from { background-position: 0 0; }
