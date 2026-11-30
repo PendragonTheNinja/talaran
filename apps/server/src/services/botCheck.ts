@@ -4,6 +4,7 @@ import db from '../db';
 import { logger } from '../lib/logger';
 import { AuthRequest } from '../middleware/auth';
 import { pushToPlayer } from '../lib/realtime';
+import { inputMsFrom, noteBehaviour } from './behaviour';
 
 /**
  * The wait between bot checks grows with time played (Nathan, 2026-11-30):
@@ -32,16 +33,21 @@ export function secondsPlayedForBotCheckMinutes(minutes: number): number {
     return Math.ceil((extra * FULL_SECONDS) / EXTRA_MINUTES);
 }
 
-/** This player's wait between bot checks, in ms, from their players row. */
-export function botCheckIntervalMs(player: { total_seconds_played?: unknown }): number {
+/**
+ * This player's wait between bot checks, in ms, from their players row. Staff
+ * may pin an account at the base wait while they look into it
+ * (players.bot_check_pinned; docs/anti-cheat-plan.md).
+ */
+export function botCheckIntervalMs(player: { total_seconds_played?: unknown; bot_check_pinned?: unknown }): number {
+    if (player.bot_check_pinned === true) return BOT_CHECK_BASE_MINUTES * 60 * 1000;
     return botCheckMinutesFor(player.total_seconds_played) * 60 * 1000;
 }
 
 /** What Settings shows: the wait now, and when the next minute comes. */
-export function botCheckProgress(secondsPlayed: unknown) {
+export function botCheckProgress(secondsPlayed: unknown, pinned = false) {
     const seconds = Math.max(0, Math.floor(Number(secondsPlayed) || 0));
-    const minutes = botCheckMinutesFor(seconds);
-    const next = minutes < BOT_CHECK_MAX_MINUTES ? secondsPlayedForBotCheckMinutes(minutes + 1) : null;
+    const minutes = pinned ? BOT_CHECK_BASE_MINUTES : botCheckMinutesFor(seconds);
+    const next = !pinned && minutes < BOT_CHECK_MAX_MINUTES ? secondsPlayedForBotCheckMinutes(minutes + 1) : null;
     return {
         minutes,
         maxMinutes: BOT_CHECK_MAX_MINUTES,
@@ -84,7 +90,7 @@ export function isBotCheckDue(player: any, now: Date = new Date(), intervalMs: n
  */
 export async function combatBotCheckIntervalMs(
     x: Knex | Knex.Transaction,
-    player: { id: number; total_seconds_played?: unknown },
+    player: { id: number; total_seconds_played?: unknown; bot_check_pinned?: unknown },
 ): Promise<number> {
     const row = await x('player_settings').where({ player_id: player.id }).select('combat_bot_check_minutes').first();
     const minutes = Number(row?.combat_bot_check_minutes);
@@ -101,7 +107,8 @@ export const BOT_CHECK_MAX_ADDEND = 20;
 export async function issueBotCheck(playerId: number): Promise<{ a: number; b: number }> {
     const a = Math.floor(Math.random() * BOT_CHECK_MAX_ADDEND) + 1;
     const b = Math.floor(Math.random() * BOT_CHECK_MAX_ADDEND) + 1;
-    await db('players').where({ id: playerId }).update({ bot_check_answer: a + b });
+    // When it was asked, for how long the answer takes (services/behaviour.ts).
+    await db('players').where({ id: playerId }).update({ bot_check_answer: a + b, bot_check_issued_at: db.fn.now() });
     pushToPlayer(playerId, 'bot_check_required', { a, b });
     logger.info(`Bot check issued for player ${playerId}`);
     // Returned as well as emitted. The socket is one delivery route and it can
@@ -134,6 +141,8 @@ export async function botCheckGate(
             res.status(423).json({ error: 'Bot check required.', botCheck: true, a, b });
             return;
         }
+        // Every action or journey started, for staff (services/behaviour.ts).
+        noteBehaviour(playerId, 'action_start', { inputMs: inputMsFrom(req), detail: { route: `${req.baseUrl}${req.path}`.slice(0, 80) } });
         next();
     } catch (err) {
         logger.error(`Bot check gate error: ${err}`);

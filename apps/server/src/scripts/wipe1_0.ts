@@ -31,7 +31,9 @@ import { STORE_TITLES } from '../services/store';
 const KEEP = [
     'taler_purchases', 'taler_ledger', 'taler_adjustments', 'store_gifts', 'player_unlocks',
     'player_settings', 'player_palettes', 'push_subscriptions', 'player_journal_notes',
-    'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings', 'player_connections',
+    'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings',
+    // anti-cheat evidence (docs/anti-cheat-plan.md)
+    'player_connections', 'player_sessions', 'behaviour_events', 'input_hourly', 'known_households', 'known_household_members',
     'forum_poll_votes', 'forum_post_votes', 'forum_posts', 'forum_thread_follows', 'forum_threads', 'messages', 'news_posts',
     'crier_chit_ledger', 'crier_poll_dismissals', 'crier_poll_responses', 'crier_polls',
     'content_changes', 'manual_pages',
@@ -58,7 +60,7 @@ const CLEAR = [
     'tally_boards', 'kiln_jobs', 'tanning_jobs', 'brew_jobs',
     'player_vessels', 'player_voyages', 'vessel_builds', 'vessel_build_hands', 'ship_log_voyages',
     'portals', 'portal_riders', 'trades', 'trade_offers', 'trade_gold', 'gold_ledger',
-    'npc_purchase_daily', 'npc_sale_daily', 'travel_log', 'loot_log_sources', 'skill_snapshots',
+    'npc_purchase_daily', 'npc_sale_daily', 'travel_log', 'loot_log_sources', 'skill_snapshots', 'ground_pickups',
     // guild halls (the guilds themselves are kept)
     'guild_halls', 'guild_hall_contributions', 'guild_hall_hands', 'guild_storage_ledger', 'guild_storage_requests',
     // the world's history
@@ -76,6 +78,10 @@ const PLAYER_RESET = {
     gold: 0, hp_missing: 0, total_seconds_played: 0, tally_licences: 1, failed_bot_checks: 0,
     first_login: true, has_seen_welcome: false,
     last_bot_check: null, bot_check_answer: null, loot_reset_at: null, chronicle_seen_day: null,
+    // Every account confirms its email again for 1.0 (Nathan, 2026-11-30): the
+    // alpha's accounts were all marked verified without a link, and an address
+    // that was never real should not carry into the permanent server.
+    email_verified_at: null, verify_token: null, verify_token_expires: null, verify_sent_at: null,
 };
 
 /** Did at least an hour of actions: the XP law pays at least this much for every hour of work. */
@@ -307,6 +313,9 @@ async function verify(trx: Knex.Transaction, ids: number[], talersBefore: Map<nu
         if (await count(trx, t)) fail(`${t} is not empty`);
     }
     out.push('  Quests, property, animals, firsts, museums, islet names, the Chronicle, ground, and guild halls are empty.');
+
+    if (await count(trx, 'players', q => { q.whereIn('id', ids).whereNotNull('email_verified_at'); })) fail('some account is still marked verified');
+    out.push('  Every account must confirm its email again.');
     return out;
 }
 

@@ -1,4 +1,5 @@
 import { noteServerTime } from './serverClock'
+import { inputAgeMs } from './inputTelemetry'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -20,6 +21,8 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      // How long since a real click or key (lib/inputTelemetry.ts; server services/behaviour.ts).
+      'X-Talaran-Input': String(inputAgeMs()),
       ...options?.headers,
     },
   })

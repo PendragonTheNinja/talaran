@@ -14,6 +14,8 @@ export const STAFF_PERMISSIONS = [
     'can_ban',
     // Send and run tears (docs/invasions-spec.md §3), for an event moderator.
     'can_run_events',
+    // Read the anti-cheat evidence: addresses, devices, links, behaviour (docs/anti-cheat-plan.md).
+    'can_investigate',
 ] as const;
 
 export type StaffPermission = typeof STAFF_PERMISSIONS[number];

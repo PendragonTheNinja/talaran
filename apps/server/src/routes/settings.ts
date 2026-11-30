@@ -8,6 +8,7 @@ import {
 } from '../lib/credentials';
 import { sendEmail, emailChangedEmail } from '../lib/email';
 import { sendVerificationLater } from '../services/emailVerification';
+import { inboxTaken, isThrowawayEmail, THROWAWAY_EMAIL } from '../services/accountLinks';
 import { OFFLINE_GRACE_MS } from '../lib/presence';
 import { DEATH_PILE_PRIVATE_MINUTES } from '../services/groundItems';
 import { COMBAT_BOT_CHECK_MINUTES, DEFAULT_COMBAT_BOT_CHECK_MINUTES, botCheckProgress } from '../services/botCheck';
@@ -45,7 +46,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
                 paletteName = palette.name;
             }
         }
-        const me = await db('players').where({ id: playerId }).select('avatar_url', 'avatar_blocked', 'total_seconds_played').first();
+        const me = await db('players').where({ id: playerId }).select('avatar_url', 'avatar_blocked', 'total_seconds_played', 'bot_check_pinned').first();
         res.json({
             avatarUrl: me?.avatar_url ?? null,
             avatarBlocked: !!me?.avatar_blocked,
@@ -64,7 +65,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
             combatBotCheckMinutes: settings?.combat_bot_check_minutes ?? DEFAULT_COMBAT_BOT_CHECK_MINUTES,
             combatBotCheckChoices: COMBAT_BOT_CHECK_MINUTES,
             // The wait between bot checks this player has earned by time played.
-            botCheck: botCheckProgress(me?.total_seconds_played),
+            botCheck: botCheckProgress(me?.total_seconds_played, me?.bot_check_pinned === true),
             theme,
             paletteTokens,
             paletteName,
@@ -183,8 +184,13 @@ router.post('/email', requireAuth, async (req: AuthRequest, res: Response) => {
             .whereRaw('LOWER(email) = LOWER(?)', [newEmail])
             .whereNot({ id: playerId })
             .first();
-        if (existing) {
+        // The same inbox spelled another way counts too (services/accountLinks.ts).
+        if (existing || await inboxTaken(db, newEmail, playerId)) {
             res.status(409).json({ error: 'That email is already in use.' });
+            return;
+        }
+        if (isThrowawayEmail(newEmail)) {
+            res.status(400).json({ error: THROWAWAY_EMAIL });
             return;
         }
 

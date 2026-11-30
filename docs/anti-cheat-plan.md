@@ -71,18 +71,21 @@ Only timing is kept from key presses, never which keys (and never chat text). Ra
 ## Build order
 
 1. **Built 2026-11-30:** idle logout and the bot check's earned wait.
-2. **Built 2026-11-30: the connection log.** `player_connections` (`services/connections.ts`, migration `20261201130000`): one row per player, device, and address, counted, with prefix, country, browser, and whether the account was made there; written on every login (before the ban check, so a banned owner's new device shows), register, guest, claim, and socket connection. The device is `lib/device.ts` on the client. Raw addresses are cleared after 90 days, prefixes kept. Kept by the wipe. Email normalising moves to step 4, where it is read.
-3. **Registration cap and known households.** *Before launch.*
-4. **Links view and Possible multis.** *Before launch.*
-5. **Playing at once and wealth flow.** Ground pickups need a log of who dropped what (a new row on pickup). *Before launch.*
-6. **Server-side behaviour log:** eats in fights, bot-check answer times, action starts with page visibility. *Before launch.*
-7. **Client input telemetry:** trusted flag, timing, position, movement, batched once a minute over the socket. *Before launch.*
-8. **Watch list and Behaviour view.** Can follow launch; the data is already being kept.
+2. **Built 2026-11-30: the connection log.** `player_connections` (`services/connections.ts`, migration `20261201130000`): one row per player, device, and address, counted, with prefix, country, browser, network number, and whether the account was made there; written on every login (before the ban check, so a banned owner's new device shows), register, guest, claim, and socket connection. The device is `lib/device.ts` on the client. Raw addresses are cleared after 90 days, prefixes kept.
+3. **Built 2026-11-30: at the door** (`services/accountLinks.ts`). A device may make `DEVICE_ACCOUNT_LIMIT` (2) accounts; the third is refused (`deviceRefusalWithin`, under an advisory lock on the device inside the account's own transaction, so five sign-ups at once make two). A known household's devices may hold its `max_accounts` (4 by default, raised a step at a time by staff). A sign-up with no device token is refused. The same inbox spelled another way (Gmail dots, `+tags`, googlemail.com) counts as taken, at register, claim, and email change; common throwaway inbox domains are refused.
+4. **Built 2026-11-30: links and Possible Multis.** `linksFor` (device, inbox, IP, network; strongest first), `possibleMultis` (accounts joined by device, inbox, or IP, grouped; households left out).
+5. **Built 2026-11-30: playing at once and wealth flow.** `player_sessions` (each game connection's start and end; left-open ones closed at boot from `last_seen`), `minutesAtOnce`; `wealthBetween` (completed trades, deals with each other's shops, drops picked up by the other via `ground_pickups`, Talers gifted). Guild halls are not counted yet.
+6. **Built 2026-11-30: the behaviour log** (`services/behaviour.ts`, `behaviour_events`): every action or journey started (in `botCheckGate`), every meal with health before it, and every bot-check answer with how long it took (`players.bot_check_issued_at`), each with whether the page was on screen and the page's input age (`X-Talaran-Input`, from `lib/inputTelemetry.ts` through `apiFetch`).
+7. **Built 2026-11-30: click and key timing** (`lib/inputTelemetry.ts` on the client, `services/inputTelemetry.ts`, `input_hourly`): script-made events, gaps between clicks (count, total, sum of squares, shortest), same-pixel clicks, mouse clicks without movement, keys; one summary a minute, summed by the hour.
+8. **Built 2026-11-30: the Watch tab and a player's Anti-cheat section** (`routes/adminAntiCheat.ts`, `AdminAntiCheat.tsx`, `services/watchList.ts`, permission `can_investigate`): the watch list with each flag's reason (`FLAG_RULES`), Possible Multis, and on a player's page their bot-check wait and pin, links with time at once and value moved, household controls, the week's behaviour, and connections.
 9. **Varied bot checks.**
-10. **ASN header** (Nathan, in Cloudflare) and the network-type flag.
+10. **ASN:** recorded when the header is there (`X-Talaran-ASN`); Nathan adds the Cloudflare Transform Rule.
+
+Evidence kept (`EVIDENCE_DAYS` in `services/connections.ts`): sessions 90 days, behaviour 30, input summaries 180, pickups 90, raw IPs 90. All but the pickups are KEEP in the wipe.
 
 ## For Nathan to do
 
 - **The privacy policy** already says IP address and browser information are collected for abuse prevention and bot detection. It should also say how long they are kept (raw IPs 90 days, then only the prefix) and that click and key timing is recorded (never what is typed). Legal text is yours to word.
 - **Email verification is built and on** (Nathan, 2026-11-30; `services/emailVerification.ts`): every new, claimed, or re-addressed account gets a link, and until it is opened `requireTrusted` holds back trading, shops, the forums, and the store. It needs `RESEND_API_KEY` on the box (it is off without one, so no account is ever shut out by a mail that cannot be sent); `ENFORCE_EMAIL_VERIFICATION=false` is the kill switch.
-- **The Cloudflare Transform Rule** for the ASN header (step 10).
+- **The Cloudflare Transform Rule** for the network number: Rules > Transform Rules > Modify Request Header, set `X-Talaran-ASN` to the dynamic value `ip.src.asnum` for all requests. Until then the column stays empty.
+- **Give `can_investigate`** to any moderator who should see the Watch tab (Players > a moderator > Mod Permissions). Admins have it already.

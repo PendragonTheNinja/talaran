@@ -50,6 +50,7 @@ Each kept account is then reset to a new character's values (`players` column de
 5. **Pets found in the alpha are cleared.** Supporter pets and bought holiday pets stay.
 6. **Time played is reset** to zero.
 7. **Crier's Chits are kept.**
+10. **Every account confirms its email again** (Nathan, 2026-11-30): the alpha's accounts were marked verified without a link. Until confirmed, an account plays but cannot trade, sell, post, or buy; the bar at the top of the game sends the link.
 8. **Everything bought with Talers stays**, the shop sign and awning included: the choice now lives on the player (`players.shop_sign` / `shop_awning`, migration `20261201100000`), so the first shop raised in 1.0 wears it.
 9. **The hour:** to be decided.
 

@@ -180,6 +180,13 @@ router.post('/pickup', requireAuth, async (req: AuthRequest, res: Response) => {
                 .delete();
             if (n === 0) return null;
             await addItemToInventoryWithin(trx, playerId, groundItem.item_id, groundItem.quantity);
+            // Someone else's drop: who gave what to whom, for staff (docs/anti-cheat-plan.md, wealth flow).
+            if (groundItem.dropped_by_player_id && groundItem.dropped_by_player_id !== playerId) {
+                await trx('ground_pickups').insert({
+                    item_id: groundItem.item_id, quantity: groundItem.quantity,
+                    dropped_by: groundItem.dropped_by_player_id, picked_by: playerId, dropped_at: groundItem.dropped_at,
+                });
+            }
             return ownPrivate
                 ? await restoreDeathLoadoutWithin(trx, playerId, groundItem.location_id, [groundItem])
                 : [];

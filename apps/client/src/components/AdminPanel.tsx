@@ -14,6 +14,7 @@ import LanguageFlags from './LanguageFlags'
 import { FILTER_PLACE } from '../lib/filterPlaces'
 import AdminEvents from './AdminEvents'
 import AdminTears from './AdminTears'
+import AdminAntiCheat, { PlayerInvestigation } from './AdminAntiCheat'
 import { avatarSrc } from '../lib/avatar'
 import './AdminPanel.css'
 import ErrorLine from './ErrorLine'
@@ -64,6 +65,7 @@ interface ModPerms {
     can_send_messages: boolean
     can_ban: boolean
     can_run_events: boolean
+    can_investigate: boolean
 }
 
 interface AdminPanelProps {
@@ -74,7 +76,13 @@ interface AdminPanelProps {
 }
 
 export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPanelProps) {
-    const [mainTab, setMainTab] = useState<'players' | 'content' | 'balance' | 'manual' | 'events' | 'chronicle' | 'polls' | 'quests' | 'islets' | 'tears'>('players')
+    const [mainTab, setMainTab] = useState<'players' | 'content' | 'balance' | 'manual' | 'events' | 'chronicle' | 'polls' | 'quests' | 'islets' | 'tears' | 'watch'>('players')
+    // A moderator with can_investigate gets the Watch tab (routes/adminAntiCheat.ts).
+    const [investigates, setInvestigates] = useState(false)
+    useEffect(() => {
+        if (isAdmin || !isMod) return
+        apiFetch('/api/admin/anticheat/watch').then(() => setInvestigates(true)).catch(() => { /* not theirs */ })
+    }, [isAdmin, isMod])
     // A moderator who may run events (can_run_events) gets the Tears tab: the
     // route answers them, and refuses anyone else (docs/invasions-spec.md §3).
     const [runsEvents, setRunsEvents] = useState(false)
@@ -132,6 +140,7 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
         can_send_messages: false,
         can_ban: false,
         can_run_events: false,
+        can_investigate: false,
     })
     const [locations, setLocations] = useState<{ id: number; name: string; region: string }[]>([])
     const [teleRegion, setTeleRegion] = useState('')
@@ -196,6 +205,7 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                 can_send_messages: false,
                 can_ban: false,
                 can_run_events: false,
+                can_investigate: false,
             })
             setView('player')
         } catch (err: any) {
@@ -424,10 +434,11 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
             <div className="admin-header">
                 <div className="admin-header-main">
                     <h3 className="gold-text">Admin Panel</h3>
-                    {!isAdmin && runsEvents && (
+                    {!isAdmin && (runsEvents || investigates) && (
                         <div className="admin-tabs">
                             <button className={`admin-tab ${mainTab === 'players' ? 'active' : ''}`} onClick={() => setMainTab('players')}>Players</button>
-                            <button className={`admin-tab ${mainTab === 'tears' ? 'active' : ''}`} onClick={() => setMainTab('tears')}>Invasions</button>
+                            {runsEvents && <button className={`admin-tab ${mainTab === 'tears' ? 'active' : ''}`} onClick={() => setMainTab('tears')}>Invasions</button>}
+                            {investigates && <button className={`admin-tab ${mainTab === 'watch' ? 'active' : ''}`} onClick={() => setMainTab('watch')}>Watch</button>}
                         </div>
                     )}
                     {isAdmin && (
@@ -486,6 +497,12 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                             >
                                 Islet Names
                             </button>
+                            <button
+                                className={`admin-tab ${mainTab === 'watch' ? 'active' : ''}`}
+                                onClick={() => setMainTab('watch')}
+                            >
+                                Watch
+                            </button>
                         </div>
                     )}
                 </div>
@@ -508,7 +525,8 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
             mainTab === 'chronicle' ? <AdminChronicle /> :
             mainTab === 'polls' ? <AdminCrier /> :
             mainTab === 'quests' ? <AdminQuests /> :
-            mainTab === 'islets' ? <AdminIsletNames /> : (
+            mainTab === 'islets' ? <AdminIsletNames /> :
+            mainTab === 'watch' ? <AdminAntiCheat onOpenPlayer={(id) => { setMainTab('players'); loadPlayer(id) }} /> : (
             <div className={`admin-body admin-view-${view}`}>
                 {/* On a phone the player list and a player's page take turns (MobileShell.css). */}
                 {/* Sidebar */}
@@ -930,6 +948,9 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                                     </div>
                                 )}
                             </div>
+
+                            {/* Connections, linked accounts, and behaviour (routes/adminAntiCheat.ts). */}
+                            {selectedPlayer && <PlayerInvestigation key={selectedPlayer.id} playerId={selectedPlayer.id} onOpenPlayer={loadPlayer} />}
 
                             {/* The language filter's automatic warnings: every time it changed their words. */}
                             {filterWarnings && filterWarnings.total > 0 && (

@@ -15,6 +15,10 @@ import { namesRefusal } from '../services/wordFilter';
 import { noteDeed } from '../services/chronicle';
 import { sendVerification, sendVerificationLater, verifyEmail } from '../services/emailVerification';
 import { recordConnection, seenFromRequest } from '../services/connections';
+import { deviceRefusalWithin, inboxTaken, isThrowawayEmail, recordRegistrationWithin, THROWAWAY_EMAIL } from '../services/accountLinks';
+
+/** A refusal from inside an account's transaction: thrown so it rolls back (CLAUDE.md §4.3). */
+class DoorRefusal extends Error {}
 
 const router = Router();
 
@@ -60,6 +64,11 @@ router.post('/register', async (req: Request, res: Response) => {
     res.status(400).json({ error: weak });
     return;
   }
+  if (isThrowawayEmail(email)) {
+    res.status(400).json({ error: THROWAWAY_EMAIL });
+    return;
+  }
+  const seen = seenFromRequest(req);
 
 
   try {
@@ -72,7 +81,8 @@ router.post('/register', async (req: Request, res: Response) => {
       .orWhereRaw('LOWER(email) = LOWER(?)', [email])
       .first();
 
-    if (existing) {
+    // The same inbox spelled another way (services/accountLinks.ts).
+    if (existing || await inboxTaken(db, email)) {
       res.status(409).json({ error: 'Username or email already taken' });
       return;
     }
@@ -82,6 +92,9 @@ router.post('/register', async (req: Request, res: Response) => {
     // The account and everything a new character starts with, as one unit
     // (audit L-4): a failure part way used to leave an account with no skills.
     const player = await db.transaction(async (trx) => {
+      // One account per person: the device's cap, counted under a lock on the device.
+      const full = await deviceRefusalWithin(trx, seen.device);
+      if (full) throw new DoorRefusal(full);
       const startingLocation = await trx('locations').where({ name: 'Talador' }).first();
       const [created] = await trx('players')
         .insert({
@@ -93,17 +106,21 @@ router.post('/register', async (req: Request, res: Response) => {
         })
         .returning(['id', 'username', 'email']);
       await setUpNewPlayerWithin(trx, created.id);
+      await recordRegistrationWithin(trx, created.id, seen, 'register');
       return created;
     });
 
     const token = await issueSession(player.id)
-    recordConnection(player.id, seenFromRequest(req), 'register');
     // The link that proves the inbox; the answer does not wait on the mail.
     sendVerificationLater(player.id);
 
     logger.info(`New player registered: ${player.username}`);
     res.status(201).json({ token, player });
   } catch (err) {
+    if (err instanceof DoorRefusal) {
+      res.status(403).json({ error: err.message, reason: 'device_full' });
+      return;
+    }
     // Two sign-ups racing for one name or address: the check above passed
     // for both, and the unique index turned the second away.
     if (isUniqueViolation(err)) {
@@ -171,6 +188,12 @@ router.post('/login', async (req: Request, res: Response) => {
       .update({ last_login: new Date() });
 
     const token = await issueSession(player.id)
+    // Unconfirmed with no live link (the 1.0 wipe asks every account again):
+    // one goes out now, so nobody has to find a button first.
+    const p = player as Player & { email_verified_at?: Date | null; verify_token?: string | null; verify_token_expires?: Date | null };
+    if (!p.email_verified_at && (!p.verify_token || !p.verify_token_expires || new Date(p.verify_token_expires) < new Date())) {
+      sendVerification(player.id).catch((err) => logger.error(`[verify] login send failed for player ${player.id}: ${err}`));
+    }
 
     logger.info(`Player logged in: ${username}`);
     res.json({ token, player: { id: player.id, username: player.username, email: player.email } });
@@ -426,14 +449,23 @@ router.post('/upgrade', requireAuthToClaim, async (req: AuthRequest, res: Respon
       })
       .first();
 
-    if (clash) {
+    if (clash || await inboxTaken(db, email, playerId)) {
       res.status(409).json({ error: 'Username or email already taken' });
       return;
     }
+    if (isThrowawayEmail(email)) {
+      res.status(400).json({ error: THROWAWAY_EMAIL });
+      return;
+    }
+    const seen = seenFromRequest(req);
 
     const password_hash = await hashPassword(password);
 
     await db.transaction(async (trx) => {
+      // A claim makes a real account: the device's cap applies (services/accountLinks.ts).
+      const full = await deviceRefusalWithin(trx, seen.device, playerId);
+      if (full) throw new DoorRefusal(full);
+      await recordRegistrationWithin(trx, playerId, seen, 'claim');
       await trx('players').where({ id: playerId }).update({
         username: name.value,
         email,
@@ -469,11 +501,14 @@ router.post('/upgrade', requireAuthToClaim, async (req: AuthRequest, res: Respon
     );
 
     const token = await issueSession(playerId);
-    recordConnection(playerId, seenFromRequest(req), 'claim');
     sendVerificationLater(playerId);
 
     res.json({ token, player: { id: playerId, username: name.value, email, is_guest: false } });
   } catch (err) {
+    if (err instanceof DoorRefusal) {
+      res.status(403).json({ error: err.message, reason: 'device_full' });
+      return;
+    }
     if (isUniqueViolation(err)) {
       res.status(409).json({ error: 'Username or email already taken' });
       return;

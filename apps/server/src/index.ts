@@ -9,7 +9,8 @@ import actionRoutes from './routes/actions';
 import { startGameTick } from './services/gameTick';
 import { startPlaytimeTracking } from './services/playtime';
 import { startIdleLogout, noteInput } from './services/idleLogout';
-import { recordConnection, seenFromSocket, startConnectionRetention } from './services/connections';
+import { addMinute } from './services/inputTelemetry';
+import { recordConnection, seenFromSocket, startEvidenceKeeping, openSession, closeSession } from './services/connections';
 import { startGroundItemSweep } from './services/groundItems';
 import { startCrierSweep } from './services/crierPolls';
 import { startInventoryNotices } from './lib/inventoryNotify';
@@ -58,6 +59,7 @@ import adminChronicleRoutes from './routes/adminChronicle';
 import adminCrierRoutes from './routes/adminCrier';
 import adminQuestsRoutes from './routes/adminQuests';
 import adminIsletNamesRoutes from './routes/adminIsletNames';
+import adminAntiCheatRoutes from './routes/adminAntiCheat';
 import crierRoutes from './routes/crier';
 import journalRoutes from './routes/journal';
 import museumRoutes from './routes/museum';
@@ -182,7 +184,7 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Origin', origin);
   }
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Talaran-Device');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Talaran-Device, X-Talaran-Input');
   res.header('Access-Control-Expose-Headers', 'X-Server-Time');
   if (req.method === 'OPTIONS') {
     res.sendStatus(200);
@@ -267,6 +269,7 @@ app.use('/api/admin/chronicle', adminChronicleRoutes);
 app.use('/api/admin/crier', adminCrierRoutes);
 app.use('/api/admin/quests', adminQuestsRoutes);
 app.use('/api/admin/islet-names', adminIsletNamesRoutes);
+app.use('/api/admin/anticheat', adminAntiCheatRoutes);
 app.use('/api/crier', crierRoutes);
 app.use('/api/journal', journalRoutes);
 app.use('/api/museum', museumRoutes);
@@ -361,7 +364,15 @@ io.use((socket, next) => {
 io.on('connection', (socket) => {
   logger.info(`Socket connected: ${socket.id}`);
   // Every game connection, by device and address (services/connections.ts).
-  if (socket.data.playerId) recordConnection(socket.data.playerId, seenFromSocket(socket), 'socket');
+  if (socket.data.playerId) {
+    const seen = seenFromSocket(socket);
+    recordConnection(socket.data.playerId, seen, 'socket');
+    // Its start and end, for "playing at once" (services/accountLinks.ts).
+    void openSession(socket.data.playerId, seen).then((id) => {
+      if (socket.connected) socket.data.sessionId = id;
+      else closeSession(id);
+    });
+  }
   // When this tab last had a waiting bot check sent to it (see page_visibility).
   let lastVisibleResend = 0;
 
@@ -457,6 +468,15 @@ io.on('connection', (socket) => {
     if (socket.data.playerId) noteInput(socket.data.playerId);
   });
 
+  // The page's click and key timing, one summary a minute (services/inputTelemetry.ts).
+  // At most one every 20 seconds a tab; anything faster is not the page's own timer.
+  let lastTelemetry = 0;
+  socket.on('telemetry', (summary: unknown) => {
+    if (!socket.data.playerId || Date.now() - lastTelemetry < 20_000) return;
+    lastTelemetry = Date.now();
+    addMinute(socket.data.playerId, summary);
+  });
+
   socket.on('alive', (ack: unknown) => {
     if (typeof ack === 'function') ack(true);
   });
@@ -483,6 +503,7 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', async () => {
     forgetSocket(socket.id);
+    closeSession(socket.data.sessionId);
     if (!socket.data.playerId) return;
     // Stamp the departure: players.last_seen starts the offline allowance. See
     // lib/presence.ts. The cancellation itself happens at resolution time, not
@@ -570,7 +591,7 @@ if (require.main === module) {
   startGameTick(io);
   startPlaytimeTracking();
   startIdleLogout();
-  startConnectionRetention();
+  startEvidenceKeeping();
   startGroundItemSweep();
   startCrierSweep();
   startWorldEventScheduler();

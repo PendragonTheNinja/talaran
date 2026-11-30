@@ -3,6 +3,7 @@ import { requireAuth, AuthRequest } from '../middleware/auth';
 import { botCheckGate } from '../services/botCheck';
 import { eatFood, fightState, fleeFight, startFight } from '../services/combatFights';
 import { bestiaryFor } from '../services/bestiary';
+import { inputMsFrom } from '../services/behaviour';
 
 // Fighting (docs/combat-spec.md §9, §10). The fight itself lives in
 // services/combatFights.ts; these are thin doors into it.
@@ -48,7 +49,7 @@ router.post('/eat', requireAuth, async (req: AuthRequest, res: Response) => {
     res.status(400).json({ error: 'itemId is required' });
     return;
   }
-  const result = await eatFood(req.player!.playerId, itemId);
+  const result = await eatFood(req.player!.playerId, itemId, { inputMs: inputMsFrom(req) });
   if (!result.success) {
     res.status(result.status).json({ error: result.error });
     return;

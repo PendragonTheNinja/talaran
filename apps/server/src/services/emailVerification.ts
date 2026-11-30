@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import db from '../db';
 import { logger } from '../lib/logger';
-import { sendEmail, verifyEmailEmail } from '../lib/email';
+import { emailConfigured, sendEmail, verifyEmailEmail } from '../lib/email';
 import { pushToPlayer } from '../lib/realtime';
 
 /**
@@ -68,6 +68,9 @@ export async function sendVerification(playerId: number, opts: { force?: boolean
 
 /** Send without waiting, for routes whose answer must not hang on the mail. */
 export function sendVerificationLater(playerId: number): void {
+    // No mail provider (a development machine, CI): verification is off there
+    // anyway (lib/trust.ts), so there is nothing to send.
+    if (!emailConfigured()) return;
     sendVerification(playerId, { force: true })
         .catch(err => logger.error(`[verify] send error for player ${playerId}: ${err}`));
 }

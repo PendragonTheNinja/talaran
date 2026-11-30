@@ -1,0 +1,41 @@
+/* AdminAntiCheat.tsx: the Watch tab and the Anti-cheat section of a player's page. */
+.ac-tab { padding: var(--space-md, 12px) var(--space-lg, 16px); overflow-y: auto; }
+.ac-subtabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.ac-hint { font-size: 13px; margin: 0 0 8px; }
+.ac-list { display: flex; flex-direction: column; gap: 8px; }
+.ac-row {
+    display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%;
+    padding: 8px 10px; background: var(--color-bg-raised); color: var(--color-text-base);
+    border: 1px solid var(--color-border-mid); border-radius: var(--radius-md, 6px); font: inherit;
+}
+button.ac-row { cursor: pointer; }
+button.ac-row:hover { border-color: var(--color-border-gold); }
+.ac-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ac-flags { margin: 0; padding-left: 18px; font-size: 13px; }
+.ac-flags-bad li { color: var(--color-text-bright); }
+.ac-tag { font-size: 11px; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--color-border-mid); color: var(--color-text-muted); }
+.ac-tag-bad { border-color: #a33; color: #e66; }
+.ac-tag-ok { border-color: #3a7; color: #5c9; }
+.ac-kinds { display: inline-flex; gap: 4px; }
+.ac-kind { font-size: 11px; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--color-border-mid); }
+.ac-kind-strong { border-color: #a33; color: #e66; }
+.ac-kind-medium { border-color: var(--color-border-gold); color: var(--color-gold); }
+.ac-kind-weak { color: var(--color-text-muted); }
+.ac-members { display: flex; gap: 6px; flex-wrap: wrap; }
+.ac-member {
+    background: none; border: 1px solid var(--color-border-mid); border-radius: 6px; padding: 2px 8px;
+    color: var(--color-gold); cursor: pointer; font: inherit; font-size: 13px;
+}
+.ac-member:hover { border-color: var(--color-border-gold); }
+.ac-investigation { margin-top: 16px; }
+.ac-block { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ac-block p { margin: 0; }
+.ac-block-title { font-weight: bold; color: var(--color-text-bright); }
+.ac-link { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--color-border-dark); }
+.ac-small { font-size: 12px; }
+.ac-small-btn { font-size: 12px; align-self: flex-start; }
+.ac-scroll { overflow-x: auto; max-width: 100%; }
+.ac-table { border-collapse: collapse; font-size: 12px; font-family: var(--font-num, inherit); }
+.ac-table th, .ac-table td { text-align: left; padding: 3px 8px 3px 0; vertical-align: top; }
+.ac-table th { color: var(--color-text-muted); font-weight: normal; }
+.ac-ua { max-width: 260px; overflow-wrap: anywhere; color: var(--color-text-muted); }

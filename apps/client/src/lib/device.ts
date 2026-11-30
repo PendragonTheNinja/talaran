@@ -17,6 +17,9 @@ function fresh(): string {
     return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** For a browser that refuses storage: this page's own, so an account can still be made. */
+let pageOnly: string | null = null
+
 export function deviceId(): string {
     try {
         let id = localStorage.getItem(KEY)
@@ -26,7 +29,8 @@ export function deviceId(): string {
         }
         return id
     } catch {
-        return ''
+        pageOnly ??= fresh()
+        return pageOnly
     }
 }
 

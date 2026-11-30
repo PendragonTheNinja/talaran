@@ -48,6 +48,7 @@ import { noteDeed, firstToday, BESTIARY_MARKS, STRONG_KILL_GAP } from './chronic
 import { combatLevel } from '../lib/combatMath'
 import { dropIsletFind, isletFindHere, spendIsletFind } from './isletFinds'
 import { takeFromHordeWithin } from './invasions'
+import { noteBehaviour } from './behaviour'
 
 /** Where a fallen fighter wakes (spec §14). */
 const RESPAWN_LOCATION = 'Talador'
@@ -896,7 +897,7 @@ export type EatResult =
  * moment first: if the killing blow came first, the meal is refused and the
  * death stands. Works out of a fight too, since food is the only heal.
  */
-export async function eatFood(playerId: number, itemId: number): Promise<EatResult> {
+export async function eatFood(playerId: number, itemId: number, meta: { inputMs?: number | null } = {}): Promise<EatResult> {
     try {
         const item = await db('items').where({ id: itemId }).first()
         if (!item) return { success: false, error: 'No such food.', status: 404 }
@@ -904,6 +905,7 @@ export async function eatFood(playerId: number, itemId: number): Promise<EatResu
 
         let report: FightReport | null = null
         let note: string | null = null
+        let hpBefore = 0
         const out = await db.transaction(async trx => {
             report = await settleWithin(trx, playerId, Date.now(), null)
             if (report?.ended === 'died') {
@@ -916,6 +918,7 @@ export async function eatFood(playerId: number, itemId: number): Promise<EatResu
             if (missing <= 0) {
                 return { success: false as const, error: 'You are already in full health.', status: 400 }
             }
+            hpBefore = max - missing
             const took = await takeItemsWithin(trx, playerId, [{ name: item.name, quantity: 1 }])
             if (!took.ok) return { success: false as const, error: `You have no ${item.name}.`, status: 400 }
             // A Hearty Amulet (docs/talar-spec.md §8): food eaten in a fight
@@ -936,7 +939,14 @@ export async function eatFood(playerId: number, itemId: number): Promise<EatResu
             return { success: true as const, healed, itemName: item.name, hp, fight: report?.view ?? null, note }
         })
         await afterFight(report)
-        if (out.success) pushToPlayer(playerId, 'hp_changed', { hp: out.hp })
+        if (out.success) {
+            pushToPlayer(playerId, 'hp_changed', { hp: out.hp })
+            // For staff: an auto-healer eats at one health, every time (services/behaviour.ts).
+            noteBehaviour(playerId, 'eat', {
+                inputMs: meta.inputMs,
+                detail: { inFight: !!report, hpBefore, hpMax: out.hp.max, healed: out.healed, item: out.itemName },
+            })
+        }
         return out
     } catch (err) {
         logger.error(`eatFood error (player ${playerId}): ${err}`)

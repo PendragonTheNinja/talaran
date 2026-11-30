@@ -9,6 +9,7 @@ import { logger } from '../lib/logger';
 import { botCheckGate, issueBotCheck } from '../services/botCheck';
 import { endFightIfAny } from '../services/combatFights';
 import { pushToPlayer } from '../lib/realtime';
+import { inputMsFrom, noteBehaviour } from '../services/behaviour';
 
 const router = Router();
 
@@ -138,7 +139,18 @@ const handleBotCheckAnswer = async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    if (parseInt(answer) !== player.bot_check_answer) {
+    // How long the answer took and whether a person's input came before it
+    // (services/behaviour.ts): a script answers in no time, every time.
+    const correct = parseInt(answer) === player.bot_check_answer;
+    noteBehaviour(playerId, 'bot_check', {
+      inputMs: inputMsFrom(req),
+      detail: {
+        correct,
+        ms: player.bot_check_issued_at ? Date.now() - new Date(player.bot_check_issued_at).getTime() : null,
+      },
+    });
+
+    if (!correct) {
       // Counted, never punished. The question stays open and they may try
       // again as many times as it takes; the tally is a joke, not a gate.
       await db('players').where({ id: playerId }).increment('failed_bot_checks', 1);
