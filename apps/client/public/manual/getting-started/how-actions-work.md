@@ -25,9 +25,17 @@ If you close the game, your current action carries on for **30 minutes**, then s
 
 A fight is different: if you disconnect, you flee, unless you have turned on **Keep Fighting While Away** in the fight menu or in Settings > Combat.
 
+## Idle
+
+If you go **30 minutes** without clicking, typing, or scrolling, and no action is running, you are signed out of the world. Press **I'm back** to carry on; nothing is lost. A running action keeps you in, because its bot checks show you are there.
+
+Only time when you are actually playing counts as time played: an action running, or something clicked or typed in the last few minutes.
+
 ## Bot checks
 
-Every 30 minutes of activity, a short question appears, such as a simple sum. Your action waits until you answer it, then carries on.
+While you work, a short question appears now and then, such as a simple sum. Your action waits until you answer it, then carries on.
+
+The wait between questions starts at **30 minutes** and grows by a minute for every 66 hours 40 minutes you play, up to an hour at 2,000 hours. Settings > Combat shows your wait and when the next minute comes.
 
 ## What makes work faster
 

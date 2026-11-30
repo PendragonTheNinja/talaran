@@ -244,7 +244,7 @@ async function settleWithin(trx: Knex.Transaction, playerId: number, until: numb
     const spot = await trx('fighting_spots').where({ id: fight.spot_id }).first()
     const pool = await spotPool(trx, fight.spot_id)
     // The player's own wait between bot checks while fighting (Settings > Combat).
-    const botCheckMs = await combatBotCheckIntervalMs(trx, playerId)
+    const botCheckMs = await combatBotCheckIntervalMs(trx, player)
     let creature = pool.find(c => c.id === fight.creature_id)
         ?? await trx('creatures').where({ id: fight.creature_id }).first()
     let questFoe: QuestFoe | null = fight.quest_foe_id

@@ -12,6 +12,7 @@ import { RulesPage } from './components/RulesPage'
 import TradeWindow from './components/TradeWindow'
 import GuestBanner, { ClaimSuccessModal } from './components/GuestBanner'
 import UpdateBar from './components/UpdateBar'
+import IdleReturn from './components/IdleReturn'
 import type { CombatProfile } from './components/EquipmentPanel'
 
 // Loaded when first shown, not with the landing page (audit 2026-11-09, D2):
@@ -458,6 +459,7 @@ function App() {
         ) : (
           <>
             <UpdateBar />
+            <IdleReturn onReturn={() => { loadPlayerData(); loadLocationData(); loadInventory(); loadEquipment() }} />
             {(playerData?.player?.is_guest || player?.is_guest || tokenSaysGuest()) && (
               <GuestBanner
                 player={{ ...(player as Player), ...(playerData?.player ?? {}) }}

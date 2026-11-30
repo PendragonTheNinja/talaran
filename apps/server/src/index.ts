@@ -8,6 +8,7 @@ import authRoutes from './routes/auth';
 import actionRoutes from './routes/actions';
 import { startGameTick } from './services/gameTick';
 import { startPlaytimeTracking } from './services/playtime';
+import { startIdleLogout, noteInput } from './services/idleLogout';
 import { startGroundItemSweep } from './services/groundItems';
 import { startCrierSweep } from './services/crierPolls';
 import { startInventoryNotices } from './lib/inventoryNotify';
@@ -409,6 +410,7 @@ io.on('connection', (socket) => {
     // Counts as on screen until the page says otherwise (lib/pageVisibility.ts).
     setPageVisibility(socket.id, playerId, true);
     markOnline(playerId);   // second presence signal; see lib/presence.ts
+    noteInput(playerId);    // opening the game is input (services/idleLogout.ts)
     // Away on an islet past the grace: home to port before last_seen is
     // stamped (services/voyages.ts; nobody is stranded).
     await bringHomeIfAway(playerId, OFFLINE_GRACE_MS);
@@ -446,6 +448,12 @@ io.on('connection', (socket) => {
   // A phone often hands back a socket that looks open and is dead, and
   // socket.io takes up to a minute to notice, so chat sat frozen
   // (lib/socket.ts on the client reconnects when this goes unanswered).
+  // A click, a key, or a scroll on the page, at most every 20 seconds
+  // (client lib/socket.ts). Keeps the player out of the idle logout.
+  socket.on('activity', () => {
+    if (socket.data.playerId) noteInput(socket.data.playerId);
+  });
+
   socket.on('alive', (ack: unknown) => {
     if (typeof ack === 'function') ack(true);
   });
@@ -558,6 +566,7 @@ if (require.main === module) {
   // Start the game tick
   startGameTick(io);
   startPlaytimeTracking();
+  startIdleLogout();
   startGroundItemSweep();
   startCrierSweep();
   startWorldEventScheduler();

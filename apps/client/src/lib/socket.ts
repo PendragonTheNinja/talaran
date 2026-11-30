@@ -10,6 +10,18 @@ let socket: Socket | null = null
  */
 export const SOCKET_RESYNC_EVENT = 'talaran:socket-resync'
 
+/**
+ * Fired on the window when the server takes this player out of the world for
+ * being idle (server services/idleLogout.ts). IdleReturn shows "Welcome back".
+ */
+export const IDLE_SIGNED_OUT_EVENT = 'talaran:idle-signed-out'
+
+/**
+ * Signed out for being idle: the socket stays closed until the player says
+ * they are back (resumeFromIdle), so coming back on screen must not reopen it.
+ */
+let idleSignedOut = false
+
 export function connectSocket(playerId: number): Socket {
   if (socket) socket.disconnect()
   socket = io(SERVER_URL, {
@@ -19,7 +31,12 @@ export function connectSocket(playerId: number): Socket {
     // change issued a fresh one it could never reconnect.
     auth: (cb) => cb({ token: localStorage.getItem('talaran_token') }),
   })
+  idleSignedOut = false
   let connectedBefore = false
+  socket.on('idle_logout', () => {
+    idleSignedOut = true
+    window.dispatchEvent(new Event(IDLE_SIGNED_OUT_EVENT))
+  })
   socket.on('connect', () => {
     socket!.emit('join', playerId)
     reportVisibility()
@@ -53,7 +70,7 @@ function checkOnReturn() {
   const away = hiddenAt === null ? 0 : Date.now() - hiddenAt
   hiddenAt = null
   const s = socket
-  if (!s || away < AWAY_CHECK_MS) return
+  if (!s || idleSignedOut || away < AWAY_CHECK_MS) return
   if (!s.connected) {
     s.connect()
     return
@@ -81,9 +98,37 @@ function reportVisibility() {
   socket?.emit('page_visibility', document.visibilityState === 'visible')
 }
 
+/** At most one activity report this often; the server's window is minutes. */
+const ACTIVITY_EVERY_MS = 20_000
+let lastActivitySent = 0
+
+/**
+ * Tell the server a person is here: a click, a key, or a scroll. Without it
+ * the server signs the player out after thirty minutes with no work running
+ * (services/idleLogout.ts), and an idle minute does not count as played.
+ */
+function reportActivity() {
+  const s = socket
+  if (!s || !s.connected || idleSignedOut) return
+  const now = Date.now()
+  if (now - lastActivitySent < ACTIVITY_EVERY_MS) return
+  lastActivitySent = now
+  s.emit('activity')
+}
+
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', reportVisibility)
   document.addEventListener('visibilitychange', checkOnReturn)
+  for (const type of ['pointerdown', 'keydown', 'wheel'] as const) {
+    document.addEventListener(type, reportActivity, { capture: true, passive: true })
+  }
+}
+
+/** Back from an idle sign-out: open the socket again (it rejoins and resyncs). */
+export function resumeFromIdle(): void {
+  idleSignedOut = false
+  lastActivitySent = 0
+  socket?.connect()
 }
 
 export function getSocket(): Socket | null {

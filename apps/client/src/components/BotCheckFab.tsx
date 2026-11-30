@@ -13,7 +13,7 @@ export default function BotCheckFab({ onClick }: BotCheckFabProps) {
             className="botcheck-fab"
             onClick={onClick}
             aria-label="Reset AFK timer"
-            title="Reset your AFK timer: do a bot check now to start a fresh 30-minute window before stepping away."
+            title="Reset your AFK timer: do a bot check now to start a fresh wait before stepping away."
         >
             🤖
         </button>

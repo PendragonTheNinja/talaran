@@ -5,14 +5,58 @@ import { logger } from '../lib/logger';
 import { AuthRequest } from '../middleware/auth';
 import { pushToPlayer } from '../lib/realtime';
 
-export const BOT_CHECK_INTERVAL = 30 * 60 * 1000; // 30 minutes
+/**
+ * The wait between bot checks grows with time played (Nathan, 2026-11-30):
+ * 30 minutes at first, one minute more for every 66 hours 40 minutes played,
+ * and a full hour at 2,000 hours. Long on purpose: each extra minute is meant
+ * to be earned and noticed. Time played counts only minutes a person was
+ * actually there (services/playtime.ts), so an open tab earns nothing.
+ */
+export const BOT_CHECK_BASE_MINUTES = 30;
+export const BOT_CHECK_MAX_MINUTES = 60;
+export const BOT_CHECK_FULL_HOURS = 2000;
+
+const EXTRA_MINUTES = BOT_CHECK_MAX_MINUTES - BOT_CHECK_BASE_MINUTES;
+const FULL_SECONDS = BOT_CHECK_FULL_HOURS * 3600;
+
+/** The minutes between bot checks earned by this much time played. */
+export function botCheckMinutesFor(secondsPlayed: unknown): number {
+    const seconds = Math.max(0, Math.floor(Number(secondsPlayed) || 0));
+    const extra = Math.floor((seconds * EXTRA_MINUTES) / FULL_SECONDS);
+    return Math.min(BOT_CHECK_MAX_MINUTES, BOT_CHECK_BASE_MINUTES + extra);
+}
+
+/** The time played, in seconds, at which this many minutes is earned. */
+export function secondsPlayedForBotCheckMinutes(minutes: number): number {
+    const extra = Math.min(EXTRA_MINUTES, Math.max(0, minutes - BOT_CHECK_BASE_MINUTES));
+    return Math.ceil((extra * FULL_SECONDS) / EXTRA_MINUTES);
+}
+
+/** This player's wait between bot checks, in ms, from their players row. */
+export function botCheckIntervalMs(player: { total_seconds_played?: unknown }): number {
+    return botCheckMinutesFor(player.total_seconds_played) * 60 * 1000;
+}
+
+/** What Settings shows: the wait now, and when the next minute comes. */
+export function botCheckProgress(secondsPlayed: unknown) {
+    const seconds = Math.max(0, Math.floor(Number(secondsPlayed) || 0));
+    const minutes = botCheckMinutesFor(seconds);
+    const next = minutes < BOT_CHECK_MAX_MINUTES ? secondsPlayedForBotCheckMinutes(minutes + 1) : null;
+    return {
+        minutes,
+        maxMinutes: BOT_CHECK_MAX_MINUTES,
+        secondsPlayed: seconds,
+        nextAtSeconds: next,
+    };
+}
 
 /**
  * The waits a fighter may choose between bot checks (Settings > Combat,
  * player_settings.combat_bot_check_minutes). A check freezes a fight between
  * kills, so a shorter wait stops an unattended fight sooner: a player can take
  * on a creature that would wear them down in twenty minutes, knowing the fight
- * halts at five. Never longer than the normal interval.
+ * halts at five. The last choice, 30, the default, means the player's full
+ * earned wait, however long that has grown; the others are a fixed safety stop.
  */
 export const COMBAT_BOT_CHECK_MINUTES = [5, 10, 15, 20, 25, 30] as const;
 export const DEFAULT_COMBAT_BOT_CHECK_MINUTES = 30;
@@ -24,8 +68,9 @@ export function hasPendingBotCheck(player: any): boolean {
 }
 
 // Due = no outstanding check AND it's been >= the interval since the last pass.
-// A fight passes the player's chosen combat interval; everything else the default.
-export function isBotCheckDue(player: any, now: Date = new Date(), intervalMs: number = BOT_CHECK_INTERVAL): boolean {
+// A fight passes the player's chosen combat interval; everything else the
+// player's earned one.
+export function isBotCheckDue(player: any, now: Date = new Date(), intervalMs: number = botCheckIntervalMs(player)): boolean {
     if (hasPendingBotCheck(player)) return false;
     const last = player.last_bot_check
         ? new Date(player.last_bot_check)
@@ -33,12 +78,19 @@ export function isBotCheckDue(player: any, now: Date = new Date(), intervalMs: n
     return now.getTime() - last.getTime() >= intervalMs;
 }
 
-/** The player's chosen wait between bot checks while fighting, in ms. */
-export async function combatBotCheckIntervalMs(x: Knex | Knex.Transaction, playerId: number): Promise<number> {
-    const row = await x('player_settings').where({ player_id: playerId }).select('combat_bot_check_minutes').first();
+/**
+ * The player's wait between bot checks while fighting, in ms: their chosen
+ * safety stop, or their full earned wait if they chose the last option.
+ */
+export async function combatBotCheckIntervalMs(
+    x: Knex | Knex.Transaction,
+    player: { id: number; total_seconds_played?: unknown },
+): Promise<number> {
+    const row = await x('player_settings').where({ player_id: player.id }).select('combat_bot_check_minutes').first();
     const minutes = Number(row?.combat_bot_check_minutes);
     const chosen = (COMBAT_BOT_CHECK_MINUTES as readonly number[]).includes(minutes) ? minutes : DEFAULT_COMBAT_BOT_CHECK_MINUTES;
-    return chosen * 60 * 1000;
+    const earned = botCheckIntervalMs(player);
+    return chosen >= DEFAULT_COMBAT_BOT_CHECK_MINUTES ? earned : Math.min(chosen * 60 * 1000, earned);
 }
 
 // Generate a fresh question, store the expected answer on the player, and emit it.

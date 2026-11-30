@@ -1,0 +1,5 @@
+/* IdleReturn.tsx: above everything, the bot check and server notices included,
+   since nothing beneath it works until the player is back. */
+.idle-return-overlay {
+    z-index: 10001;
+}

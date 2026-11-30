@@ -9,7 +9,7 @@ import {
 import { sendEmail, emailChangedEmail } from '../lib/email';
 import { OFFLINE_GRACE_MS } from '../lib/presence';
 import { DEATH_PILE_PRIVATE_MINUTES } from '../services/groundItems';
-import { COMBAT_BOT_CHECK_MINUTES, DEFAULT_COMBAT_BOT_CHECK_MINUTES } from '../services/botCheck';
+import { COMBAT_BOT_CHECK_MINUTES, DEFAULT_COMBAT_BOT_CHECK_MINUTES, botCheckProgress } from '../services/botCheck';
 import express from 'express';
 import { avatarLimit } from '../middleware/rateLimit';
 import { AVATAR_MAX_UPLOAD_BYTES, clearAvatar, setAvatar } from '../services/avatars';
@@ -44,7 +44,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
                 paletteName = palette.name;
             }
         }
-        const me = await db('players').where({ id: playerId }).select('avatar_url', 'avatar_blocked').first();
+        const me = await db('players').where({ id: playerId }).select('avatar_url', 'avatar_blocked', 'total_seconds_played').first();
         res.json({
             avatarUrl: me?.avatar_url ?? null,
             avatarBlocked: !!me?.avatar_blocked,
@@ -62,6 +62,8 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
             combatAwayRules: COMBAT_AWAY_RULES,
             combatBotCheckMinutes: settings?.combat_bot_check_minutes ?? DEFAULT_COMBAT_BOT_CHECK_MINUTES,
             combatBotCheckChoices: COMBAT_BOT_CHECK_MINUTES,
+            // The wait between bot checks this player has earned by time played.
+            botCheck: botCheckProgress(me?.total_seconds_played),
             theme,
             paletteTokens,
             paletteName,
