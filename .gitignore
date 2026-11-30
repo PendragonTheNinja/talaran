@@ -37,3 +37,8 @@ design/icon-inbox/
 **/To Test/
 # Written by ops/backup/talaran-backup.sh on the box, read by services/backupWatch.ts
 apps/server/backup-last-success
+# pnpm load:test output (apps/server)
+apps/server/loadtest-report.md
+apps/server/loadtest-server.log
+# e2e/new-player.mjs screenshots
+apps/client/e2e/out/

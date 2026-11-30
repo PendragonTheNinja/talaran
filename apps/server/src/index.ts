@@ -67,6 +67,7 @@ import { holdGate } from './services/tradeHold';
 import { loadServerFlags } from './services/serverFlags';
 import { startItemCensus } from './services/itemCensus';
 import { startBackupWatch } from './services/backupWatch';
+import { liveness } from './services/serverHealth';
 import reportRoutes from './routes/reports';
 import adminStaffRoutes from './routes/adminStaff';
 import crierRoutes from './routes/crier';
@@ -228,8 +229,12 @@ export const io = new Server(server, {
 setRealtimeServer(io);
 
 // Routes
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', game: 'Talaran' });
+// Read by an outside uptime monitor (docs/launch-ops.md): 503 when the
+// database does not answer or the game tick has stopped (services/serverHealth.ts).
+app.get('/health', async (_req, res) => {
+  const live = await liveness();
+  if (live.ok) res.json({ status: 'ok', game: 'Talaran' });
+  else res.status(503).json({ status: 'down', game: 'Talaran', problem: live.problem });
 });
 
 // Audit finding 2: Express only applies middleware to routes registered AFTER

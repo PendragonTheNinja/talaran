@@ -28,6 +28,33 @@ export function noteTick(ms: number): void {
     if (tickMs.length > 300) tickMs.shift();
 }
 
+/** Seconds since the tick last finished, or null before its first run. */
+export function tickAgeSeconds(): number | null {
+    return lastTickAt ? (Date.now() - lastTickAt) / 1000 : null;
+}
+
+/**
+ * For /health, which an outside uptime monitor reads (docs/launch-ops.md):
+ * ok only when the database answers within two seconds and the game tick has
+ * run in the last 30 (after the first minute up). A server that answers HTTP
+ * but cannot reach its database, or whose tick has stopped, is down to players.
+ */
+export async function liveness(): Promise<{ ok: boolean; problem?: string }> {
+    try {
+        await Promise.race([
+            db.raw('select 1'),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('no answer in 2 seconds')), 2000)),
+        ]);
+    } catch (err) {
+        return { ok: false, problem: `database: ${(err as Error).message}` };
+    }
+    const age = tickAgeSeconds();
+    if (Date.now() - startedAt > 60_000 && (age === null || age > 30)) {
+        return { ok: false, problem: `game tick: last ran ${age === null ? 'never' : `${Math.round(age)} s ago`}` };
+    }
+    return { ok: true };
+}
+
 /** A tick that found the last still running. */
 export function noteTickSkipped(): void {
     ticksSkipped++;
