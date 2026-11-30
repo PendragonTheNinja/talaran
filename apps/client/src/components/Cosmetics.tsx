@@ -120,14 +120,16 @@ export function Emote({ name }: { name: string }) {
 }
 
 /**
- * A shop's sign behind its name, and an awning above it. The sign falls back
- * to a painted board; the awning is drawn in CSS and needs no art.
+ * A shop's sign behind its name, and an awning above it. The sign art is a
+ * 384x96 board drawn as a border image (Cosmetics.css .shop-sign-art), so its
+ * frame stays sharp however long the name is and only the middle stretches.
+ * It falls back to a painted board; the awning is drawn in CSS and needs no art.
  */
 export function ShopFront({ sign, awning, children }: { sign: string | null | undefined; awning: string | null | undefined; children: ReactNode }) {
     const s = useProbe(sign ? signSrc(sign) : null)
     return (
-        <span className={`shop-front${sign ? ` shop-sign shop-sign-${sign}` : ''}${sign && !s?.ok ? ' shop-sign-fallback' : ''}`}
-            style={sign && s?.ok ? { backgroundImage: `url(${signSrc(sign)})` } : undefined}>
+        <span className={`shop-front${sign ? ` shop-sign shop-sign-${sign}` : ''}${sign ? (s?.ok ? ' shop-sign-art' : ' shop-sign-fallback') : ''}`}
+            style={sign && s?.ok ? { borderImageSource: `url(${signSrc(sign)})` } : undefined}>
             {awning && <span className={`shop-awning shop-awning-${awning}`} aria-hidden />}
             {children}
         </span>
