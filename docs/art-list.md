@@ -140,6 +140,22 @@ Shown about 20 pixels tall, so each must read as one shape. Prompt: `Simple bold
 
 ## 9. Profile backdrops (now wanted: a new perk to build)
 
+**Done (2026-11-30).** The eight are in `images/backdrops/`, cut to 1200×400 from these public-domain or CC0 originals (each checked on its museum's own record):
+
+| Key | Picture | Source |
+|---|---|---|
+| harbor-dusk | *Harbor at Sunset*, follower of Claude Lorrain, late 17th century | National Gallery of Art 35092 (CC0) |
+| forest-edge | *A Wooded Landscape*, Meindert Hobbema, 1663 | National Gallery of Art 68 (CC0) |
+| castle-hill | *Hunting near Hartenfels Castle*, Lucas Cranach the Elder, 1540 | Cleveland Museum of Art 1958.425 (CC0) |
+| market-square | *The Marketplace in Bergen op Zoom*, attributed to Abel Grimmer, 1590s | National Gallery of Art 57418 (CC0) |
+| tapestry-hunt | *The Hunters Enter the Woods* (Unicorn Tapestries), 1495–1505 | The Met 467637 (Open Access, public domain) |
+| sea-chart | *Portolan chart of the Atlantic Ocean*, Pascoal Roiz, 1633 | Library of Congress 2008621738 (free to use) |
+| winter-village | *A Scene on the Ice*, Hendrick Avercamp, c. 1625 | National Gallery of Art 50721 (CC0) |
+| starry-hills | *Moonlit Landscape with Bridge*, Aert van der Neer, c. 1648 | National Gallery of Art 71369 (CC0) |
+
+The store sells starry-hills as "Moonlit Night"; its key is unchanged.
+
+
 1200×400, `images/backdrops/<key>.jpg` (JPG, under 300 KB; no transparency needed). Shown behind the top of a profile and cropped to the middle on phones, so keep the interest in the center third. A first set of 8 from public-domain art (below): a harbor at dusk, a forest edge, a castle on a hill, a market square, a tapestry hunt scene, an old sea chart, a winter village, a starry night over hills.
 
 ## 10. Sounds: bell packs, 4

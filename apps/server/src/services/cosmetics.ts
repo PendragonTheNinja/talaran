@@ -30,14 +30,14 @@ export const FRAMES: Cosmetic[] = [
 
 /** Profile backdrops: /images/backdrops/<key>.jpg behind the top of a profile. */
 export const BACKDROPS: Cosmetic[] = [
-    { key: 'harbor-dusk', name: 'Harbor at Dusk', description: 'Masts and lamplight on still water, behind your profile.', price: 300 },
+    { key: 'harbor-dusk', name: 'Harbor at Dusk', description: 'Tall ships and a low sun on the water, behind your profile.', price: 300 },
     { key: 'forest-edge', name: 'Forest Edge', description: 'Where the trees give way to open fields.', price: 300 },
-    { key: 'castle-hill', name: 'Castle on the Hill', description: 'Stone walls high above a valley.', price: 300 },
+    { key: 'castle-hill', name: 'Castle on the Hill', description: 'A white castle on its hill above a hunt in the woods.', price: 300 },
     { key: 'market-square', name: 'Market Square', description: 'Stalls, awnings, and a crowd on market day.', price: 300 },
     { key: 'tapestry-hunt', name: 'Tapestry Hunt', description: 'A hunting scene woven in wool and gold thread.', price: 300 },
     { key: 'sea-chart', name: 'Sea Chart', description: 'An old chart of coasts and compass roses.', price: 300 },
-    { key: 'winter-village', name: 'Winter Village', description: 'Snow on thatched roofs and smoke from every chimney.', price: 300 },
-    { key: 'starry-hills', name: 'Starry Hills', description: 'Dark hills under a sky full of stars.', price: 300 },
+    { key: 'winter-village', name: 'Winter Village', description: 'Skaters, sledges, and a whole town out on the frozen river.', price: 300 },
+    { key: 'starry-hills', name: 'Moonlit Night', description: 'A full moon breaking through the clouds over a quiet river.', price: 300 },
 ];
 
 /** Shop signs: /images/shops/sign-<key>.png behind the shop's name. */
