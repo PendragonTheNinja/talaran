@@ -174,7 +174,7 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 
 Up to 3 seconds, under 200 KB, MP3 or OGG, mono: `sounds/bells/anvil.mp3`, `church-bell.mp3`, `gull.mp3`, `horn.mp3`. From Freesound (CC0 filter) or the Sonniss GDC bundles; trim and fade the ends in Audacity.
 
-**Done (2026-11-30)**, from Freesound recordings Nathan chose (license to be confirmed on each page: CC0 needs no credit, CC BY needs one):
+**Done (2026-11-30)**, from Freesound recordings Nathan chose, all four CC0 (no credit needed; confirmed by Nathan, 2026-11-30):
 
 | File | Source | What was done |
 |---|---|---|
