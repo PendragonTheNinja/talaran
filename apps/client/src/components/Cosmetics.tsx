@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { usePetInfo, petOrigin } from '../lib/pets'
+import HoverTip from './HoverTip'
 import './Cosmetics.css'
 
 /**
@@ -76,7 +78,21 @@ function useProbe(src: string | null) {
  */
 export function PetMark({ petKey, emoji, size = 18, title }: { petKey: string | null | undefined; emoji?: string | null; size?: number; title?: string }) {
     const s = useProbe(petKey ? petSpriteSrc(petKey) : null)
+    const info = usePetInfo(petKey)
     if (!petKey) return null
+    // What it is, in the shared tooltip box (HoverTip.tsx), once the pet list
+    // has loaded; the caller's words until then.
+    const tip = info ? (
+        <>
+            <p className="item-tooltip-name" style={{ color: 'var(--color-gold-bright)' }}>{info.name}</p>
+            {petOrigin(info) && <p className="item-tooltip-quality">{petOrigin(info)}</p>}
+            <p className="item-tooltip-desc" style={{ margin: 0 }}>{info.description}</p>
+        </>
+    ) : title ? <p className="item-tooltip-desc" style={{ margin: 0 }}>{title}</p> : null
+    return <HoverTip tip={tip}><PetMarkArt petKey={petKey} emoji={emoji} size={size} s={s} label={info?.name ?? title} /></HoverTip>
+}
+
+function PetMarkArt({ petKey, emoji, size, s, label }: { petKey: string; emoji?: string | null; size: number; s: ReturnType<typeof useProbe>; label?: string }) {
     if (s?.ok && s.h > 0) {
         const frames = Math.max(1, Math.round(s.w / s.h))
         // Drawn without the empty columns either side of the animal, so it sits
@@ -87,7 +103,8 @@ export function PetMark({ petKey, emoji, size = 18, title }: { petKey: string | 
         return (
             <span
                 className="pet-mark pet-mark-sprite"
-                title={title}
+                role="img"
+                aria-label={label}
                 style={{
                     width, height: size,
                     backgroundImage: `url(${petSpriteSrc(petKey)})`,
@@ -100,7 +117,7 @@ export function PetMark({ petKey, emoji, size = 18, title }: { petKey: string | 
             />
         )
     }
-    return <span className="pet-mark" title={title} style={{ fontSize: Math.round(size * 0.85) }}>{emoji || '🐾'}</span>
+    return <span className="pet-mark" role="img" aria-label={label} style={{ fontSize: Math.round(size * 0.85) }}>{emoji || '🐾'}</span>
 }
 
 /** A pet's badge for a list: its badge art, or its emoji on a dark round. */

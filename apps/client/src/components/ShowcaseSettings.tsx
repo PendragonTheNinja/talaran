@@ -69,7 +69,7 @@ export default function ShowcaseSettings() {
             {c.pets.length > 0 && (
                 <div className="showcase-picker">
                     {c.pets.map(p => (
-                        <button key={p.key} type="button" title={p.name} className={`showcase-pick${c.chosenPets.includes(p.key) ? ' active' : ''}`}
+                        <button key={p.key} type="button" aria-label={p.name} className={`showcase-pick${c.chosenPets.includes(p.key) ? ' active' : ''}`}
                             onClick={() => toggle('pets', p.key)}>
                             <PetMark petKey={p.key} emoji={p.emoji} size={32} title={p.name} />
                             {place(c.chosenPets, p.key)}

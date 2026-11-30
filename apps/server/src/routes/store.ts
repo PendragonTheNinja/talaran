@@ -5,7 +5,7 @@ import { logger } from '../lib/logger';
 import { STORE_ITEMS, getUnlocks, purchaseItem, effectivePrice, onSaleNow, saleEndsAt, giftItem, setNameColor, NAME_COLORS } from '../services/store';
 // Registers the cosmetics' store items (services/cosmetics.ts) before any purchase is checked.
 import { cosmeticsState, wearCosmetic } from '../services/cosmetics';
-import { petsFor, wearPet } from '../services/pets';
+import { allPets, petsFor, wearPet } from '../services/pets';
 import db from '../db';
 import { getTalerBalance } from '../services/talers';
 import { failureStatus } from '../lib/serviceResult';
@@ -120,6 +120,21 @@ router.post('/cosmetic', requireAuth, async (req: AuthRequest, res: Response) =>
 });
 
 // Every pet, which are yours, and the one worn (services/pets.ts).
+/**
+ * GET /api/store/pet-list - what each pet is, for the hover on a pet worn
+ * beside a name (client lib/pets.ts). Public, like /api/feats/badges: pets
+ * show on pages a logged-out visitor can read. Nothing here says who has one.
+ */
+router.get('/pet-list', async (_req, res: Response) => {
+    try {
+        res.set('Cache-Control', 'public, max-age=300');
+        res.json({ pets: (await allPets()).map(p => ({ key: p.key, name: p.name, description: p.description, skill: p.skill, kind: p.kind })) });
+    } catch (err) {
+        logger.error(`Pet list error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 router.get('/pets', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
         res.json(await petsFor(req.player!.playerId));

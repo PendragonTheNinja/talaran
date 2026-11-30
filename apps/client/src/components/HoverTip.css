@@ -1,0 +1,10 @@
+/* HoverTip.tsx: the wrapper adds no box of its own, so a mark keeps its place
+   in a chat line or a list; the long press must not raise the phone's own
+   image menu over the tooltip. */
+.hover-tip-anchor {
+    display: contents;
+}
+
+.hover-tip-anchor > * {
+    -webkit-touch-callout: none;
+}
