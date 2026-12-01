@@ -403,7 +403,7 @@ function Raise({
         <div className="tally-raise">
             {!relocating && (
                 <p className="muted-text">
-                    A board of your own, and everything you have working on {report.island}
+                    A board of your own, and everything you have working on {report.island}{' '}
                     written up in one place. You will have to stand here to read it.
                 </p>
             )}
