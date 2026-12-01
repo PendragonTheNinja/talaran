@@ -194,10 +194,12 @@ export async function processMiningRock(
 
     // A double-yield provision may make it two.
     const rockTwice = rockItem ? await doubleYield(playerId, 'Mining') : null;
+    // Some rock gives more than one a swing (Underway's granite; migration 20261201210000).
+    const rocks = rocksForSwing(node) * (rockTwice ? 2 : 1);
     if (rockItem) {
       // An atomic add (services/inventory.ts): the old read-then-insert let a
       // first rock of a kind collide on the one-stack-per-item rule.
-      await db.transaction((trx) => addItemToInventoryWithin(trx, playerId, rockItem.id, rockTwice ? 2 : 1));
+      await db.transaction((trx) => addItemToInventoryWithin(trx, playerId, rockItem.id, rocks));
       if (rockTwice) noteJewelry(db, playerId, doubledLine(rockTwice, rockItem.name));
     }
 
@@ -245,7 +247,7 @@ export async function processMiningRock(
     return {
       success: true,
       itemName: rockItem?.name || 'Rock',
-      quantity: rockTwice ? 2 : 1,
+      quantity: rocks,
       xpAwarded: node.xp_reward,
       veinFound,
       veinOreName,
@@ -256,6 +258,18 @@ export async function processMiningRock(
     logger.error(`Mining rock error for player ${playerId}: ${err}`);
     return { success: false, error: SERVER_ERROR };
   }
+}
+
+/**
+ * How many rocks one swing gives, rolled once: third_rock_pct gives three, the
+ * next second_rock_pct gives two, the rest one. Both 0 on most rock.
+ */
+export function rocksForSwing(node: { second_rock_pct?: number | null; third_rock_pct?: number | null }, roll = Math.random() * 100): number {
+  const third = Number(node.third_rock_pct ?? 0);
+  const second = Number(node.second_rock_pct ?? 0);
+  if (roll < third) return 3;
+  if (roll < third + second) return 2;
+  return 1;
 }
 
 export async function processMiningVein(
