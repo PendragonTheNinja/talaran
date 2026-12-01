@@ -1296,6 +1296,49 @@ export default function GameView({
     }
   }, [travelStatus])
 
+  // ── Timer watchdog ────────────────────────────────────────────────
+  // A bar that has sat at zero for STUCK_MS with no result means this page
+  // missed what the server did (a sleeping tab, a dropped event; forum,
+  // 2026-11-28, "Sticky Timer"). Ask the server for the real state and redraw
+  // from it, whatever the cause. A fight draws its own view, and a bot check
+  // freezes the bar on purpose, so neither is watched. The server's tick holds
+  // a row it is resolving five minutes out as a lease: a completion that far
+  // past the action's own length is being resolved now, so look again later.
+  const STUCK_MS = 10_000
+  const [watchdogPass, setWatchdogPass] = useState(0)
+  useEffect(() => {
+    if (!currentAction || currentAction === 'combat' || timerSeconds > 0 || botCheckPending) return
+    const t = setTimeout(async () => {
+      try {
+        const me = await apiFetch<{ currentAction: { completes_at: string; last_timer_seconds?: number | null; bot_check_pending?: boolean; action_type: string } | null }>('/api/player/me')
+        const a = me.currentAction
+        if (!a) {
+          // The server finished or stopped it and this page never heard.
+          setCurrentAction(null)
+          setActiveNodeId(null)
+          if (timerRef.current) clearInterval(timerRef.current)
+          onPlayerDataUpdate()
+          onInventoryUpdate()
+          return
+        }
+        if (a.bot_check_pending) { onPlayerDataUpdate(); return }
+        const left = (new Date(a.completes_at).getTime() - serverNow()) / 1000
+        const length = Number(a.last_timer_seconds) || 0
+        if (left > 0 && left <= length + 30) {
+          // Already on its next round: draw that one, and catch up on what it paid.
+          setTimerMax(length || Math.ceil(left))
+          startCountdown(Math.ceil(left), a.completes_at)
+          onPlayerDataUpdate()
+          onInventoryUpdate()
+          return
+        }
+      } catch { /* offline: try again next pass */ }
+      setWatchdogPass(n => n + 1)
+    }, STUCK_MS)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentAction, timerSeconds, botCheckPending, watchdogPass])
+
   // ── Restore timer on refresh ──────────────────────────────────────
   // Restored from player data fetched AFTER this view mounted, never from the
   // copy it mounted with. Switching between the desktop and phone layouts
