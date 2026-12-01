@@ -50,6 +50,23 @@ const ForumPanel = lazy(() => import('./ForumPanel'))
 const ManualPanel = lazy(() => import('./ManualPanel'))
 const AdminPanel = lazy(() => import('./AdminPanel'))
 
+/** The old tool rack links, and the menu each now opens at its Tool Rack tab. */
+const RACK_MENUS: Record<string, { menu: string }> = {
+  workstation_smithing: { menu: 'forge_menu' },
+  workstation_carpentry: { menu: 'carpentry_menu' },
+  workstation_cooking: { menu: 'cooking_menu' },
+  workstation_lapidary: { menu: 'lapidary_menu' },
+  workstation_textile: { menu: 'textile_menu' },
+}
+/** Each station menu, and the workstation type whose rack it carries. */
+const MENU_RACKS: Record<string, string> = {
+  forge_menu: 'smithing',
+  carpentry_menu: 'carpentry',
+  cooking_menu: 'cooking',
+  lapidary_menu: 'lapidary',
+  textile_menu: 'textile',
+}
+
 interface Skill {
   id: number
   name: string
@@ -219,6 +236,9 @@ export default function GameLayout({
   // check resumed other work, since leaving replaces that work; anything else
   // gives way to the resumed work, as before (forum, 2026-11-30: a voyage
   // clicked mid-chop was silently dropped).
+  // Which station menus may show their Tool Rack tab, and whether to open on it.
+  const [rackOpen, setRackOpen] = useState<Record<string, boolean>>({})
+  const [rackFirst, setRackFirst] = useState(false)
   const pendingActionRef = useRef<{ fn: () => void; replacesWork: boolean } | null>(null)
   const rememberPendingAction = (fn: () => void, replacesWork = false) => { pendingActionRef.current = { fn, replacesWork } }
 
@@ -238,6 +258,19 @@ export default function GameLayout({
     rememberPendingAction(retry, replacesWork)
     setFocusAction(n => n + 1)
   }
+  // A station's Tool Rack tab (WorkstationPanel's RackTab), when its menu may show one.
+  // A tool in or out re-reads whether the bench is complete, which sets its speed.
+  const rackFor = (station: string, title: string) => rackOpen[station] ? {
+    type: station,
+    title,
+    onInventoryUpdate,
+    onChanged: () => {
+      setSmithingStatusKey(k => k + 1)
+      if (station === 'smithing') apiFetch<{ workstation?: { is_active?: boolean } | null }>('/api/smithing/status').then(st => setSmithingStationActive(!!st?.workstation?.is_active)).catch(() => { })
+      if (station === 'carpentry') apiFetch<{ workstation?: { is_active?: boolean } | null }>('/api/carpentry/status').then(st => setCarpentryStationActive(!!st?.workstation?.is_active)).catch(() => { })
+    },
+  } : null
+
   const runPendingAction = (resumedWork = false) => {
     const pending = pendingActionRef.current
     pendingActionRef.current = null
@@ -482,6 +515,22 @@ export default function GameLayout({
   }
 
   const handleLocationAction = useCallback((type: string, id: number | string) => {
+    // A station's tool rack is a tab inside its menu (Nathan, 2026-11-30), not
+    // a panel of its own: the old link opens the menu at that tab. A menu
+    // opened with id 1 may show the rack (the location panel says whether the
+    // player has a bench of their own there); the tannery keeps its own panel.
+    const rackMenu = RACK_MENUS[type]
+    if (rackMenu) {
+      type = rackMenu.menu
+      id = 1
+      setRackFirst(true)
+    } else if (MENU_RACKS[type]) {
+      setRackFirst(false)
+    }
+    if (MENU_RACKS[type]) {
+      const station = MENU_RACKS[type]
+      setRackOpen(r => ({ ...r, [station]: id === 1 }))
+    }
     if (type === 'travel') {
       const conn = locationData?.connections.find((c: any) => c.to_location_id === id)
       if (conn) handleTravel(id as number, conn.to_location_name, conn.base_travel_time)
@@ -502,20 +551,10 @@ export default function GameLayout({
       setShowKilnModal(true)
     } else if (type === 'kiln_collect') {
       handleKilnCollect()
-    } else if (type === 'workstation_smithing') {
-      setOpenWorkstation({ type: 'smithing', title: 'Forge Tool Rack' })
-    } else if (type === 'workstation_carpentry') {
-      setOpenWorkstation({ type: 'carpentry', title: 'Carpentry Tool Rack' })
-    } else if (type === 'workstation_cooking') {
-      setOpenWorkstation({ type: 'cooking', title: 'Cookhouse Tool Rack' })
-    } else if (type === 'workstation_lapidary') {
-      setOpenWorkstation({ type: 'lapidary', title: 'Lapidary Tool Rack' })
     } else if (type === 'workstation_tanning') {
       // Fresh vats, so the rack and barrel show as locked while hides soak.
       apiFetch<{ vatsInUse?: number }>('/api/tanning/status').then(st => setTanningStatus(st)).catch(() => { })
       setOpenWorkstation({ type: 'tanning', title: 'Your Tannery' })
-    } else if (type === 'workstation_textile') {
-      setOpenWorkstation({ type: 'textile', title: 'Spinning Wheel and Loom' })
     } else if (type === 'textile_menu') {
       setShowTextileMenu(true)
     } else if (type === 'forge_menu') {
@@ -1131,6 +1170,8 @@ export default function GameLayout({
           playerSmithingLevel={playerData?.skills?.find((s: any) => s.name === 'Smithing')?.level || 1}
           stationActive={smithingStationActive}
           inventory={inventoryData}
+          rack={rackFor('smithing', 'Forge Tool Rack')}
+          initialTab={rackFirst ? 'rack' : undefined}
         />
       )}
 
@@ -1148,6 +1189,8 @@ export default function GameLayout({
           playerCarpentryLevel={playerData?.skills?.find((s: any) => s.name === 'Carpentry')?.level || 1}
           stationActive={carpentryStationActive}
           sawNote={carpentrySawNote}
+          rack={rackFor('carpentry', 'Carpentry Tool Rack')}
+          initialTab={rackFirst ? 'rack' : undefined}
         />
       )}
 
@@ -1165,6 +1208,9 @@ export default function GameLayout({
           keeperName={cookingAtFire ? undefined : 'Geomima'}
           ownerName={cookingAtFire ? undefined : (player?.username || 'Your')}
           playerLevel={playerData?.skills?.find((s: any) => s.name === 'Cooking')?.level || 1}
+          rack={cookingAtFire ? null : rackFor('cooking', 'Cookhouse Tool Rack')}
+          workLabel="Cook"
+          initialTab={rackFirst ? 'rack' : undefined}
         />
       )}
 
@@ -1201,6 +1247,9 @@ export default function GameLayout({
           station="textile"
           stationType="textile"
           playerLevel={playerData?.skills?.find((s: { name: string }) => s.name === 'Crafting')?.level || 1}
+          rack={rackFor('textile', 'Spinning Wheel and Loom')}
+          workLabel="Spin and Weave"
+          initialTab={rackFirst ? 'rack' : undefined}
         />
       )}
 
@@ -1216,6 +1265,9 @@ export default function GameLayout({
           station="lapidary"
           stationType="lapidary"
           playerLevel={playerData?.skills?.find((s: { name: string }) => s.name === 'Crafting')?.level || 1}
+          rack={rackFor('lapidary', 'Lapidary Tool Rack')}
+          workLabel="Cut Gems"
+          initialTab={rackFirst ? 'rack' : undefined}
         />
       )}
 

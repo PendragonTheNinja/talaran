@@ -4,6 +4,7 @@ import { apiFetch } from '../lib/api'
 import RecipeList from './RecipeList'
 import './SmithingMenu.css'
 import { backdropClose } from '../lib/backdrop'
+import { RackTab, type StationRack } from './WorkstationPanel'
 
 interface SmeltRecipe {
   key: string
@@ -21,6 +22,9 @@ interface ForgeMenuProps {
   playerSmithingLevel: number
   stationActive?: boolean
   inventory: { name: string; quantity: number }[]
+  /** Your own forge's tool rack, once Geoffrey's lesson is done: a tab here, not a link of its own. */
+  rack?: StationRack | null
+  initialTab?: 'smeltery' | 'anvil' | 'rack'
 }
 
 // The Forge bench, in two halves: ore into ingots (Smeltery), ingots into goods
@@ -32,9 +36,9 @@ interface ForgeMenuProps {
 // is present or not, so its state is news about the town and belongs on the
 // location panel where it can be read at a glance while passing through.
 export default function ForgeMenu({
-  onClose, onStartRecipe, onStartSmelt, playerSmithingLevel, stationActive = true, inventory,
+  onClose, onStartRecipe, onStartSmelt, playerSmithingLevel, stationActive = true, inventory, rack, initialTab,
 }: ForgeMenuProps) {
-  const [tab, setTab] = useState<'smeltery' | 'anvil'>('smeltery')
+  const [tab, setTab] = useState<'smeltery' | 'anvil' | 'rack'>(initialTab === 'rack' && !rack ? 'smeltery' : (initialTab ?? 'smeltery'))
   const [smeltRecipes, setSmeltRecipes] = useState<SmeltRecipe[]>([])
   // Whose forge, straight from the server. is_active is the wrong test for
   // smelting: it needs no tools, so a bare forge of your own is still yours.
@@ -74,7 +78,17 @@ export default function ForgeMenu({
           >
             Anvil
           </button>
+          {rack && (
+            <button
+              className={`forge-tab ${tab === 'rack' ? 'active' : ''}`}
+              onClick={() => setTab('rack')}
+            >
+              Tool Rack
+            </button>
+          )}
         </div>
+
+        {tab === 'rack' && rack && <RackTab rack={rack} onClose={onClose} />}
 
         {tab === 'smeltery' && (
           <>

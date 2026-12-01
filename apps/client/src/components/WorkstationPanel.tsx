@@ -40,6 +40,23 @@ interface StationData {
     brokenTools?: string[]
 }
 
+/** A station's own tool rack, shown as a tab inside its menu (Forge, Workshop, Cookhouse, ...). */
+export interface StationRack {
+    type: string
+    title: string
+    onInventoryUpdate: () => void
+    onChanged?: () => void
+    lockedReason?: string | null
+}
+
+/** The Tool Rack tab's body: the rack, drawn inside the menu. */
+export function RackTab({ rack, onClose }: { rack: StationRack; onClose: () => void }) {
+    return (
+        <WorkstationPanel embedded stationType={rack.type} title={rack.title} onClose={onClose}
+            onInventoryUpdate={rack.onInventoryUpdate} onChanged={rack.onChanged} lockedReason={rack.lockedReason} />
+    )
+}
+
 interface WorkstationPanelProps {
     stationType: string
     title: string
@@ -47,6 +64,14 @@ interface WorkstationPanelProps {
     onInventoryUpdate: () => void
     /** Tools may not come out right now (a tannery while hides soak); says why. */
     lockedReason?: string | null
+    /**
+     * Drawn inside a station's own menu, as its Tool Rack tab (Nathan,
+     * 2026-11-30: the racks were separate links in the location menu): no
+     * overlay and no header of its own.
+     */
+    embedded?: boolean
+    /** A tool went in or came out, so the menu can re-read whether the bench is complete. */
+    onChanged?: () => void
 }
 
 /**
@@ -59,7 +84,7 @@ interface WorkstationPanelProps {
  * slot as it was a moment ago, which is the bug the equipment panel already
  * learned the hard way.
  */
-export default function WorkstationPanel({ stationType, title, onClose, onInventoryUpdate, lockedReason }: WorkstationPanelProps) {
+export default function WorkstationPanel({ stationType, title, onClose, onInventoryUpdate, lockedReason, embedded, onChanged }: WorkstationPanelProps) {
     const [station, setStation] = useState<StationData | null>(null)
     const [openSlot, setOpenSlot] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -102,6 +127,7 @@ export default function WorkstationPanel({ stationType, title, onClose, onInvent
             setStation(res.station)
             setOpenSlot(null)
             await onInventoryUpdate()
+            onChanged?.()
         } catch (err: any) {
             flash(err.message || 'Could not fit that')
         } finally {
@@ -119,6 +145,7 @@ export default function WorkstationPanel({ stationType, title, onClose, onInvent
             })
             setStation(res.station)
             await onInventoryUpdate()
+            onChanged?.()
         } catch (err: any) {
             flash(err.message || 'Could not remove that')
         } finally {
@@ -127,6 +154,15 @@ export default function WorkstationPanel({ stationType, title, onClose, onInvent
     }
 
     if (!station) {
+        const waiting = loadFailed ? (
+            <>
+                <div className="error-message">{loadFailed}</div>
+                <button className="workstation-retry" onClick={load}>Try again</button>
+            </>
+        ) : (
+            <p className="muted">Looking over the bench...</p>
+        )
+        if (embedded) return <div className="workstation-embedded">{waiting}</div>
         return (
             <div className="workstation-overlay" {...backdropClose(onClose)}>
                 <div className="workstation-panel" onClick={e => e.stopPropagation()}>
@@ -134,27 +170,14 @@ export default function WorkstationPanel({ stationType, title, onClose, onInvent
                         <h3>{title}</h3>
                         <button className="workstation-close" onClick={onClose}>✕</button>
                     </div>
-                    {loadFailed ? (
-                        <>
-                            <div className="error-message">{loadFailed}</div>
-                            <button className="workstation-retry" onClick={load}>Try again</button>
-                        </>
-                    ) : (
-                        <p className="muted">Looking over the bench...</p>
-                    )}
+                    {waiting}
                 </div>
             </div>
         )
     }
 
-    return (
-        <div className="workstation-overlay" {...backdropClose(onClose)}>
-        <div className="workstation-panel" onClick={e => e.stopPropagation()}>
-            <div className="workstation-header">
-                <h3>{title}</h3>
-                <button className="workstation-close" onClick={onClose}>✕</button>
-            </div>
-
+    const body = (
+        <>
             <ErrorLine message={error} className="error-message" as="div" />
             {lockedReason && <p className="workstation-locked muted-text">{lockedReason}</p>}
             {(station.brokenTools?.length ?? 0) > 0 && (
@@ -248,6 +271,19 @@ export default function WorkstationPanel({ stationType, title, onClose, onInvent
                 Better tools work faster. Tools of the same tier as the job run at full speed,
                 and a tool more than two tiers behind the work will not manage it at all.
             </p>
+        </>
+    )
+
+    if (embedded) return <div className="workstation-embedded">{body}{tooltipEl}</div>
+
+    return (
+        <div className="workstation-overlay" {...backdropClose(onClose)}>
+        <div className="workstation-panel" onClick={e => e.stopPropagation()}>
+            <div className="workstation-header">
+                <h3>{title}</h3>
+                <button className="workstation-close" onClick={onClose}>✕</button>
+            </div>
+            {body}
         </div>
         {tooltipEl}
         </div>

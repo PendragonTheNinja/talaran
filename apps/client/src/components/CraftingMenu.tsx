@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api'
 import RecipeList from './RecipeList'
 import './SmithingMenu.css'
 import { backdropClose } from '../lib/backdrop'
+import { RackTab, type StationRack } from './WorkstationPanel'
 import { formatGameTime } from '../lib/time'
 import { listWords } from '../lib/listWords'
 
@@ -22,6 +23,11 @@ interface CraftingMenuProps {
     ownerName?: string
     /** Passed to RecipeList: only this station's recipes (null: station-less). */
     station?: string | null
+    /** Your own bench's tool rack here: a tab beside the recipes, not a link of its own. */
+    rack?: StationRack | null
+    /** The recipes tab's name beside Tool Rack ("Cook", "Cut Gems"). */
+    workLabel?: string
+    initialTab?: 'work' | 'rack'
 }
 
 // Station bench menu. All recipe rendering lives in RecipeList so Caliwen's
@@ -58,7 +64,8 @@ function SaltPinch() {
     )
 }
 
-export default function CraftingMenu({ onClose, onStartRecipe, skill, title, playerLevel, stationActive = true, groupBy = 'skill', keeperName, ownerName, stationType, station }: CraftingMenuProps) {
+export default function CraftingMenu({ onClose, onStartRecipe, skill, title, playerLevel, stationActive = true, groupBy = 'skill', keeperName, ownerName, stationType, station, rack, workLabel = 'Recipes', initialTab }: CraftingMenuProps) {
+    const [tab, setTab] = useState<'work' | 'rack'>(initialTab === 'rack' && rack ? 'rack' : 'work')
     /**
      * Whose bench this is, asked of the station itself.
      *
@@ -101,14 +108,23 @@ export default function CraftingMenu({ onClose, onStartRecipe, skill, title, pla
                     <button className="modal-close-btn" onClick={onClose}>✕</button>
                 </div>
 
-                {brokenTools.length > 0 && (
+                {rack && (
+                    <div className="smithing-categories">
+                        <button className={`smithing-category-btn ${tab === 'work' ? 'active' : ''}`} onClick={() => setTab('work')}>{workLabel}</button>
+                        <button className={`smithing-category-btn ${tab === 'rack' ? 'active' : ''}`} onClick={() => setTab('rack')}>Tool Rack</button>
+                    </div>
+                )}
+
+                {tab === 'rack' && rack && <RackTab rack={rack} onClose={onClose} />}
+
+                {tab === 'work' && brokenTools.length > 0 && (
                     <p className="station-broken-notice">
                         Your {listWords(brokenTools)} {brokenTools.length === 1 ? 'has' : 'have'} given out.
                         Work that needs {brokenTools.length === 1 ? 'it' : 'them'} goes at half speed until you fit {brokenTools.length === 1 ? 'a new one' : 'new ones'} in the bench.
                     </p>
                 )}
 
-                {keeperFire && borrowed === true && (
+                {tab === 'work' && keeperFire && borrowed === true && (
                     <p className="station-fire-notice">
                         {keeperFire.until
                             ? `${keeperFire.keeper}'s fire is lit for the meal. Her hearth works at full speed until ${formatGameTime(new Date(keeperFire.until))}.`
@@ -116,16 +132,16 @@ export default function CraftingMenu({ onClose, onStartRecipe, skill, title, pla
                     </p>
                 )}
 
-                {skill === 'Cooking' && <SaltPinch />}
+                {tab === 'work' && skill === 'Cooking' && <SaltPinch />}
 
-                <RecipeList
+                {tab === 'work' && <RecipeList
                     skill={skill}
                     playerLevel={playerLevel}
                     stationActive={stationActive}
                     groupBy={groupBy}
                     station={station}
                     onStartRecipe={(recipeId, batches) => { onStartRecipe(recipeId, batches); onClose() }}
-                />
+                />}
             </div>
         </div>
     )

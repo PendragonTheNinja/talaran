@@ -780,26 +780,8 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
             {forgeOpen && (
               <div className="submenu-items">
 
-                {/* NPCs in forge submenu */}
-                {/* Your own bench. Opens the tool rack whether or not anything
-                    is on it: fitting the first tool is what sets it up, so
-                    there is no separate "set up workstation" step any more. */}
-                {questStatus === 'completed' ? (
-                  <button
-                    className="location-action-btn sub"
-                    onClick={() => onStartAction('workstation_smithing', 0)}
-                  >
-                    Your Tool Rack
-                    {!smithingStatus?.workstation?.is_active && (
-                      <span className="station-tag warn">(incomplete)</span>
-                    )}
-                  </button>
-                ) : (
-                  <button className="location-action-btn sub locked" onClick={locked('Geoffrey')}>
-                    Your Tool Rack
-                    <span className="station-tag locked">(locked)</span>
-                  </button>
-                )}
+                {/* Your own forge's tool rack is a tab in Work the Forge (Nathan,
+                    2026-11-30), shown once Geoffrey's lesson is done. */}
 
                 {/* Kiln: its own entry in the submenu, above the bench. */}
                 {(questStatus === 'active' || questStatus === 'completed') && (
@@ -832,7 +814,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
                 {(questStatus === 'active' || questStatus === 'completed' || smithingStatus?.workstation?.is_active) ? (
                   <button
                     className={`location-action-btn sub ${(currentAction === 'smelting' || currentAction === 'crafting') ? 'active' : ''}`}
-                    onClick={() => onStartAction('forge_menu', 0)}
+                    onClick={() => onStartAction('forge_menu', questStatus === 'completed' ? 1 : 0)}
                   >
                     Work the Forge
                     {!smithingStatus?.workstation?.is_active && (
@@ -890,29 +872,13 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
                   </button>
                 )}
 
-                {cookUnlocked && hasHearth ? (
-                  <button
-                    className="location-action-btn sub"
-                    onClick={() => onStartAction('workstation_cooking', 0)}
-                  >
-                    Your Tool Rack
-                    {!cookingStation?.isActive && (
-                      <span className="station-tag warn">(incomplete)</span>
-                    )}
-                  </button>
-                ) : cookUnlocked ? null : (
-                  <button className="location-action-btn sub locked" onClick={locked('Geomima')}>
-                    Your Tool Rack
-                    <span className="station-tag locked">(locked)</span>
-                  </button>
-                )}
-
+                {/* Your hearth's tool rack is a tab in Cook. */}
                 {/* Cook at your own hearth, or Geomima's where she keeps one;
                     Farefield has no hearth but your own. */}
                 {cookUnlocked && !hasHearth && !lentHere('cooking') ? null : cookUnlocked ? (
                   <button
                     className={`location-action-btn sub ${currentAction === 'crafting' ? 'active' : ''}`}
-                    onClick={() => onStartAction('cooking_menu', 0)}
+                    onClick={() => onStartAction('cooking_menu', hasHearth ? 1 : 0)}
                   >
                     Cook
                     {/* No hearth of your own means you are on hers, whatever
@@ -944,29 +910,13 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
             {workshopOpen && (
               <div className="submenu-items">
 
-                {carpentryStatus?.questStatus === 'completed' ? (
-                  <button
-                    className="location-action-btn sub"
-                    onClick={() => onStartAction('workstation_carpentry', 0)}
-                  >
-                    Your Tool Rack
-                    {!carpentryStatus?.workstation?.is_active && (
-                      <span className="station-tag warn">(incomplete)</span>
-                    )}
-                  </button>
-                ) : (
-                  <button className="location-action-btn sub locked" onClick={locked('Geossica')}>
-                    Your Tool Rack
-                    <span className="station-tag locked">(locked)</span>
-                  </button>
-                )}
-
+                {/* Your workshop's tool rack is a tab in Carpentry Workshop, once Geossica's lesson is done. */}
                 {/* Open with a workshop to use, saw in hand or not: without one only
                     sawing waits, and the sawing menu says why. */}
                 {(carpentryStatus?.hasAccess ?? carpentryStatus?.canSaw) ? (
                   <button
                     className={`location-action-btn sub ${(currentAction === 'sawing' || currentAction === 'crafting') ? 'active' : ''}`}
-                    onClick={() => onStartAction('carpentry_menu', 0)}
+                    onClick={() => onStartAction('carpentry_menu', carpentryStatus?.questStatus === 'completed' ? 1 : 0)}
                   >
                     Carpentry Workshop
                     {!carpentryStatus?.workstation?.is_active && (
@@ -1056,18 +1006,10 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
                 {/* Spinning and weaving (migration 20261103140000): your own
                     wheel and loom, or the public pair here at half speed. */}
-                <button
-                  className="location-action-btn sub"
-                  onClick={() => onStartAction('workstation_textile', 0)}
-                >
-                  Your Spinning Wheel and Loom
-                  {!textileStation?.slots?.some(s => s.filled.length > 0) && (
-                    <span className="station-tag warn">(none yet)</span>
-                  )}
-                </button>
+                {/* Your own wheel and loom are the menu's Tool Rack tab. */}
                 <button
                   className={`location-action-btn sub ${currentAction === 'crafting' ? 'active' : ''}`}
-                  onClick={() => onStartAction('textile_menu', 0)}
+                  onClick={() => onStartAction('textile_menu', 1)}
                 >
                   Spinning and Weaving
                   {!textileStation?.slots?.some(s => s.filled.length > 0) && (
@@ -1090,39 +1032,24 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
                 {/* Lapidary: gems are cut here, and later set into jewelry.
                     Gated on Geosper's quest like the other keepers' benches. */}
                 {hasLapidary && (lapidaryUnlocked ? (
-                  <>
-                    <button
-                      className="location-action-btn sub"
-                      onClick={() => onStartAction('workstation_lapidary', 0)}
-                    >
-                      Your Lapidary
-                      {!lapidaryStation?.isActive && (
-                        <span className="station-tag warn">(incomplete)</span>
-                      )}
-                    </button>
-                    {(lentHere('lapidary') || lapidaryStation?.isActive) && (
-                      <button
-                        className={`location-action-btn sub ${currentAction === 'crafting' ? 'active' : ''}`}
-                        onClick={() => onStartAction('lapidary_menu', 0)}
-                      >
-                        Lapidary
-                        {!lapidaryStation?.isActive && (
-                          <span className="station-tag warn">(Geosper's wheel)</span>
-                        )}
-                      </button>
+                  // One entry: the Lapidary, with your own wheel as its Tool Rack
+                  // tab. With no wheel to cut on, it opens on the rack.
+                  <button
+                    className={`location-action-btn sub ${currentAction === 'crafting' ? 'active' : ''}`}
+                    onClick={() => (lentHere('lapidary') || lapidaryStation?.isActive)
+                      ? onStartAction('lapidary_menu', 1)
+                      : onStartAction('workstation_lapidary', 0)}
+                  >
+                    Lapidary
+                    {!lapidaryStation?.isActive && (
+                      <span className="station-tag warn">{lentHere('lapidary') ? "(Geosper's wheel)" : '(set up your wheel)'}</span>
                     )}
-                  </>
+                  </button>
                 ) : (
-                  <>
-                    <button className="location-action-btn sub locked" onClick={locked('Geosper')}>
-                      Your Lapidary
-                      <span className="station-tag locked">(locked)</span>
-                    </button>
-                    <button className="location-action-btn sub locked" onClick={locked('Geosper')}>
-                      Lapidary
-                      <span className="station-tag locked">(locked)</span>
-                    </button>
-                  </>
+                  <button className="location-action-btn sub locked" onClick={locked('Geosper')}>
+                    Lapidary
+                    <span className="station-tag locked">(locked)</span>
+                  </button>
                 ))}
 
               </div>

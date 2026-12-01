@@ -3,6 +3,7 @@ import { getItemIcon } from '../lib/items'
 import RecipeList from './RecipeList'
 import './SmithingMenu.css'
 import { backdropClose } from '../lib/backdrop'
+import { RackTab, type StationRack } from './WorkstationPanel'
 
 interface CarpentryMenuProps {
     onClose: () => void
@@ -12,6 +13,9 @@ interface CarpentryMenuProps {
     stationActive?: boolean
     /** Why sawing will run at the public bench, when you have a workshop of your own here. */
     sawNote?: string | null
+    /** Your own workshop's tool rack, once Geossica's lesson is done: a tab here. */
+    rack?: StationRack | null
+    initialTab?: 'saw' | 'woodwork' | 'rack'
 }
 
 const WOODS = [
@@ -28,8 +32,8 @@ const QUALITIES = [
     { key: 'excellent', label: 'Excellent', yield: 3 },
 ]
 
-export default function CarpentryMenu({ onClose, onStartSawing, onStartRecipe, playerCarpentryLevel, stationActive = true, sawNote }: CarpentryMenuProps) {
-    const [tab, setTab] = useState<'saw' | 'woodwork'>('saw')
+export default function CarpentryMenu({ onClose, onStartSawing, onStartRecipe, playerCarpentryLevel, stationActive = true, sawNote, rack, initialTab }: CarpentryMenuProps) {
+    const [tab, setTab] = useState<'saw' | 'woodwork' | 'rack'>(initialTab === 'rack' && !rack ? 'saw' : (initialTab ?? 'saw'))
 
     return (
         <div className="modal-overlay" {...backdropClose(onClose)}>
@@ -42,7 +46,10 @@ export default function CarpentryMenu({ onClose, onStartSawing, onStartRecipe, p
                 <div className="smithing-categories">
                     <button className={`smithing-category-btn ${tab === 'saw' ? 'active' : ''}`} onClick={() => setTab('saw')}>Saw Planks</button>
                     <button className={`smithing-category-btn ${tab === 'woodwork' ? 'active' : ''}`} onClick={() => setTab('woodwork')}>Woodworking</button>
+                    {rack && <button className={`smithing-category-btn ${tab === 'rack' ? 'active' : ''}`} onClick={() => setTab('rack')}>Tool Rack</button>}
                 </div>
+
+                {tab === 'rack' && rack && <RackTab rack={rack} onClose={onClose} />}
 
                 {tab === 'saw' && sawNote && <p className="station-broken-notice">{sawNote}</p>}
                 {tab === 'saw' && (
