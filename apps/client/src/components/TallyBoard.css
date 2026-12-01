@@ -373,11 +373,5 @@
     box-shadow: inset 0 0 50px rgba(60, 40, 10, 0.25), var(--shadow-lg);
     text-shadow: none;
 }
-/* Stonehold's rope frame stays (themes/stonehold.css); the stone inside it
-   becomes the board. Its frame covers where the nails would be. */
-:root[data-theme='stonehold'] .tally-modal {
-    background:
-        linear-gradient(color-mix(in srgb, var(--color-bg-deep) var(--tally-wash), transparent), color-mix(in srgb, var(--color-bg-deep) calc(var(--tally-wash) + 12%), transparent)),
-        url('/images/ui/tally-planks.webp') center / 420px repeat;
-    background-attachment: local;
-}
+/* Stonehold draws it as every other theme does: the board is its own frame,
+   so it is left out of Stonehold's rope-and-stone pop-ups (Nathan, 2026-12-01). */
