@@ -63,7 +63,7 @@ export default function LogPanel({
     if (!open && !closing) {
         return (
             <button className="log-panel-icon" onClick={onOpen} title="Logs" aria-label="Open logs">
-                📜
+                <img className="ui-icon" src="/images/ui/icons/travel-log.png" alt="" draggable={false} />
             </button>
         )
     }

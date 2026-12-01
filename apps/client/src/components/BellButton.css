@@ -32,8 +32,8 @@
 }
 
 .bell-icon {
-    font-size: 19px;
-    line-height: 1;
+    width: 26px;
+    height: 26px;
 }
 
 .bell-off .bell-icon {

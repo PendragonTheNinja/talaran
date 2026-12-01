@@ -19,6 +19,8 @@
     transition: background 0.15s, transform 0.15s;
 }
 
+.botcheck-fab .ui-icon { width: 30px; height: 30px; }
+
 .botcheck-fab:hover {
     background: var(--color-bg-hover);
     transform: translateY(-2px);

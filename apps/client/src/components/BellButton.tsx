@@ -94,7 +94,7 @@ export default function BellButton() {
                 aria-pressed={mode !== 'off'}
                 title={TITLES[mode]}
             >
-                <span className="bell-icon" aria-hidden="true">🔔</span>
+                <img className="bell-icon ui-icon" src="/images/ui/icons/bell.png" alt="" aria-hidden="true" draggable={false} />
                 {mode === 'always' && <span className="bell-mark" aria-hidden="true">∞</span>}
                 {mode === 'once' && <span className="bell-mark" aria-hidden="true">1</span>}
             </button>

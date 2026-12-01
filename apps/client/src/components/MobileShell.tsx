@@ -23,11 +23,11 @@ interface MobileShellProps {
 }
 
 const NAV: { key: MobileView; label: string; icon: string }[] = [
-    { key: 'action', label: 'Action', icon: '⚔️' },
-    { key: 'inventory', label: 'Items', icon: '🎒' },
-    { key: 'skills', label: 'Skills', icon: '📜' },
-    { key: 'chat', label: 'Chat', icon: '💬' },
-    { key: 'map', label: 'Map', icon: '🗺️' },
+    { key: 'action', label: 'Action', icon: '/images/ui/icons/tab-action.png' },
+    { key: 'inventory', label: 'Items', icon: '/images/ui/icons/tab-items.png' },
+    { key: 'skills', label: 'Skills', icon: '/images/ui/icons/tab-skills.png' },
+    { key: 'chat', label: 'Chat', icon: '/images/ui/icons/tab-chat.png' },
+    { key: 'map', label: 'Map', icon: '/images/ui/icons/tab-map.png' },
 ]
 
 export default function MobileShell({ menuItems, actionScene, locationPanel, inventoryPanel, equipmentPanel, skillsPanel, chatPanel, miniMap, mapSrc, focusAction = 0 }: MobileShellProps) {
@@ -136,7 +136,7 @@ export default function MobileShell({ menuItems, actionScene, locationPanel, inv
                         className={`mobile-nav-btn ${view === n.key ? 'active' : ''}`}
                         onClick={() => openView(n.key)}
                     >
-                        <span className="mobile-nav-icon">{n.icon}</span>
+                        <img className="mobile-nav-icon ui-icon" src={n.icon} alt="" draggable={false} />
                         <span className="mobile-nav-label">{n.label}</span>
                         {n.key === 'chat' && unseenChat > 0 && (
                             <span className="mobile-nav-badge" aria-label={`${unseenChat} unread chat messages`}>

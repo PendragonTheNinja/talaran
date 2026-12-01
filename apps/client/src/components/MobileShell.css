@@ -108,9 +108,11 @@
 }
 
 .mobile-nav-icon {
-    font-size: 20px;
-    line-height: 1;
+    width: 26px;
+    height: 26px;
 }
+/* The tab not shown is a shade quieter, as its label is. */
+.mobile-nav-btn:not(.active) .mobile-nav-icon { opacity: 0.8; }
 
 .mobile-nav-label {
     font-family: var(--font-heading);

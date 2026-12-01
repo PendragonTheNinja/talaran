@@ -976,3 +976,14 @@ body {
 .gold-text.name-color-moss { color: var(--name-moss); }
 .gold-text.name-color-rose { color: var(--name-rose); }
 .gold-text.name-color-amber { color: var(--name-amber); }
+
+/* The painted UI icons (images/ui/icons): the travel log, the bell, the AFK
+   reset, and the phone's tabs. A picture inside a button, never a target of
+   its own. */
+.ui-icon {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}

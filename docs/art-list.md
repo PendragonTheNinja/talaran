@@ -161,6 +161,10 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 
 1200×400, `images/backdrops/<key>.jpg` (JPG, under 300 KB; no transparency needed). Shown behind the top of a profile and cropped to the middle on phones, so keep the interest in the center third. A first set of 8 from public-domain art (below): a harbor at dusk, a forest edge, a castle on a hill, a market square, a tapestry hunt scene, an old sea chart, a winter village, a starry night over hills.
 
+## 9b. UI icons: 8, `images/ui/icons/`
+
+**Done (2026-12-01)**, painted by Nathan, cut from one sheet to 128×128 transparent PNGs: `travel-log` (the scene's log button), `bell`, `reset-afk` (the hourglass that resets the AFK timer), and the phone's tabs `tab-action`, `tab-items`, `tab-skills`, `tab-chat`, `tab-map`. They replaced emoji, which every device drew differently. Drawn through the `.ui-icon` class (`index.css`).
+
 ## 10. Sounds: bell packs, 4
 
 Up to 3 seconds, under 200 KB, MP3 or OGG, mono: `sounds/bells/anvil.mp3`, `church-bell.mp3`, `gull.mp3`, `horn.mp3`. From Freesound (CC0 filter) or the Sonniss GDC bundles; trim and fade the ends in Audacity.
