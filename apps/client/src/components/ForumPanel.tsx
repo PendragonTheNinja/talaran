@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { avatarSrc } from '../lib/avatar'
 import Badge from './Badge'
 import { FramedAvatar, PetMark, ProfileBackdrop } from './Cosmetics'
-import { formatGameDate, formatGameDateTime } from '../lib/time'
+import { formatGameDate, formatGameDateTime, timeAgo } from '../lib/time'
 import { apiFetch } from '../lib/api'
 import { onSocket } from '../lib/socket'
 import './ForumPanel.css'
@@ -29,6 +29,8 @@ interface ForumCategory {
     admin_post_only: boolean
     has_voting: boolean
     threadCount: number
+    /** Threads here with something new since this player last opened them (server UNREAD_SQL). */
+    unreadCount?: number
     lastThread: {
         id: number
         title: string
@@ -48,6 +50,24 @@ interface ForumThread {
     is_pinned: boolean
     is_locked: boolean
     created_at: string
+    /** Both people's pictures and frames, for the thread card. */
+    author_avatar_url?: string | null
+    author_avatar_frame?: string | null
+    last_poster_avatar_url?: string | null
+    last_poster_avatar_frame?: string | null
+    /** Something new since this player last opened it. */
+    unread?: boolean
+}
+
+/** A small round picture of a player in their frame, or their initial. */
+function ThreadAvatar({ name, url, frame, size }: { name: string; url?: string | null; frame?: string | null; size: number }) {
+    return (
+        <FramedAvatar frame={frame} size={size}>
+            <span className="forum-thread-avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }} aria-hidden>
+                {url ? <img src={avatarSrc(url)!} alt="" /> : name.charAt(0).toUpperCase()}
+            </span>
+        </FramedAvatar>
+    )
 }
 
 interface ForumPost {
@@ -561,6 +581,16 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                             <span className={refreshing ? 'forum-refresh-spin' : ''}>↻</span>
                         </button>
                     )}
+                    {((view === 'home' && categories.some(c => (c.unreadCount ?? 0) > 0))
+                        || (view === 'category' && threads.some(t => t.unread))) && (
+                        <button className="btn" onClick={async () => {
+                            try {
+                                await apiFetch('/api/forum/read-all', { method: 'POST' })
+                                if (view === 'category' && currentCategory) await loadCategory(currentCategory, page)
+                                else await loadHome()
+                            } catch { /* the marks stay; nothing is lost */ }
+                        }}>Mark all read</button>
+                    )}
                     {view !== 'home' && (
                         <button className="btn" onClick={() => {
                             if (view === 'thread') {
@@ -623,7 +653,11 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                                         {cat.guild_id ? '⚔' : cat.admin_post_only ? '📢' : cat.has_voting ? '💡' : cat.staff_only ? '🔒' : '💬'}
                                     </div>
                                     <div className="forum-category-info">
-                                        <span className="forum-category-name gold-text">{cat.name}{cat.guild_id ? <span className="forum-guild-badge">Guild only</span> : null}</span>
+                                        <span className="forum-category-name gold-text">
+                                            {cat.name}
+                                            {cat.guild_id ? <span className="forum-guild-badge">Guild only</span> : null}
+                                            {(cat.unreadCount ?? 0) > 0 && <span className="forum-new-count">{cat.unreadCount} new</span>}
+                                        </span>
                                         <span className="forum-category-desc muted-text">{cat.description}</span>
                                     </div>
                                     <div className="forum-category-stats muted-text">
@@ -683,23 +717,39 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                         ) : (
                             <div className="forum-threads-list">
                                 {threads.map(thread => (
-                                    <div key={thread.id} className="forum-thread-row" onClick={() => loadThread(thread.id)}>
-                                        <div className="forum-thread-icons">
-                                            {thread.is_pinned && <span className="forum-seal" role="img" aria-label="Pinned" />}
-                                            {thread.is_locked && <span title="Locked">🔒</span>}
-                                        </div>
+                                    <div
+                                        key={thread.id}
+                                        className={`forum-thread-row forum-thread-card${thread.is_pinned ? ' pinned' : ''}${thread.unread ? ' unread' : ''}`}
+                                        onClick={() => loadThread(thread.id)}
+                                    >
+                                        <ThreadAvatar name={thread.author_name} url={thread.author_avatar_url} frame={thread.author_avatar_frame} size={40} />
                                         <div className="forum-thread-info">
-                                            <span className="forum-thread-title gold-text">{thread.title}</span>
-                                            <span className="muted-text" style={{ fontSize: '16px' }}>
-                                                by {thread.author_name} · {formatDate(thread.created_at)}
+                                            <span className="forum-thread-title gold-text">
+                                                {thread.unread && <span className="forum-unread-dot" role="img" aria-label="New since you last looked" />}
+                                                {thread.is_pinned && <span className="forum-seal" role="img" aria-label="Pinned" />}
+                                                {thread.is_locked && <span aria-label="Locked">🔒</span>}
+                                                <span className="forum-thread-title-text">{thread.title}</span>
+                                            </span>
+                                            <span className="muted-text forum-thread-by">
+                                                by {thread.author_name} · started {timeAgo(thread.created_at)}
+                                                {/* The phone's counts, in place of the columns it has no room for. */}
+                                                <span className="forum-thread-by-counts">
+                                                    {' · '}{thread.reply_count} {thread.reply_count === 1 ? 'reply' : 'replies'}{thread.reply_count > 0 && `, last ${timeAgo(thread.last_post_at).toLowerCase()}`}
+                                                </span>
                                             </span>
                                         </div>
-                                        <div className="forum-thread-stats muted-text">
-                                            <span>{thread.reply_count} replies</span>
-                                            <span>{thread.view_count} views</span>
-                                            {thread.last_poster_name && (
-                                                <span style={{ fontSize: '16px' }}>Last: {thread.last_poster_name}</span>
-                                            )}
+                                        <div className="forum-thread-counts">
+                                            <span><b>{thread.reply_count}</b>{thread.reply_count === 1 ? 'reply' : 'replies'}</span>
+                                            <span><b>{thread.view_count}</b>{thread.view_count === 1 ? 'view' : 'views'}</span>
+                                        </div>
+                                        <div className="forum-thread-last">
+                                            {thread.last_poster_name && <>
+                                                <ThreadAvatar name={thread.last_poster_name} url={thread.last_poster_avatar_url} frame={thread.last_poster_avatar_frame} size={28} />
+                                                <span className="forum-thread-last-lines">
+                                                    <span>{thread.last_poster_name}</span>
+                                                    <span className="muted-text">{timeAgo(thread.last_post_at)}</span>
+                                                </span>
+                                            </>}
                                         </div>
                                         {canModerate && (
                                             <div className="forum-mod-actions" onClick={e => e.stopPropagation()}>

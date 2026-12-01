@@ -36,3 +36,13 @@ export function formatGameDateLong(date: Date): string {
         day: 'numeric',
     }).format(date)
 }
+
+/** How long ago, briefly: "Just now", "5m ago", "3h ago", "2d ago" (the guild list's Last seen, the forum's thread cards). */
+export function timeAgo(when: string | Date): string {
+    const minutes = Math.floor((Date.now() - new Date(when).getTime()) / 60000)
+    if (minutes < 2) return 'Just now'
+    if (minutes < 60) return `${minutes}m ago`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${hours}h ago`
+    return `${Math.floor(hours / 24)}d ago`
+}

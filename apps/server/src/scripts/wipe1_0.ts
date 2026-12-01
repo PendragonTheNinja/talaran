@@ -37,7 +37,7 @@ const KEEP = [
     'countdowns',
     // staff records (docs/anti-cheat-plan.md, staff tools)
     'staff_actions', 'staff_notes', 'staff_alerts', 'player_reports', 'xp_hourly', 'server_flags',
-    'forum_poll_votes', 'forum_post_votes', 'forum_posts', 'forum_thread_follows', 'forum_threads', 'messages', 'news_posts',
+    'forum_poll_votes', 'forum_post_votes', 'forum_posts', 'forum_thread_follows', 'forum_thread_reads', 'forum_threads', 'messages', 'news_posts',
     'crier_chit_ledger', 'crier_poll_dismissals', 'crier_poll_responses', 'crier_polls',
     'content_changes', 'manual_pages',
     'guilds', 'guild_members', 'guild_applications', 'guild_invites',

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import GuildForum from './GuildForum'
 import GuildHallTab from './GuildHallTab'
-import { formatGameDate } from '../lib/time'
+import { formatGameDate, timeAgo } from '../lib/time'
 import { apiFetch } from '../lib/api'
 import './GuildPanel.css'
 import ConfirmModal from './ConfirmModal'
@@ -325,19 +325,7 @@ export default function GuildPanel({ onClose, closing, playerUsername, onViewPro
         }
     }
 
-    const formatLastSeen = (lastSeen: string) => {
-        if (!lastSeen) return 'Never'
-        const date = new Date(lastSeen)
-        const now = new Date()
-        const diff = now.getTime() - date.getTime()
-        const minutes = Math.floor(diff / 60000)
-        const hours = Math.floor(minutes / 60)
-        const days = Math.floor(hours / 24)
-        if (minutes < 2) return 'Just now'
-        if (minutes < 60) return `${minutes}m ago`
-        if (hours < 24) return `${hours}h ago`
-        return `${days}d ago`
-    }
+    const formatLastSeen = (lastSeen: string) => (lastSeen ? timeAgo(lastSeen) : 'Never')
 
 
     const handleRespondInvite = async (inviteId: number, accept: boolean) => {

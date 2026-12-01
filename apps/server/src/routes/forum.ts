@@ -33,6 +33,25 @@ async function forumBanned(player: { id: number; is_forum_banned: boolean; forum
 
 const POSTS_PER_PAGE = 20;
 
+// ── Unread threads (Nathan, 2026-12-01; migration 20261201270000) ──
+// A thread is new to a player when its last post is later than the last time
+// they opened it (forum_thread_reads), or than their read floor
+// (players.forum_read_floor) when they never have, and the last post is not
+// their own. "Mark all read" moves the floor to now.
+
+/** SQL for "this thread has something new for ?" over `t` (forum_threads), `r` (the reads join), and `me` (players). */
+const UNREAD_SQL = `(t.last_post_at > GREATEST(me.forum_read_floor, COALESCE(r.read_at, me.forum_read_floor))
+    AND t.last_post_by IS DISTINCT FROM me.id)`;
+
+/** Join this player's read row and their players row (as `me`) onto a query over forum_threads as `t`. */
+function joinReads(q: any, playerId: number) {
+    return q
+        .leftJoin('forum_thread_reads as r', function (this: any) {
+            this.on('r.thread_id', '=', 't.id').andOn('r.player_id', '=', db.raw('?', [playerId]));
+        })
+        .join('players as me', 'me.id', db.raw('?', [playerId]));
+}
+
 interface ThreadWithReplies { thread_id: number; title: string; newReplies: number; firstNewPage: number; lastReplyAt: string }
 
 /**
@@ -98,6 +117,22 @@ router.get('/replies', requireAuth, async (req: AuthRequest, res: Response) => {
     }
 });
 
+// Mark every thread read: the floor moves to now, and the per-thread rows it
+// covers go.
+router.post('/read-all', requireAuth, async (req: AuthRequest, res: Response) => {
+    const playerId = req.player!.playerId;
+    try {
+        await db.transaction(async (trx) => {
+            await trx('players').where({ id: playerId }).update({ forum_read_floor: trx.fn.now() });
+            await trx('forum_thread_reads').where({ player_id: playerId }).delete();
+        });
+        res.json({ ok: true });
+    } catch (err) {
+        logger.error(`Forum read-all error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 // Get all categories (filtered by staff status)
 router.get('/categories', requireAuth, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
@@ -111,6 +146,14 @@ router.get('/categories', requireAuth, async (req: AuthRequest, res: Response) =
         }
 
         const categories = await query;
+
+        // Which categories hold a thread with something new for this player.
+        const unreadRows: { category_id: number; n: string }[] = await joinReads(db('forum_threads as t'), playerId)
+            .where('t.is_deleted', false)
+            .whereRaw(UNREAD_SQL)
+            .groupBy('t.category_id')
+            .select('t.category_id', db.raw('COUNT(*) AS n'));
+        const unreadBy = new Map(unreadRows.map(r => [Number(r.category_id), Number(r.n)]));
 
         // Get thread/post counts for each category
         const categoriesWithStats = await Promise.all(categories.map(async cat => {
@@ -127,6 +170,7 @@ router.get('/categories', requireAuth, async (req: AuthRequest, res: Response) =
             return {
                 ...cat,
                 threadCount: parseInt(threadCount?.count as string) || 0,
+                unreadCount: unreadBy.get(cat.id) ?? 0,
                 lastThread: lastThread || null,
             };
         }));
@@ -194,23 +238,29 @@ router.get('/categories/:id/threads', requireAuth, async (req: AuthRequest, res:
             return;
         }
 
-        const threads = await db('forum_threads')
-            .where({ category_id: categoryId, is_deleted: false })
-            .join('players as author', 'forum_threads.author_id', 'author.id')
-            .leftJoin('players as last_poster', 'forum_threads.last_post_by', 'last_poster.id')
+        const threads = await joinReads(db('forum_threads as t'), playerId)
+            .where({ 't.category_id': categoryId, 't.is_deleted': false })
+            .join('players as author', 't.author_id', 'author.id')
+            .leftJoin('players as last_poster', 't.last_post_by', 'last_poster.id')
             // Pinned to the top, locked to the bottom, everything else by recency.
             // Locked threads are usually settled business — an idea that has since
             // been built, a bug already fixed — so they were surfacing above live
             // discussion purely because locking bumped last_post_at.
-            .orderBy('forum_threads.is_pinned', 'desc')
-            .orderBy('forum_threads.is_locked', 'asc')
-            .orderBy('forum_threads.last_post_at', 'desc')
+            .orderBy('t.is_pinned', 'desc')
+            .orderBy('t.is_locked', 'asc')
+            .orderBy('t.last_post_at', 'desc')
             .limit(limit)
             .offset(offset)
             .select(
-                'forum_threads.*',
+                't.*',
                 'author.username as author_name',
+                // The thread card draws both people's pictures, in their frames.
+                'author.avatar_url as author_avatar_url',
+                'author.avatar_frame as author_avatar_frame',
                 'last_poster.username as last_poster_name',
+                'last_poster.avatar_url as last_poster_avatar_url',
+                'last_poster.avatar_frame as last_poster_avatar_frame',
+                db.raw(`${UNREAD_SQL} AS unread`),
             );
 
         const totalCount = await db('forum_threads')
@@ -261,6 +311,10 @@ router.get('/threads/:id', requireAuth, async (req: AuthRequest, res: Response) 
 
         // Increment view count
         await db('forum_threads').where({ id: threadId }).increment('view_count', 1);
+
+        // Read now: the thread list stops marking it new (UNREAD_SQL).
+        await db('forum_thread_reads').insert({ player_id: playerId, thread_id: threadId, read_at: db.fn.now() })
+            .onConflict(['player_id', 'thread_id']).merge({ read_at: db.fn.now() });
 
         // A follower has now seen every reply: their Forum count drops, in
         // every tab they have open.
