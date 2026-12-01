@@ -100,7 +100,8 @@ interface GameViewProps {
   /** Worn gear changed from inside the game view (the fight's weapon column). */
   onEquipmentUpdate?: () => void
   rememberPendingAction: (fn: () => void) => void
-  runPendingAction: () => void
+  /** Run what a bot check interrupted; `resumedWork` when answering it resumed a frozen action. */
+  runPendingAction: (resumedWork?: boolean) => void
   onShareToChat?: (text: string) => void
   onLocationDataUpdate?: () => void
   onForceBotCheck?: () => void
@@ -1827,6 +1828,8 @@ export default function GameView({
         // emit action_complete, resuming exactly where the player left off.
         // No line for passing (Nathan, 2026-11-05): the check closing says it,
         // and on a phone the line sat over the scene text.
+        // A journey clicked while the check waited still goes (GameLayout).
+        runPendingAction(true)
       } else if (res.timerSeconds && res.completesAt) {
         // Legacy resume path, kept for safety.
         if (res.actionType) setCurrentAction(res.actionType)

@@ -93,6 +93,27 @@ async function standing(playerId: number, x: any = db) {
         .first('p.current_location_id as location_id', 'l.name', 'l.region', 'l.has_slip', 'l.islet_kind');
 }
 
+/**
+ * A voyage that never left: the player stands ashore (not on an islet) with
+ * no leg under way, yet still holds a voyage. Stopping the first leg out of
+ * port did this, and every later Put to Sea was refused as "already at sea",
+ * which players read as a cooldown (forum, 2026-11-29). Ends it, closing its
+ * log. Run inside the caller's transaction, after any action change.
+ */
+export async function clearStrandedVoyageWithin(trx: any, playerId: number): Promise<boolean> {
+    const voyage = await trx('player_voyages').where({ player_id: playerId }).first('player_id');
+    if (!voyage) return false;
+    const here = await standing(playerId, trx);
+    if (here?.islet_kind) return false;
+    const leg = await trx('player_actions').where({ player_id: playerId, action_type: 'traveling' })
+        // action_data is text, not always JSON: matched as text, never cast.
+        .where('action_data', 'like', '%"sea":%').first('id');
+    if (leg) return false;
+    await closeVoyageLogWithin(trx, playerId);
+    await trx('player_voyages').where({ player_id: playerId }).delete();
+    return true;
+}
+
 // ── Reading ─────────────────────────────────────────────────────────────────
 
 export async function voyageState(playerId: number) {
@@ -215,6 +236,8 @@ export async function putToSea(playerId: number, boatRaw: unknown): Promise<Ok<{
             const fit = await db('vessel_types').where({ is_active: true }).where('tier', '>=', watersTier).orderBy('tier').first('name');
             throw new VoyageAbort(`A ${vessel.name} is too small for these waters.${fit ? ` The islets off ${here.name} want a ${fit.name}.` : ''}`);
         }
+        // A voyage left behind by a stopped first leg is no voyage at all.
+        await db.transaction(async (trx) => clearStrandedVoyageWithin(trx, playerId));
         if (await db('player_voyages').where({ player_id: playerId }).first()) throw new VoyageAbort('You are already at sea.');
         const islet = await pickIslet(here.region, null);
         if (!islet) throw new VoyageAbort('There is nowhere to sail to from here yet.');

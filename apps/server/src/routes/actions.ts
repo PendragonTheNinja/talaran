@@ -8,6 +8,7 @@ import { levelFromXp } from '../services/xp';
 import { logger } from '../lib/logger';
 import { botCheckGate, issueBotCheck } from '../services/botCheck';
 import { endFightIfAny } from '../services/combatFights';
+import { clearStrandedVoyageWithin } from '../services/voyages';
 import { pushToPlayer } from '../lib/realtime';
 import { inputMsFrom, noteBehaviour } from '../services/behaviour';
 import { raiseAlert } from '../services/staffAlerts';
@@ -118,7 +119,13 @@ router.post('/stop', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     // Stopping a fight is fleeing it: settled to now first.
     await endFightIfAny(playerId);
-    await db('player_actions').where({ player_id: playerId }).delete();
+    // Stopping the first leg out of port ends the voyage too: the player never
+    // left, and a voyage kept would refuse the next Put to Sea.
+    await db.transaction(async (trx) => {
+      await trx('players').where({ id: playerId }).forNoKeyUpdate().first('id');
+      await trx('player_actions').where({ player_id: playerId }).delete();
+      await clearStrandedVoyageWithin(trx, playerId);
+    });
     res.json({ message: 'Action stopped' });
   } catch (err) {
     logger.error(`Stop action error: ${err}`);

@@ -214,8 +214,13 @@ export default function GameLayout({
   const [gameViewAction, setGameViewAction] = useState<{ type: string; id: number | string; text?: string } | null>(null)
 
   // Remembers an action blocked by a bot check, so it auto-runs once the check passes.
-  const pendingActionRef = useRef<(() => void) | null>(null)
-  const rememberPendingAction = (fn: () => void) => { pendingActionRef.current = fn }
+  // What a bot check interrupted, to run once it is answered. `replacesWork`
+  // marks a journey (a road or a voyage): it goes ahead even when answering the
+  // check resumed other work, since leaving replaces that work; anything else
+  // gives way to the resumed work, as before (forum, 2026-11-30: a voyage
+  // clicked mid-chop was silently dropped).
+  const pendingActionRef = useRef<{ fn: () => void; replacesWork: boolean } | null>(null)
+  const rememberPendingAction = (fn: () => void, replacesWork = false) => { pendingActionRef.current = { fn, replacesWork } }
 
   /**
    * A blocked action always has to land somewhere visible.
@@ -229,14 +234,14 @@ export default function GameLayout({
    * Sending them to the action pane makes the check the thing they see, which
    * is the whole point of raising one.
    */
-  const blockedByBotCheck = (retry: () => void) => {
-    rememberPendingAction(retry)
+  const blockedByBotCheck = (retry: () => void, replacesWork = false) => {
+    rememberPendingAction(retry, replacesWork)
     setFocusAction(n => n + 1)
   }
-  const runPendingAction = () => {
-    const fn = pendingActionRef.current
+  const runPendingAction = (resumedWork = false) => {
+    const pending = pendingActionRef.current
     pendingActionRef.current = null
-    if (fn) fn()
+    if (pending && (!resumedWork || pending.replacesWork)) pending.fn()
   }
   const [showKilnModal, setShowKilnModal] = useState(false)
   const [showForgeMenu, setShowForgeMenu] = useState(false)
@@ -391,7 +396,7 @@ export default function GameLayout({
       // Send them to where the journey is actually visible.
       setFocusAction(n => n + 1)
     } catch (err: any) {
-      if (err.status === 423) { blockedByBotCheck(() => handleTravel(toLocationId, toLocationName, _travelTime, mode)); return }
+      if (err.status === 423) { blockedByBotCheck(() => handleTravel(toLocationId, toLocationName, _travelTime, mode), true); return }
       setTravelStatus({ message: err.message || 'Could not travel there', seconds: 0 })
     }
   }
@@ -409,8 +414,10 @@ export default function GameLayout({
       setFocusAction(n => n + 1)
     } catch (err) {
       const e = err as { status?: number; message?: string }
-      if (e.status === 423) { blockedByBotCheck(() => handleVoyage(what)); return }
-      setTravelStatus({ message: e.message || 'You could not put to sea.', seconds: 0 })
+      if (e.status === 423) { blockedByBotCheck(() => handleVoyage(what), true); return }
+      // Said where it is seen: a zero-second travel bar vanished at once, so a
+      // refusal looked like nothing happening (forum, 2026-11-30).
+      setExternalMessage({ text: e.message || 'You could not put to sea.', type: 'error' })
     }
   }
 
