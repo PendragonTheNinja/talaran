@@ -3,7 +3,7 @@ import { GOLD_DROP_NAME } from './goldFinds';
 import { LIQUIDS } from './liquids';
 import { ESTABLISH_COST, SHOP_TOWN } from './shops';
 import { BUILD_MALLET, BUILD_SAW } from './construction';
-import { SMELT_RECIPES } from './smithing';
+import { CHARC_XP_PER_BATCH, KILN_CHARC_PER_BATCH, KILN_DURATION_MS, KILN_LOGS_PER_BATCH, SMELT_RECIPES } from './smithing';
 import { SAW_RECIPES } from './carpentry';
 import { BEDDING, PEN_COST } from './husbandry';
 import { FARM_ESTABLISH_COST, plotCost } from './farming';
@@ -56,6 +56,27 @@ function ingredientInputs(list: Ingredient[] | undefined): { name: string; qty: 
 function needed(list: Ingredient[] | undefined, name: string): number | null {
     const hit = (list || []).find(i => eq(i.name ?? i.itemName, name));
     return hit ? (hit.quantity ?? hit.qty ?? 1) : null;
+}
+
+/**
+ * Charc comes out of the kiln at the forge, and nowhere else (forum,
+ * 2026-11-30: the kiln did not show on Charc's page at all). The page puts
+ * this first, ahead of every other source (services/itemPage.ts).
+ */
+export function kilnSources(name: string): ItemSource[] {
+    if (!eq('Charc', name)) return [];
+    const q = KILN_CHARC_PER_BATCH;
+    return [{
+        kind: 'Smithing',
+        from: 'Burning logs in the Charc Kiln, at the forge',
+        detail: [
+            `${KILN_LOGS_PER_BATCH} logs a batch, of any wood`,
+            `${q.poor} Charc from poor logs, ${q.fine} from fine, ${q.excellent} from excellent`,
+            `${Math.round(KILN_DURATION_MS / 3_600_000)} hours to burn`,
+            `${CHARC_XP_PER_BATCH} Smithing XP a batch`,
+        ].join(' · '),
+        link: 'skills/smithing',
+    }];
 }
 
 export function codeSources(name: string): ItemSource[] {

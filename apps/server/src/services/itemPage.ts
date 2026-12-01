@@ -1,6 +1,6 @@
 import { loadRoadFinds } from './travelEvents';
 import db from '../db';
-import { codeSources, codeUses } from './itemUsageCode';
+import { codeSources, codeUses, kilnSources } from './itemUsageCode';
 import { buyPrice } from './marketplace';
 import { CHARGED_PREFIXES, CUT_QUALITIES, cutGradeOf } from '../lib/gemGrades';
 import { rungOfTier } from '../lib/tiers';
@@ -971,7 +971,8 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
         });
     }
 
-    const finalSources = dedupe(sources);
+    // The kiln is how Charc is made: first, ahead of anything else (forum, 2026-11-30).
+    const finalSources = [...kilnSources(name), ...dedupe(sources)];
     recipeSeen.clear();
     exactSeen.clear();
     const finalUses = dedupe(uses);

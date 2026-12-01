@@ -7,10 +7,11 @@ import { awardXp } from './xp';
 import { addItemToInventoryWithin, craftItems } from './inventory';
 import { SERVER_ERROR } from '../lib/serviceResult';
 
-const KILN_LOGS_PER_BATCH = 20;
-const KILN_CHARC_PER_BATCH: Record<string, number> = { poor: 60, fine: 80, excellent: 100 };
-const KILN_DURATION_MS = 3 * 60 * 60 * 1000; // 3 hours
-const CHARC_XP_PER_BATCH = 50; // 10% of total smithing XP feel
+// Exported for Charc's item page (services/itemUsageCode.ts kilnSources).
+export const KILN_LOGS_PER_BATCH = 20;
+export const KILN_CHARC_PER_BATCH: Record<string, number> = { poor: 60, fine: 80, excellent: 100 };
+export const KILN_DURATION_MS = 3 * 60 * 60 * 1000; // 3 hours
+export const CHARC_XP_PER_BATCH = 50; // 10% of total smithing XP feel
 
 export interface SmithingResult {
   success: boolean;
