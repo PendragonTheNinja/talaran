@@ -34,8 +34,8 @@ export const MILESTONE_LEVELS = [25, 50, 75, 100]
  * to say; a world first is a thing that happened, and interrupting everyone
  * mid-action for it would wear thin by the second week.
  */
-async function announce(playerId: number, message: string): Promise<void> {
-    await postServerLine(playerId, message)
+async function announce(playerId: number, message: string, topic: string | null = null): Promise<void> {
+    await postServerLine(playerId, message, topic)
 }
 
 /**
@@ -46,7 +46,11 @@ export async function announceServer(message: string): Promise<void> {
     await postServerLine(null, message)
 }
 
-async function postServerLine(playerId: number | null, message: string): Promise<void> {
+/**
+ * A server line in world chat. `topic` names what it is about where a player
+ * may hide that kind (chat_messages.topic; Settings > Chat): 'museum' today.
+ */
+async function postServerLine(playerId: number | null, message: string, topic: string | null = null): Promise<void> {
     try {
         const now = new Date()
         const [row] = await db('chat_messages').insert({
@@ -58,6 +62,7 @@ async function postServerLine(playerId: number | null, message: string): Promise
             region: null,
             guild_id: null,
             sent_at: now,
+            topic,
         }).returning('id')
 
         // The row's own id, so a history reload never shows the line twice.
@@ -70,6 +75,7 @@ async function postServerLine(playerId: number | null, message: string): Promise
             message,
             timestamp: now.toTimeString().slice(0, 5),
             isAnnouncement: true,
+            topic,
         })
     } catch (err) {
         // Never let a announcement break the action that earned it.
@@ -110,7 +116,7 @@ export async function announceMuseumFirst(
     try {
         const name = await findersName(playerId)
         if (!name) return
-        await announce(playerId, `${name} is the first to give ${aOrAn(itemName)} to the ${museumName}.`)
+        await announce(playerId, `${name} is the first to give ${aOrAn(itemName)} to the ${museumName}.`, 'museum')
     } catch (err) {
         logger.error(`announceMuseumFirst failed: ${err}`)
     }

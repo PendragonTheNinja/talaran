@@ -397,13 +397,14 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                     <div className="settings-section">
                         <h4 className="settings-section-title">Chat Channels</h4>
                         <p className="muted-text" style={{ fontSize: '14px', marginBottom: '16px' }}>
-                            Muted channels will not display messages in your chat feed. Guild chat and system messages cannot be muted.
+                            Muted channels will not display messages in your chat feed. Guild chat cannot be muted, and of the server's own lines only museum firsts can be hidden.
                         </p>
                         {[
                             { key: 'world', label: 'World Chat', desc: 'General chat visible to all players.' },
                             { key: 'region', label: 'Region Chat', desc: 'Chat visible to players on the same island.' },
                             { key: 'trade', label: 'Trade Chat', desc: 'Buying, selling, and auction listings.' },
                             { key: 'help', label: 'Help Chat', desc: 'Game questions and answers.' },
+                            { key: 'topic:museum', label: 'Museum Firsts', desc: 'The line when someone is the first to give an item to a museum.' },
                         ].map(ch => (
                             <div key={ch.key} className="settings-toggle-row">
                                 <div className="settings-toggle-info">

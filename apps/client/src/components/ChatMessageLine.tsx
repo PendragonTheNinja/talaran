@@ -14,6 +14,8 @@ import type { ReactNode } from 'react'
 export interface ChatMessage {
     id: number
     channel: string
+    /** What a server line is about, where a player may hide that kind ('museum'; Settings > Chat). */
+    topic?: string | null
     playerName: string
     guildTag: string | null
     badge?: string | null

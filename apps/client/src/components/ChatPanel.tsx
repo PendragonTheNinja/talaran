@@ -177,6 +177,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
             channel: m.channel,
             playerName: m.player_name,
             guildTag: m.guild_tag,
+            topic: m.topic ?? null,
             // Joined in by the history query. ChatPanel rebuilds every message
             // field by field, so anything not copied here is simply lost.
             badgeKey: m.badgeKey ?? null,
@@ -266,6 +267,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           channel: data.channel,
           playerName: data.playerName || data.player_name,
           guildTag: data.guildTag || data.guild_tag || null,
+          topic: data.topic ?? null,
           badgeKey: data.badgeKey ?? null,
           badge: data.badge ?? null,
           nameColor: data.nameColor ?? null,
@@ -449,7 +451,10 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
   const sendsAsWhisper = /^[A-Za-z0-9_-][A-Za-z0-9 _-]{1,31}@/.test(input)
   const inputColor = CHANNEL_COLORS[sendsAsWhisper ? 'whisper' : activeChannel]
 
-  const visibleMessages = allMessages.filter(msg => !mutedChannels.includes(msg.channel))
+  // A muted channel hides its lines; a muted topic ("topic:museum") hides
+  // server lines about that one thing (Settings > Chat).
+  const visibleMessages = allMessages.filter(msg =>
+    !mutedChannels.includes(msg.channel) && !(msg.topic && mutedChannels.includes(`topic:${msg.topic}`)))
 
   return (
     <div className="chat-panel panel">
