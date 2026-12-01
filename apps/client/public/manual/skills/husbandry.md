@@ -97,7 +97,7 @@ There is no breeding or swarming. Every hive comes from a tree.
 
 ### Flowers
 
-An apiary makes honey on its own, but slowly. Flowers in the stand speed it up. Any flower works, including those found walking the roads.
+An apiary makes honey on its own, but slowly. Flowers in its stand make the bees fill honeycomb faster. Any flower works: those you forage, and those found walking the roads.
 
 - **Ten flowers** fill a stand, for the best rate.
 - An empty stand works at just over a third of that.

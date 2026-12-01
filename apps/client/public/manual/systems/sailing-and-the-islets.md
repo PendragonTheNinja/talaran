@@ -13,6 +13,8 @@ The ferry does not go to islets.
 
 Set sail and the voyage lands you on one of the island's islets, chosen at random. Some islets come up often, some seldom, and one rarely. When you are done, **sail on** to another, up to **three landings** per voyage. Then return to port, which you can do from wherever you are.
 
+There is no wait between voyages. Back in port, you can put to sea again at once. If you stop the first leg before you reach an islet, the voyage ends there and you can set out again.
+
 Each leg at sea pays Wayfaring, at about the riding rate, based on the leg's base time.
 
 ## What is on an islet

@@ -35,6 +35,8 @@ Every piece, by tier:
 
 ## Other places to find things
 
+**Flowers for bees.** Every flower you forage can go in an apiary's flower stand, where it makes the bees fill honeycomb faster. [Husbandry](/manual/skills/husbandry) has the details.
+
 **The road.** Walking between places, you sometimes find something at the roadside: mostly flowers, which bees use, and on Antura's roads sea thrift, spring gentian, meadowsweet for brewing, and feathers along the shore. Riding finds nothing. Road finds pay no Foraging experience, but you keep them.
 
 **The islets.** A boat can land you at a wild patch: forty searches at the best habitat on that island you have the level for, with notable finds three times as likely as on the mainland. See [Sailing & the Islets](/manual/systems/sailing-and-the-islets).
