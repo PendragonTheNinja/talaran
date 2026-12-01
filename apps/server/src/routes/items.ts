@@ -53,7 +53,6 @@ router.get('/tooltips', requireAuth, async (_req: AuthRequest, res: Response) =>
                     'buff_skill',
                     'buff_magnitude',
                     'buff_seconds',
-                    'buff_spares_tools',
                     'buff_bonus',
                     'buff_bonus_magnitude',
                     // Combat gear (docs/combat-spec.md §6, §7).
@@ -82,7 +81,7 @@ router.get('/tooltips', requireAuth, async (_req: AuthRequest, res: Response) =>
                 delete row.jewelry_aid;
                 // A provision's second effects, in words (lib/provisionSeconds.ts).
                 row.buff_also = row.buff_effect ? provisionSeconds(row) : null;
-                delete row.buff_spares_tools; delete row.buff_bonus; delete row.buff_bonus_magnitude;
+                delete row.buff_bonus; delete row.buff_bonus_magnitude;
             }
             cache = { rows, at: Date.now() };
         }

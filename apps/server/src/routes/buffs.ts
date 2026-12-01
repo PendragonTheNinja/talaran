@@ -8,7 +8,7 @@ import { provisionSeconds } from '../lib/provisionSeconds';
 /** The running provision's second effects, in words, from its item row. */
 async function alsoFor(sourceItem: string | undefined): Promise<string[]> {
     if (!sourceItem) return [];
-    return provisionSeconds(await db('items').where({ name: sourceItem }).first('buff_skill', 'buff_spares_tools', 'buff_bonus', 'buff_bonus_magnitude'));
+    return provisionSeconds(await db('items').where({ name: sourceItem }).first('buff_skill', 'buff_bonus', 'buff_bonus_magnitude'));
 }
 import { roundBuff } from '../services/rounds';
 import { failureStatus } from '../lib/serviceResult';
@@ -111,12 +111,12 @@ router.get('/provisions', requireAuth, async (req: AuthRequest, res: Response) =
                 'i.buff_skill as skill',
                 'i.buff_magnitude as magnitude',
                 'i.buff_seconds as seconds',
-                'i.buff_skill', 'i.buff_spares_tools', 'i.buff_bonus', 'i.buff_bonus_magnitude',
+                'i.buff_skill', 'i.buff_bonus', 'i.buff_bonus_magnitude',
             );
         res.json({
             provisions: rows.map((r: any) => {
-                const { buff_skill, buff_spares_tools, buff_bonus, buff_bonus_magnitude, ...rest } = r;
-                return { ...rest, also: provisionSeconds({ buff_skill, buff_spares_tools, buff_bonus, buff_bonus_magnitude }) };
+                const { buff_skill, buff_bonus, buff_bonus_magnitude, ...rest } = r;
+                return { ...rest, also: provisionSeconds({ buff_skill, buff_bonus, buff_bonus_magnitude }) };
             }),
         });
     } catch (err) {

@@ -37,7 +37,6 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
   'items.buff_magnitude',
   'items.buff_seconds',
   // A provision's second effects (lib/provisionSeconds.ts), worded below.
-  'items.buff_spares_tools',
   'items.buff_bonus',
   'items.buff_bonus_magnitude',
   // Food that mends (docs/combat-spec.md §10), eaten from the pack too.
@@ -53,7 +52,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
       row.opens = openable.has(Number(row.item_id));
       // A provision's second effects, in words; the raw columns stay here.
       if (row.buff_effect) row.buff_also = provisionSeconds(row);
-      delete row.buff_spares_tools; delete row.buff_bonus; delete row.buff_bonus_magnitude;
+      delete row.buff_bonus; delete row.buff_bonus_magnitude;
     }
 
         // The open container has no player_inventory row — it is a bucket in use, not

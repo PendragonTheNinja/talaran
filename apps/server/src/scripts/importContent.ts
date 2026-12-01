@@ -80,12 +80,26 @@ async function main() {
             );
             const asJson = (jsonCols as { column_name: string }[]).map((c) => c.column_name);
 
+            // A column a later migration dropped is still in an older snapshot
+            // (items.buff_spares_tools, dropped by 20261202110000). The snapshot
+            // always trails the newest migration, so a field the table no longer
+            // has is skipped and named, never sent: inserting it would fail the
+            // whole import.
+            const { rows: tableCols } = await trx.raw(
+                `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ?`,
+                [table],
+            );
+            const known = new Set((tableCols as { column_name: string }[]).map((c) => c.column_name));
+            const gone = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((c) => !known.has(c));
+            if (gone.length) console.warn(`  ${table}: skipping ${gone.join(', ')} (no longer a column)`);
+
             // Rows are matched on the table's own primary key, not `id`: some
             // content tables are keyed by something else (lib/contentKeys.ts).
             const key = await primaryKeyOf(trx, table);
 
             for (const raw of rows) {
                 const row = { ...raw };
+                for (const col of gone) delete row[col];
                 for (const col of asJson) {
                     if (row[col] !== null && row[col] !== undefined) row[col] = JSON.stringify(row[col]);
                 }

@@ -5,7 +5,6 @@
  */
 export interface ProvisionSecondFields {
     buff_skill?: string | null;
-    buff_spares_tools?: boolean | null;
     buff_bonus?: string | null;
     buff_bonus_magnitude?: number | string | null;
 }
@@ -13,7 +12,6 @@ export interface ProvisionSecondFields {
 export function provisionSeconds(row: ProvisionSecondFields | null | undefined): string[] {
     if (!row) return [];
     const out: string[] = [];
-    if (row.buff_spares_tools && row.buff_skill) out.push(`Your ${row.buff_skill} tools take no wear`);
     const n = Number(row.buff_bonus_magnitude ?? 0);
     if (row.buff_bonus && n > 0) {
         const pct = Number.isInteger(n) ? String(n) : n.toFixed(1);
