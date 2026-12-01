@@ -510,6 +510,17 @@
     font-size: 18px !important;
     margin: 0 !important;
 }
+/* The Staff ribbon takes the right-hand corner, clear of the small picture. */
+.mobile-modals .forum-staff-ribbon {
+    left: auto;
+    right: -30px;
+    transform: rotate(35deg);
+}
+/* The frame around it shrinks with it (FramedAvatar sizes itself inline). */
+.mobile-modals .forum-post-sidebar > .framed-avatar {
+    width: 36px !important;
+    height: 36px !important;
+}
 .mobile-modals .forum-post-author { font-size: 17px !important; }
 .mobile-modals .forum-post-sidebar > span:not(.forum-post-author) {
     font-size: 12px !important;
