@@ -286,7 +286,7 @@ Each step ships and is proven on its own.
 - **Chronicle and feats** (migration `20261127150000_invasion_chronicle_feats`): deed kinds `invasion_held` (the top killer, `{n}` their kills) and `invasion_lost` (nobody), ten verses each and three of Wenna's apiece, a `{realm}` slot in the composer; feats Held the Line, Ten Tears Mended, The Mender (title, badge), Top of the Tally, and Between Worlds (`tears_held`, `tears_first`, `invaders_all` in `services/feats.ts`), checked for everyone who placed when a tear is paid.
 - **Manual:** Systems > Invasions (`systems/invasions.md`; renamed from Tears, Nathan 2026-11-27).
 
-**Art** (`pnpm images:audit`): the twelve creatures in `images/bestiary/` (`Cŵn_Annwn.png` keeps the ŵ), eleven in since 2026-12-01 (the Afanc still wanted), and the seven pieces of gear in `images/items/`, all in.
+**Art** (`pnpm images:audit`): the twelve creatures in `images/bestiary/` (`Cŵn_Annwn.png` keeps the ŵ), all in since 2026-12-01, and the seven pieces of gear in `images/items/`, all in.
 
 **Still to build:** patch notes, when Nathan says.
 

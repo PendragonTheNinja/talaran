@@ -20,7 +20,7 @@
 
 ## 1. Invasion creatures: 12, 128×128, `images/bestiary/`
 
-**Done (2026-12-01):** eleven. Still wanted: `Afanc.png`.
+**Done (2026-12-01):** all twelve.
 
 Every creature portrait is 128×128 (Nathan, 2026-11-30; the largest place one is drawn is the fight view, at 104 px). Make or export at 128, or larger and let it be scaled down.
 
