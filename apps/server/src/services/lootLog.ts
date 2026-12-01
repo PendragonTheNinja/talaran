@@ -1,4 +1,5 @@
 import db from '../db';
+import { givenNameOf } from './isletNames';
 import { logger } from '../lib/logger';
 
 // The loot log (docs/loot-log-spec.md).
@@ -93,18 +94,19 @@ export async function buildSourceLabel(
         ? (skillName || ACTION_LABELS.recipe)
         : (ACTION_LABELS[actionType] || skillName || 'Adventuring');
 
-    // Farming and husbandry never stamp location_id on their action rows, so
-    // without this fallback every farmstead job would log as a bare verb with no
-    // place attached, while every other skill carried one.
-    let id = locationId;
-    if (!id) {
-        const player = await db('players').where({ id: playerId }).select('current_location_id').first();
-        id = player?.current_location_id ?? null;
-    }
+    // Where the player stands is where the work was done: an action ends when
+    // its player leaves, so it always resolves there. The action's own place is
+    // only a fallback. Farming and husbandry stamp none, and work on an islet
+    // stamps the place its borrowed habitat, tree, or water belongs to, so
+    // Bushbaby Bay's finds logged as Lanaivale's (forum, 2026-11-29).
+    const player = await db('players').where({ id: playerId }).select('current_location_id').first();
+    const id = player?.current_location_id ?? locationId;
     if (!id) return verb;
 
     const location = await db('locations').where({ id }).select('name').first();
-    return location?.name ? `${verb} at ${location.name}` : verb;
+    // An islet goes by the name its players gave it, once it has one.
+    const name = (await givenNameOf(id)) ?? location?.name;
+    return name ? `${verb} at ${name}` : verb;
 }
 
 /**
