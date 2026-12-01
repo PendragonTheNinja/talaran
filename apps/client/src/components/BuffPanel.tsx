@@ -12,6 +12,8 @@ interface ActiveBuff {
     skill: string | null
     magnitude: number
     secondsLeft: number
+    /** Its second effects, worded by the server (lib/provisionSeconds.ts). */
+    also?: string[]
 }
 
 interface Provision {
@@ -21,6 +23,7 @@ interface Provision {
     skill: string | null
     magnitude: number
     seconds: number
+    also?: string[]
 }
 
 /**
@@ -200,6 +203,7 @@ export default function BuffPanel({ onInventoryUpdate, embedded = false, onSumma
                     <span className="buff-lines">
                         <span className="buff-name">{buff.sourceItem}</span>
                         <span className="buff-effect">{describe(buff.effectType, buff.skill, buff.magnitude)}</span>
+                        {(buff.also ?? []).map(a => <span key={a} className="buff-effect">{a}</span>)}
                         <span className="buff-left">{fmtLeft(buff.secondsLeft)}</span>
                     </span>
                 </button>
@@ -230,6 +234,7 @@ export default function BuffPanel({ onInventoryUpdate, embedded = false, onSumma
                                 <span className="buff-pick-lines">
                                     <span className="buff-name">{p.itemName} {p.quantity > 1 && `x${p.quantity}`}</span>
                                     <span className="buff-effect">{describe(p.effect, p.skill, p.magnitude)}</span>
+                                    {(p.also ?? []).map(a => <span key={a} className="buff-effect">{a}</span>)}
                                 </span>
                             </button>
                         ))

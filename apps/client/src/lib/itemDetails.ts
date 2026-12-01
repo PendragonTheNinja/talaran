@@ -27,6 +27,8 @@ export interface ItemDetail {
     buff_skill: string | null
     buff_magnitude: number | null
     buff_seconds: number | null
+    /** A provision's second effects, in words (server lib/provisionSeconds.ts). */
+    buff_also?: string[] | null
     // Combat gear (docs/combat-spec.md §6, §7); null on everything else.
     weapon_form: string | null
     damage_type: string | null

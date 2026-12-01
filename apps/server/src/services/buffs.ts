@@ -77,6 +77,37 @@ export async function activeBuff(playerId: number): Promise<ActiveBuff | null> {
     }
 }
 
+/**
+ * The live provision's second effects, read from its own item row
+ * (migration 20261201250000): whether it spares its skill's tools, and its
+ * bonus. Null with no provision running.
+ */
+export async function provisionExtras(playerId: number): Promise<{
+    sourceItem: string; skill: string | null; sparesTools: boolean; bonus: string | null; bonusMagnitude: number;
+} | null> {
+    const buff = await activeBuff(playerId)
+    if (!buff) return null
+    const item = await db('items').where({ name: buff.sourceItem }).first('buff_spares_tools', 'buff_bonus', 'buff_bonus_magnitude')
+    if (!item) return null
+    return {
+        sourceItem: buff.sourceItem, skill: buff.skill,
+        sparesTools: !!item.buff_spares_tools, bonus: item.buff_bonus ?? null, bonusMagnitude: Number(item.buff_bonus_magnitude ?? 0),
+    }
+}
+
+/** The provision running that keeps this skill's tools from wear, or null. */
+export async function provisionSparingTools(playerId: number, skill: string | null | undefined): Promise<string | null> {
+    if (!skill) return null
+    const x = await provisionExtras(playerId)
+    return x?.sparesTools && x.skill && x.skill.toLowerCase() === skill.toLowerCase() ? x.sourceItem : null
+}
+
+/** The running provision's bonus of this kind ('arrow_recovery', 'seed_return', 'coin_luck'), or null. */
+export async function provisionBonus(playerId: number, key: string): Promise<{ sourceItem: string; magnitude: number } | null> {
+    const x = await provisionExtras(playerId)
+    return x && x.bonus === key && x.bonusMagnitude > 0 ? { sourceItem: x.sourceItem, magnitude: x.bonusMagnitude } : null
+}
+
 /** Does the live buff apply to this skill? A null skill on the buff means all. */
 function appliesTo(buff: ActiveBuff | null, effect: string, skill?: string): boolean {
     if (!buff || buff.effectType !== effect) return false

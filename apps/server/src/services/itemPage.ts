@@ -13,6 +13,7 @@ import { PIECE_CHANCE, SET_SUBTYPE } from './sailorSet';
 import { SIGHTING_ITEM, VAST_ONE_IN } from './shipLog';
 import { BURNT_BY_SUBTYPE } from './recipes';
 import { ALE_ITEM } from './rounds';
+import { provisionSeconds } from '../lib/provisionSeconds';
 
 // Item pages.
 //
@@ -73,7 +74,7 @@ export interface ItemPage {
     /** Health it mends when eaten, by the fight's food rule; null when not food. */
     mends: number | null;
     /** What a provision does: its effect, skill, size and how long it lasts. */
-    provision: { effect: string; skill: string | null; magnitude: number; seconds: number } | null;
+    provision: { effect: string; skill: string | null; magnitude: number; seconds: number; also?: string[] } | null;
     /**
      * A creature carries it. Which one is the Bestiary's to tell (CLAUDE.md,
      * Combat), so the page says only that and how many, never the creature.
@@ -1019,7 +1020,7 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
         uses: finalUses,
         mends: isFightFood(item) ? Number(item.heal_amount) : null,
         provision: item.buff_effect
-            ? { effect: item.buff_effect, skill: item.buff_skill ?? null, magnitude: Number(item.buff_magnitude ?? 0), seconds: Number(item.buff_seconds ?? 0) }
+            ? { effect: item.buff_effect, skill: item.buff_skill ?? null, magnitude: Number(item.buff_magnitude ?? 0), seconds: Number(item.buff_seconds ?? 0), also: provisionSeconds(item) }
             : null,
         fromCreature: carriers > 0,
         creatureCount: carriers,
@@ -1113,9 +1114,11 @@ function purposeOf(item: any): ItemPurpose[] {
             : item.buff_effect === 'double' ? `each action at ${where} has a ${n}% chance to yield twice`
             : item.buff_effect === 'travel' ? `journeys go ${n}% faster`
             : `it helps at ${where}`;
+        // Its second effects (lib/provisionSeconds.ts), said after the first.
+        const also = provisionSeconds(item);
         out.push({
             kind: 'Provision',
-            text: `Eaten before work: ${effect}, for ${lasts}.`,
+            text: `Eaten before work: ${effect}, for ${lasts}.${also.length ? ` ${also.map(a => `${a}.`).join(' ')}` : ''}`,
             explain: `One provision works at a time. It is no food for a fight: it mends nothing.`,
         });
     }

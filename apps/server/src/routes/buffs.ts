@@ -3,6 +3,13 @@ import db from '../db';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { logger } from '../lib/logger';
 import { applyBuffFromItem, activeBuff } from '../services/buffs';
+import { provisionSeconds } from '../lib/provisionSeconds';
+
+/** The running provision's second effects, in words, from its item row. */
+async function alsoFor(sourceItem: string | undefined): Promise<string[]> {
+    if (!sourceItem) return [];
+    return provisionSeconds(await db('items').where({ name: sourceItem }).first('buff_skill', 'buff_spares_tools', 'buff_bonus', 'buff_bonus_magnitude'));
+}
 import { roundBuff } from '../services/rounds';
 import { failureStatus } from '../lib/serviceResult';
 
@@ -47,7 +54,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
         const buff = await activeBuff(req.player!.playerId);
         // A round at the tavern (services/rounds.ts), shown beside the provision.
-        res.json({ buff, round: await roundBuff(req.player!.playerId) });
+        res.json({ buff: buff ? { ...buff, also: await alsoFor(buff.sourceItem) } : null, round: await roundBuff(req.player!.playerId) });
     } catch (err) {
         logger.error(`Get buff error: ${err}`);
         res.status(500).json({ error: 'Server error' });
@@ -77,9 +84,11 @@ router.post('/eat', requireAuth, async (req: AuthRequest, res: Response) => {
         // whole point of eating it.
         const parts = [`You eat the ${itemName.toLowerCase()}.`];
         if (buff) parts.push(`${describeBuff(buff)} for ${describeDuration(buff.secondsLeft)}.`);
+        const also = buff ? await alsoFor(buff.sourceItem) : [];
+        for (const a of also) parts.push(`${a}.`);
         if (result.replaced) parts.push(`Your ${result.replaced.toLowerCase()} is gone.`);
 
-        res.json({ success: true, message: parts.join(' '), buff });
+        res.json({ success: true, message: parts.join(' '), buff: buff ? { ...buff, also } : null });
     } catch (err) {
         logger.error(`Eat provision error: ${err}`);
         res.status(500).json({ error: 'Server error' });
@@ -102,8 +111,14 @@ router.get('/provisions', requireAuth, async (req: AuthRequest, res: Response) =
                 'i.buff_skill as skill',
                 'i.buff_magnitude as magnitude',
                 'i.buff_seconds as seconds',
+                'i.buff_skill', 'i.buff_spares_tools', 'i.buff_bonus', 'i.buff_bonus_magnitude',
             );
-        res.json({ provisions: rows });
+        res.json({
+            provisions: rows.map((r: any) => {
+                const { buff_skill, buff_spares_tools, buff_bonus, buff_bonus_magnitude, ...rest } = r;
+                return { ...rest, also: provisionSeconds({ buff_skill, buff_spares_tools, buff_bonus, buff_bonus_magnitude }) };
+            }),
+        });
     } catch (err) {
         logger.error(`List provisions error: ${err}`);
         res.status(500).json({ error: 'Server error' });

@@ -6,6 +6,7 @@ import { LIQUIDS, openUnits } from '../services/liquids';
 import { chargedNameFor, cutGradeOf } from '../lib/gemGrades';
 import { openableItemIds, startOpening } from '../services/containers';
 import { botCheckGate } from '../services/botCheck';
+import { provisionSeconds } from '../lib/provisionSeconds';
 
 const router = Router();
 
@@ -35,6 +36,10 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
   'items.buff_skill',
   'items.buff_magnitude',
   'items.buff_seconds',
+  // A provision's second effects (lib/provisionSeconds.ts), worded below.
+  'items.buff_spares_tools',
+  'items.buff_bonus',
+  'items.buff_bonus_magnitude',
   // Food that mends (docs/combat-spec.md §10), eaten from the pack too.
   'items.heal_amount',
   // Light a charged gem holds, so tapping one can say how much before it is
@@ -44,7 +49,12 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
 
     // What can be opened (services/containers.ts), so the pack can offer it.
     const openable = await openableItemIds();
-    for (const row of inventory as any[]) row.opens = openable.has(Number(row.item_id));
+    for (const row of inventory as any[]) {
+      row.opens = openable.has(Number(row.item_id));
+      // A provision's second effects, in words; the raw columns stay here.
+      if (row.buff_effect) row.buff_also = provisionSeconds(row);
+      delete row.buff_spares_tools; delete row.buff_bonus; delete row.buff_bonus_magnitude;
+    }
 
         // The open container has no player_inventory row — it is a bucket in use, not
     // a bucket held. It rides along as a synthetic tile so the pack shows the

@@ -35,7 +35,7 @@ interface ItemPage {
     /** Health it mends when eaten; null when it is not food. */
     mends?: number | null
     /** What a provision does. */
-    provision?: { effect: string; skill: string | null; magnitude: number; seconds: number } | null
+    provision?: { effect: string; skill: string | null; magnitude: number; seconds: number; also?: string[] } | null
     /** A creature carries it; which one only the Bestiary tells. */
     fromCreature?: boolean
     /** How many different creatures carry it. */
@@ -62,7 +62,9 @@ function provisionWords(p: NonNullable<ItemPage['provision']>): string {
         : p.effect === 'travel' ? `${p.magnitude}% faster travel`
         : `A boon to ${where}`
     const mins = Math.round(p.seconds / 60)
-    return mins ? `${effect}, for ${mins >= 60 && mins % 60 === 0 ? `${mins / 60} h` : `${mins} min`}` : effect
+    const first = mins ? `${effect}, for ${mins >= 60 && mins % 60 === 0 ? `${mins / 60} h` : `${mins} min`}` : effect
+    // Its second effects, worded by the server (lib/provisionSeconds.ts).
+    return [first, ...(p.also ?? [])].join('. ')
 }
 
 const SLOT_WORDS: Record<string, string> = {

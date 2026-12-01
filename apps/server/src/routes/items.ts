@@ -7,6 +7,7 @@ import { aidWords, isJewelryAid } from '../lib/jewelry';
 import { isForm } from '../services/combat';
 import { FORMS } from '../lib/combatMath';
 import { isFightFood } from '../services/combatFights';
+import { provisionSeconds } from '../lib/provisionSeconds';
 
 const router = Router();
 
@@ -52,6 +53,9 @@ router.get('/tooltips', requireAuth, async (_req: AuthRequest, res: Response) =>
                     'buff_skill',
                     'buff_magnitude',
                     'buff_seconds',
+                    'buff_spares_tools',
+                    'buff_bonus',
+                    'buff_bonus_magnitude',
                     // Combat gear (docs/combat-spec.md §6, §7).
                     'weapon_form',
                     'damage_type',
@@ -76,6 +80,9 @@ router.get('/tooltips', requireAuth, async (_req: AuthRequest, res: Response) =>
                 // What a piece of jewelry does, in words, by the game's own numbers.
                 row.aids = isJewelryAid(row.jewelry_aid) ? aidWords(row.jewelry_aid, Number(row.tier) || 1) : null;
                 delete row.jewelry_aid;
+                // A provision's second effects, in words (lib/provisionSeconds.ts).
+                row.buff_also = row.buff_effect ? provisionSeconds(row) : null;
+                delete row.buff_spares_tools; delete row.buff_bonus; delete row.buff_bonus_magnitude;
             }
             cache = { rows, at: Date.now() };
         }

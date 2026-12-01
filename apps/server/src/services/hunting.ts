@@ -5,7 +5,7 @@ export const HUNT_AMMO = 'Ambren Arrow';
 import { levelFromXp } from './xp'
 import { levelTimerFactor, toolTierSpeedFactor } from '../lib/actionTimers'
 import { standsAt } from '../lib/whereabouts'
-import { doubleYield } from './buffs'
+import { doubleYield, provisionBonus } from './buffs'
 import { noteJewelry } from './jewelry'
 import { isletFindHere, spendIsletFind } from './isletFinds'
 import { tierOfLevel, workingTier } from '../lib/tiers'
@@ -263,7 +263,13 @@ export async function resolveHunt(playerId: number, animalId: number): Promise<{
 
     // Arrow consumed; maybe recovered
     const recoveryChance = calculateArrowRecovery(success, level, animal.required_level)
-    const arrowRecovered = Math.random() < recoveryChance
+    // A Poacher's Supper (provisionBonus 'arrow_recovery') brings back that share of
+    // the arrows the hunt would have lost, and says so when it was the reason.
+    const keep = await provisionBonus(playerId, 'arrow_recovery')
+    const roll = Math.random()
+    const withBonus = keep ? recoveryChance + (1 - recoveryChance) * Math.min(1, keep.magnitude / 100) : recoveryChance
+    const arrowRecovered = roll < withBonus
+    if (keep && arrowRecovered && roll >= recoveryChance) noteJewelry(db, playerId, `Your ${keep.sourceItem} saved an arrow you would have lost.`)
 
     const weakArrowLine = !success && shift < 0 && animal.weak_arrow_text ? String(animal.weak_arrow_text) : undefined
     return { success, xp, drops, arrowRecovered, arrowName: arrow.name, weakArrowLine, animalName: animal.name }

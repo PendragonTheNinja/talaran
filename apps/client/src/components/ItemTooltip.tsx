@@ -35,6 +35,8 @@ export interface TooltipItem {
     buff_skill?: string | null
     buff_magnitude?: number | null
     buff_seconds?: number | null
+    /** A provision's second effects, worded by the server (lib/provisionSeconds.ts). */
+    buff_also?: string[] | null
 }
 
 /**
@@ -175,6 +177,7 @@ export default function ItemTooltip({ x, y, item, hint }: ItemTooltipProps) {
                     {describeBuff(buff)} for {fmtBuffTime(buff.buff_seconds ?? 0)}
                 </p>
             )}
+            {buff && (buff.buff_also ?? []).map(a => <p key={a} className="item-tooltip-buff">{a}</p>)}
             {cached?.mends ? <p className="item-tooltip-buff">Mends {cached.mends} health</p> : null}
             {cached?.aids ? <p className="item-tooltip-buff">Draws on your Talar: {cached.aids}</p> : null}
             {gear.length > 0 && (

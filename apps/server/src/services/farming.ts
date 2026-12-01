@@ -9,7 +9,7 @@ import { addItemToInventory, takeItemsWithin } from './inventory';
 import { jewelryAid, noteJewelry } from './jewelry';
 import { SERVER_ERROR } from '../lib/serviceResult';
 import { noteDeed } from './chronicle';
-import { buffedSeconds, skillForWork } from './buffs'
+import { buffedSeconds, skillForWork, provisionBonus } from './buffs'
 import { holdingShare, holdingRank, fieldRanks, fieldsElsewhere } from '../lib/holdingShare';
 import { homesteadPlace, islandHere } from './islands';
 import { tierOfLevel, workingTier } from '../lib/tiers';
@@ -1161,6 +1161,17 @@ async function harvestPlot(playerId: number, plot: any, level: number): Promise<
         const sown = Number(plot.harvests_since_sow) > 0 ? 0 : Number(plot.seed_count) || 0;
         const base = Math.min(SEED_RETURN_MAX, Math.max(0, Number(crop.seed_return_chance) || 0));
         seedsBack = rollSeeds(sown, base);
+        // A Ploughman's Lunch (provisionBonus 'seed_return') adds its points to the
+        // chance, rolled like the ring's on the seeds the crop did not give back.
+        const lunch = sown > 0 ? await provisionBonus(playerId, 'seed_return') : null;
+        if (lunch) {
+            const total = Math.min(SEED_RETURN_MAX, base + lunch.magnitude / 100);
+            const extra = rollSeeds(sown - seedsBack, base >= 1 ? 0 : Math.max(0, (total - base) / (1 - base)));
+            if (extra > 0) {
+                seedsBack += extra;
+                noteJewelry(db, playerId, `Your ${lunch.sourceItem} kept back ${extra} more ${crop.seed_item_name}.`);
+            }
+        }
         const ring = sown > 0 ? await jewelryAid(db, playerId, 'harvest') : null;
         if (ring) {
             // The ring's seeds come from those the crop did not give back, at

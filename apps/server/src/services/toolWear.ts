@@ -32,6 +32,7 @@ import { takeItemsWithin } from './inventory'
 import { isLiquid } from './liquids'
 import { parseTable } from './foraging'
 import { listWords } from '../lib/listWords'
+import { provisionSparingTools } from './buffs'
 
 /** The slots a hand tool may be worn in. */
 const HAND_COLUMNS = ['mainhand_item_id', 'offhand_item_id', 'hands_item_id'] as const
@@ -269,6 +270,9 @@ export async function wearToolsAfter(action: any, result: any): Promise<void> {
         const timer = Number(action.last_timer_seconds) || 0
         if (action.action_type === 'recipe') {
             const recipeId = parseInt(action.action_data)
+            // A provision of the recipe's skill keeps its tools from wear (migration 20261201250000).
+            const recipeSkill = recipeId ? (await db('recipes').where({ id: recipeId }).first('skill'))?.skill : null
+            if (await provisionSparingTools(action.player_id, recipeSkill)) return
             const broken = await wearBenchTools(action.player_id, recipeId, timer)
             if (broken.length) note(action.id, { notes: [benchBreakMessage(broken)] })
             // A held tool the recipe needs (the saw) wears in hand at the
@@ -288,6 +292,7 @@ export async function wearToolsAfter(action: any, result: any): Promise<void> {
         // speed it (Nathan, 2026-11-27); a public forge lends its own.
         if (action.action_type === 'smelting') {
             if (action.using_blacksmith) return
+            if (await provisionSparingTools(action.player_id, 'Smithing')) return
             const { SMELTING_TOOL_SLOTS } = await import('./recipes')
             const broken = await wearStationSlots(action.player_id, 'smithing', SMELTING_TOOL_SLOTS, 'Smithing', timer, true)
             if (broken.length) {
@@ -298,6 +303,7 @@ export async function wearToolsAfter(action: any, result: any): Promise<void> {
         }
         const spec = HAND_TOOLS_BY_ACTION[action.action_type]
         if (!spec) return
+        if (await provisionSparingTools(action.player_id, spec.skill)) return
         const subtypes = typeof spec.tools === 'function' ? await spec.tools(action, result) : spec.tools
         if (!subtypes.length) return
         noteHandWear(action.id, await wearHandToolsWithSpares(action.player_id, spec.skill, subtypes, timer), spec.optional)

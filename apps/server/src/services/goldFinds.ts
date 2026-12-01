@@ -1,5 +1,6 @@
 import { logger } from '../lib/logger';
 import { creditGold } from './gold';
+import { provisionBonus } from './buffs';
 
 // Coins turning up in the work (docs/marketplace-spec.md §2).
 //
@@ -185,6 +186,12 @@ export async function rollGoldFinds(
         }
         if (amount <= 0) return null;
 
+        // A Meadowsweet Draught (provisionBonus 'coin_luck') raises what is found,
+        // never how often: the 1%-of-XP gold rule (CLAUDE.md §8).
+        const luck = await provisionBonus(playerId, 'coin_luck');
+        const lucky = luck ? Math.round(amount * luck.magnitude / 100) : 0;
+        amount += lucky;
+
         await creditGold({
             playerId,
             amount,
@@ -193,7 +200,8 @@ export async function rollGoldFinds(
             refId: null,
         });
 
-        return { amount, message: lines[Math.floor(Math.random() * lines.length)] };
+        const message = lines[Math.floor(Math.random() * lines.length)];
+        return { amount, message: lucky > 0 ? `${message} Your ${luck!.sourceItem} brought ${lucky} more.` : message };
     } catch (err) {
         logger.error(`rollGoldFinds error (${actionKey}): ${err}`);
         return null;
