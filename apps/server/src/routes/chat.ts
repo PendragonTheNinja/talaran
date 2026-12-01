@@ -10,6 +10,7 @@ import { chatLimit, chatReadLimit } from '../middleware/rateLimit';
 import { pushToAll, pushToPlayer, pushToRoom } from '../lib/realtime';
 import { cleanPublicText, FilterRefusal, SWEAR_NOTICE } from '../services/wordFilter';
 import { isMutedNow } from '../lib/mute';
+import { shareLootSource, LootShareRefusal, LOOT_SHARE_CHANNELS } from '../services/lootShares';
 
 // Channels a guest may post in.
 const GUEST_CHAT_CHANNELS = ['help'];
@@ -219,10 +220,27 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
   // A non-string here used to reach .trim() and 500.
   let message: string = typeof req.body.message === 'string' ? req.body.message : '';
 
+  // A loot log source shared to the channel (services/lootShares.ts): the
+  // client names the source, and the server builds the line and its card from
+  // the sender's own log. It goes through every rule below like any line.
+  const lootShare: string | null = typeof req.body.lootShare === 'string' ? req.body.lootShare : null;
+  if (req.body.lootShare !== undefined && (lootShare === null || !lootShare.trim())) {
+    res.status(400).json({ error: 'Choose something from your loot log to share.' });
+    return;
+  }
+  if (lootShare !== null) {
+    if (!LOOT_SHARE_CHANNELS.includes(channel)) {
+      res.status(400).json({ error: 'A loot log is shared to World, Region, Guild, Trade, or Help.' });
+      return;
+    }
+    // Stands in for the text until the share is made, so the checks below see a line.
+    message = lootShare.slice(0, MAX_MESSAGE_LENGTH);
+  }
+
   // An emote: "/me waves" reads in chat as "Pendragon waves", in italics
   // (ChatMessageLine.tsx). Stored as "/me <action>", normalised here, so
   // history, moderation and the logs show it as typed, with no new column.
-  const emote = /^\s*\/me(?:\s+([\s\S]*))?$/i.exec(message);
+  const emote = lootShare === null ? /^\s*\/me(?:\s+([\s\S]*))?$/i.exec(message) : null;
   if (emote) {
     const action = (emote[1] ?? '').trim();
     if (!action) {
@@ -258,7 +276,7 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
   // Matched case-insensitively: usernames are unique regardless of case.
   const at = /^([A-Za-z0-9 _-]{1,32})@([\s\S]+)$/.exec(message);
   let whisperMatch: { typedName: string; body: string; target: any } | null = null;
-  if (at && at[1] === at[1].trim()) {
+  if (at && at[1] === at[1].trim() && lootShare === null) {
     const target = await db('players').whereRaw('LOWER(username) = LOWER(?)', [at[1]]).first();
     if (target || /^\w+$/.test(at[1])) whisperMatch = { typedName: at[1], body: at[2], target };
   }
@@ -376,7 +394,19 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
     // and flagged; swears become silly words and the sender is told.
     let typed = message.trim();
     let notice: string | null = null;
-    if (channel !== 'guild') {
+    // A loot share's line is the server's own words, so the filter has nothing to judge.
+    let lootShareId: number | null = null;
+    if (lootShare !== null) {
+      try {
+        const share = await shareLootSource(playerId, lootShare);
+        lootShareId = share.id;
+        typed = share.title;
+      } catch (err) {
+        if (err instanceof LootShareRefusal) { res.status(400).json({ error: err.message }); return; }
+        throw err;
+      }
+    }
+    if (channel !== 'guild' && lootShare === null) {
       try {
         const cleaned = await cleanPublicText(playerId, `chat:${channel}`, typed);
         typed = cleaned.text;
@@ -386,9 +416,9 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
         throw err;
       }
     }
-    const processedMessage = await resolveForumBreadcrumbs(typed);
+    const processedMessage = lootShare !== null ? typed : await resolveForumBreadcrumbs(typed);
     // Emotes the sender owns (services/cosmetics.ts), fixed on the line when sent.
-    const emotes = await emotesFor(playerId, typed);
+    const emotes = lootShare !== null ? null : await emotesFor(playerId, typed);
 
     const chatMessage = await db('chat_messages').insert({
       player_id: playerId,
@@ -399,6 +429,7 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
       player_name: player.username,
       guild_tag: player.guild_tag || null,
       emotes,
+      loot_share_id: lootShareId,
       // No badge columns here. chat_messages has none, and adding them to the
       // insert made every send fail with "Server error". The badge rides on the
       // EMITTED payload below instead, resolved fresh each time, which is also
@@ -420,6 +451,8 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
       petEmoji: player.worn_pet ? (await petEmoji()).get(player.worn_pet) ?? null : null,
       message: processedMessage,
       emotes,
+      // A shared loot log's card (GET /api/loot-log/shares/:id).
+      lootShareId,
       timestamp,
       sentAt: now.toISOString(),
       region: channel === 'region' ? region : null,

@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { getItemIcon } from '../lib/items'
 import { apiFetch } from '../lib/api'
 import { useItemTooltip } from './ItemTooltip'
+import { openChatChannel } from '../lib/chatChannel'
+import { fmtAmount } from '../lib/lootAmount'
 
 // Loot log content. The shell (launcher, tabs, close) lives in LogPanel.tsx.
 //
@@ -9,7 +11,7 @@ import { useItemTooltip } from './ItemTooltip'
 // of rows of a dozen distinct things, and a picture with a number on it is read
 // at a glance where a column of text has to be read line by line.
 
-interface Entry {
+export interface LootEntry {
     kind: 'item' | 'xp'
     name: string
     amount: number
@@ -22,8 +24,8 @@ interface Source {
     actions: number
     firstAt: string
     lastAt: string
-    items: Entry[]
-    xp: Entry[]
+    items: LootEntry[]
+    xp: LootEntry[]
     totalValue: number | null
 }
 
@@ -39,11 +41,6 @@ interface LootLogProps {
 
 const REFETCH_THROTTLE_MS = 2000
 
-function fmtAmount(n: number): string {
-    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}M`
-    if (n >= 10_000) return `${Math.round(n / 1000)}K`
-    return n.toLocaleString()
-}
 
 function fmtSince(iso: string | null): string {
     if (!iso) return ''
@@ -84,14 +81,54 @@ function Tile({ src, label, amount, title, hover }: {
     )
 }
 
-export default function LootLog({ refreshKey }: LootLogProps) {
+/**
+ * One source's tiles: its items, then the experience it paid. Drawn the same
+ * in your own log and in a log someone shared to chat (LootShareChip.tsx), so
+ * the two can never disagree about what a haul looks like.
+ */
+export function LootCardGrid({ items, xp }: { items: LootEntry[]; xp: LootEntry[] }) {
     // Item tooltips, shared with the pack.
     const { hoverProps, tooltipEl } = useItemTooltip()
+    return (
+        <>
+            <div className="loot-grid">
+                {items.map(it => (
+                    <Tile
+                        key={`i-${it.name}`}
+                        src={getItemIcon(it.name)}
+                        label={it.name}
+                        amount={it.amount}
+                        hover={hoverProps(
+                            { name: it.name },
+                            it.value !== null
+                                ? `×${it.amount.toLocaleString()} · worth ${it.value.toLocaleString()}g`
+                                : `×${it.amount.toLocaleString()}`,
+                        )}
+                    />
+                ))}
+                {xp.map(x => (
+                    <Tile
+                        key={`x-${x.name}`}
+                        src={`/images/skills/${x.name.replace(/ /g, '_')}Skill.png`}
+                        label={x.name}
+                        amount={x.amount}
+                        title={`${x.amount.toLocaleString()} ${x.name} experience`}
+                    />
+                ))}
+            </div>
+            {tooltipEl}
+        </>
+    )
+}
+
+export default function LootLog({ refreshKey }: LootLogProps) {
     const [data, setData] = useState<LootLogData | null>(null)
     const [error, setError] = useState('')
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
     const [sort, setSort] = useState<'recent' | 'largest'>('recent')
     const [confirmClear, setConfirmClear] = useState(false)
+    // What the Share button last said for each source: shared, or why not.
+    const [shareNote, setShareNote] = useState<Record<string, { ok: boolean; text: string }>>({})
     const lastFetch = useRef(0)
 
     const load = useCallback(async () => {
@@ -124,6 +161,20 @@ export default function LootLog({ refreshKey }: LootLogProps) {
         } catch {
             setError('Could not clear the log.')
         }
+    }
+
+    // Share one source to the chat channel open now (Nathan, 2026-12-01). The
+    // server builds the line and a frozen copy from this player's own log
+    // (server services/lootShares.ts); only the source's name is sent.
+    async function share(source: string) {
+        const channel = openChatChannel()
+        try {
+            await apiFetch('/api/chat/send', { method: 'POST', body: JSON.stringify({ channel, lootShare: source }) })
+            setShareNote(n => ({ ...n, [source]: { ok: true, text: `Shared to ${channel[0].toUpperCase()}${channel.slice(1)}` } }))
+        } catch (err) {
+            setShareNote(n => ({ ...n, [source]: { ok: false, text: err instanceof Error ? err.message : 'Could not share that.' } }))
+        }
+        setTimeout(() => setShareNote(n => { const rest = { ...n }; delete rest[source]; return rest }), 4000)
     }
 
     if (error) return <p className="loot-empty">{error}</p>
@@ -205,44 +256,33 @@ export default function LootLog({ refreshKey }: LootLogProps) {
 
                         {!shut && (
                             <>
-                                <div className="loot-grid">
-                                    {s.items.map(it => (
-                                        <Tile
-                                            key={`i-${it.name}`}
-                                            src={getItemIcon(it.name)}
-                                            label={it.name}
-                                            amount={it.amount}
-                                            hover={hoverProps(
-                                                { name: it.name },
-                                                it.value !== null
-                                                    ? `×${it.amount.toLocaleString()} · worth ${it.value.toLocaleString()}g`
-                                                    : `×${it.amount.toLocaleString()}`,
-                                            )}
-                                        />
-                                    ))}
-                                    {s.xp.map(x => (
-                                        <Tile
-                                            key={`x-${x.name}`}
-                                            src={`/images/skills/${x.name.replace(/ /g, '_')}Skill.png`}
-                                            label={x.name}
-                                            amount={x.amount}
-                                            title={`${x.amount.toLocaleString()} ${x.name} experience`}
-                                        />
-                                    ))}
+                                <LootCardGrid items={s.items} xp={s.xp} />
+                                <div className="loot-source-actions-row">
+                                    <button
+                                        className="loot-btn subtle"
+                                        onClick={() => clear(s.source)}
+                                        title="Remove just this activity from the log"
+                                    >
+                                        Clear this
+                                    </button>
+                                    <button
+                                        className="loot-btn subtle"
+                                        onClick={() => share(s.source)}
+                                        title="Post this to the chat channel you have open"
+                                    >
+                                        Share
+                                    </button>
+                                    {shareNote[s.source] && (
+                                        <span className={`loot-share-note${shareNote[s.source].ok ? '' : ' bad'}`}>
+                                            {shareNote[s.source].text}
+                                        </span>
+                                    )}
                                 </div>
-                                <button
-                                    className="loot-btn subtle"
-                                    onClick={() => clear(s.source)}
-                                    title="Remove just this activity from the log"
-                                >
-                                    Clear this
-                                </button>
                             </>
                         )}
                     </div>
                 )
             })}
-            {tooltipEl}
         </div>
     )
 }

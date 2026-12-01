@@ -49,3 +49,16 @@ export function startingChatChannel(isGuest: boolean): string {
     const last = read(LAST_KEY)
     return last && CHANNELS.has(last) ? last : 'world'
 }
+
+// The channel the chat box has open now, for things posted to chat from
+// elsewhere (a shared loot log, LootLog.tsx). Held for this page; before the
+// chat box has opened, the channel it would open on.
+let openNow: string | null = null
+
+export function setOpenChatChannel(channel: string) {
+    if (CHANNELS.has(channel)) openNow = channel
+}
+
+export function openChatChannel(isGuest = false): string {
+    return openNow ?? startingChatChannel(isGuest)
+}

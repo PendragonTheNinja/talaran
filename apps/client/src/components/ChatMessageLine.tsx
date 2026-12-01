@@ -10,6 +10,7 @@ import { PetMark } from './Cosmetics'
 import { withEmotes } from '../lib/emoteText'
 import { openChronicle } from '../lib/chronicleLink'
 import type { ReactNode } from 'react'
+import LootShareChip from './LootShareChip'
 
 export interface ChatMessage {
     id: number
@@ -28,6 +29,8 @@ export interface ChatMessage {
     message: string
     /** Emote keys this line may draw (server services/cosmetics.ts emotesFor). */
     emotes?: string[] | null
+    /** A loot log shared to chat (server services/lootShares.ts): the line is its title, the chip opens its card. */
+    lootShareId?: number | null
     timestamp: string      // display format HH:MM
     rawTimestamp: number   // unix ms for sorting
     isWhisper?: boolean
@@ -229,7 +232,9 @@ export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick }: Cha
             </span>
             <span className="chat-colon muted-text">: </span>
             <span className="chat-text" style={{ color: CHANNEL_COLORS[msg.channel] }}>
-                {renderMessageText(msg.message, onOpenForum, msg.emotes)}
+                {msg.lootShareId
+                    ? <LootShareChip id={msg.lootShareId} title={msg.message} />
+                    : renderMessageText(msg.message, onOpenForum, msg.emotes)}
             </span>
         </div>
     )

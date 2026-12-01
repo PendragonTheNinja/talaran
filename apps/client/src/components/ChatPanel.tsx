@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { apiFetch } from '../lib/api'
 import { getSocket, SOCKET_RESYNC_EVENT } from '../lib/socket'
-import { startingChatChannel, rememberChatChannel } from '../lib/chatChannel'
+import { startingChatChannel, rememberChatChannel, setOpenChatChannel } from '../lib/chatChannel'
 import { formatGameTime } from '../lib/time'
 import './ChatPanel.css'
 import ChatMessageLine, { CHANNEL_COLORS, CHANNEL_SHORT, renderMessageText, type ChatMessage } from './ChatMessageLine'
@@ -66,6 +66,8 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
   const historyChannels = isGuest ? ['help'] : HISTORY_CHANNELS
   // The channel chosen in Settings > Chat, or the last one used (lib/chatChannel.ts).
   const [activeChannel, setActiveChannel] = useState(() => startingChatChannel(!!isGuest))
+  // Where a loot log's Share button posts (LootLog.tsx).
+  useEffect(() => { setOpenChatChannel(activeChannel) }, [activeChannel])
   const [allMessages, setAllMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -190,6 +192,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
             rawTimestamp: new Date(m.sent_at).getTime(),
             isWhisper: m.channel === 'whisper',
             emotes: m.emotes ?? null,
+            lootShareId: m.loot_share_id ?? null,
           }))
           all.push(...formatted)
         } catch (err) {
@@ -274,6 +277,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           petKey: data.petKey ?? null,
           petEmoji: data.petEmoji ?? null,
           emotes: data.emotes ?? null,
+          lootShareId: data.lootShareId ?? null,
           message: data.message,
           timestamp: formatTime(data.sentAt ? new Date(data.sentAt) : new Date()),
           rawTimestamp: data.sentAt ? new Date(data.sentAt).getTime() : Date.now(),

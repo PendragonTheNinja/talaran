@@ -2164,6 +2164,23 @@ const SCENARIOS: Scenario[] = [
         },
     },
     {
+        id: 'loot-share', name: 'share one loot log source to chat five times at once', rounds: 10,
+        run: async (ctx) => {
+            // services/lootShares.ts: the player row is locked while the
+            // minute's cooldown is checked, so five taps make one share and
+            // one chat line, never five.
+            const w = await world(ctx);
+            const source = await ctx.seed.row('loot_log_sources', { player_id: w.player.id, source: 'Woodcutting at Talador', actions: 3, first_at: new Date(), last_at: new Date() });
+            await ctx.seed.row('loot_log_entries', { source_id: source.id, kind: 'item', name: 'Oak Plank', amount: 3, first_at: new Date(), last_at: new Date() });
+            const statuses = await ctx.burst(w.player.id, 5, () => ctx.post(w.player.id, '/chat/send', { channel: 'world', lootShare: 'Woodcutting at Talador' }));
+            const shares = Number((await ctx.db('loot_shares').where({ player_id: w.player.id }).count('* as n').first())?.n ?? 0);
+            const lines = Number((await ctx.db('chat_messages').where({ player_id: w.player.id }).whereNotNull('loot_share_id').count('* as n').first())?.n ?? 0);
+            return noServerErrors(statuses)
+                ?? changed('shares made by five taps', 1, shares)
+                ?? changed('chat lines posted by five taps', 1, lines);
+        },
+    },
+    {
         id: 'guild', name: 'five members take 30 gold each at once from a guild purse of 100', rounds: 10,
         run: async (ctx) => {
             const g = await guildWorld(ctx, 100, 5);

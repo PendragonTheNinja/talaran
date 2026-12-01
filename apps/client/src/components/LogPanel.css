@@ -400,3 +400,16 @@
     color: var(--color-text-muted);
     padding-left: 60px;
 }
+
+/* Clear this and Share under a source, and what the Share button last said. */
+.loot-source-actions-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.loot-share-note {
+    font-size: 11px;
+    color: var(--color-gold);
+}
+.loot-share-note.bad { color: var(--color-red-glow); }

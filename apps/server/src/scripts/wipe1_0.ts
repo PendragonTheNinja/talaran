@@ -63,7 +63,7 @@ const CLEAR = [
     'tally_boards', 'kiln_jobs', 'tanning_jobs', 'brew_jobs',
     'player_vessels', 'player_voyages', 'vessel_builds', 'vessel_build_hands', 'ship_log_voyages',
     'portals', 'portal_riders', 'trades', 'trade_offers', 'trade_gold', 'gold_ledger',
-    'npc_purchase_daily', 'npc_sale_daily', 'travel_log', 'loot_log_sources', 'skill_snapshots', 'ground_pickups',
+    'npc_purchase_daily', 'npc_sale_daily', 'travel_log', 'loot_log_sources', 'loot_shares', 'skill_snapshots', 'ground_pickups',
     // guild halls (the guilds themselves are kept)
     'guild_halls', 'guild_hall_contributions', 'guild_hall_hands', 'guild_storage_ledger', 'guild_storage_requests',
     // the world's history

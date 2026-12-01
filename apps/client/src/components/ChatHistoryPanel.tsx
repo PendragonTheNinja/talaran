@@ -28,6 +28,7 @@ interface HistoryRow {
     guild_tag: string | null
     message: string
     sent_at: string
+    loot_share_id?: number | null
 }
 
 function toMessage(row: HistoryRow): ChatMessage {
@@ -38,6 +39,7 @@ function toMessage(row: HistoryRow): ChatMessage {
         playerName: row.player_name,
         guildTag: row.guild_tag,
         message: row.message,
+        lootShareId: row.loot_share_id ?? null,
         timestamp: formatGameTime(when),
         rawTimestamp: when.getTime(),
     }
