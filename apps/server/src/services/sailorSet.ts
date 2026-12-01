@@ -28,9 +28,11 @@ async function wornPieces(playerId: number, x: any = db): Promise<{ slot: string
     const ids = SLOT_COLUMNS.map(s => [s, eq[`${s}_item_id`]] as const).filter(([, id]) => id);
     if (!ids.length) return [];
     const items = await x('items').whereIn('id', ids.map(([, id]) => id)).where({ subtype: SET_SUBTYPE })
-        .select('id', 'name', 'tier', 'sea_speed_pct', 'durability_uses', 'durability_break_pct');
-    const byId = new Map(items.map((i: any) => [i.id, i]));
-    return ids.filter(([, id]) => byId.has(id)).map(([slot, id]) => ({ slot, item: byId.get(id) }));
+        .select('id', 'name', 'slot', 'tier', 'sea_speed_pct', 'durability_uses', 'durability_break_pct');
+    const byId = new Map<number, any>(items.map((i: any) => [i.id, i]));
+    // A piece counts in its own slot only: one set on the trophy stand (which
+    // takes any item, for show) is not worn.
+    return ids.filter(([slot, id]) => byId.has(id) && byId.get(id).slot === slot).map(([slot, id]) => ({ slot, item: byId.get(id) }));
 }
 
 /** What a sea journey's time is multiplied by: 1 less each worn piece's share, and the whole set's bonus. */

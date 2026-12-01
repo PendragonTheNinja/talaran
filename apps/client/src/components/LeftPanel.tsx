@@ -217,8 +217,8 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   // The tooltip itself is shared with every other surface that shows an item.
   const { hoverProps, tooltipEl, hideTooltip } = useItemTooltip()
 
-  const handleEquip = async (item: InventoryItem) => {
-    if (!item.slot) {
+  const handleEquip = async (item: InventoryItem, toTrophy = false) => {
+    if (!toTrophy && !item.slot) {
       setError('This item cannot be equipped')
       setTimeout(() => setError(null), 3000)
       return
@@ -231,7 +231,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
       // says something else is there, and both are stale in different ways.
       await apiFetch('/api/equipment/equip', {
         method: 'POST',
-        body: JSON.stringify({ itemId: item.item_id }),
+        body: JSON.stringify(toTrophy ? { itemId: item.item_id, slot: 'trophy' } : { itemId: item.item_id }),
       })
       await onEquipmentUpdate()
       await onInventoryUpdate()
@@ -808,6 +808,16 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                       (swapping out whatever is worn there). It said "Unequip"
                       whenever the slot was already filled (forum, 2026-11-11). */}
                   Equip
+                </button>
+              )}
+              {/* Any item may stand in the trophy slot, for show: it does
+                  nothing there and is kept through a death (Nathan, 2026-12-01). */}
+              {!contextMenu.item.synthetic && contextMenu.item.slot !== 'trophy' && (
+                <button className="context-menu-item" onClick={() => {
+                  handleEquip(contextMenu.item, true)
+                  setContextMenu(null)
+                }}>
+                  Equip to Trophy
                 </button>
               )}
               <button className="context-menu-item" onClick={() => {

@@ -29,6 +29,8 @@ If you die to a guardian on an islet, your belongings wait at the port the voyag
 
 You keep your gold and your trophy slot.
 
+**The trophy slot** holds any one item. Right-click it in your pack and choose **Equip to Trophy**. It is there to show off: it does nothing while it sits there, and it shows on your profile.
+
 ## Wear and breakage
 
 Your weapon wears with every kill, and so do a couple of randomly chosen armor pieces. Each piece has a long guaranteed life before it can break; after that, each kill has a small chance of breaking it. Higher-tier gear lasts longer.

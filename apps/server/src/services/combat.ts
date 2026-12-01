@@ -94,7 +94,9 @@ export function holdsBothHands(item: { weapon_form?: string | null } | null | un
  * slot by slot, unrounded: what a fight uses (playerCombatant) and what the
  * equipment panel shows rounded (combatProfile).
  */
-function fightingNumbers(levels: CombatLevels, worn: Record<string, WornCombatItem | null | undefined>) {
+function fightingNumbers(levels: CombatLevels, wornAll: Record<string, WornCombatItem | null | undefined>) {
+    // The trophy stand is for show: whatever stands there gives nothing.
+    const { trophy: _shown, ...worn } = wornAll
     const armour = Object.values(worn).reduce((sum, item) => sum + (Number(item?.armour) || 0), 0)
     const defence = armour + levelTerm(levels.defense)
 

@@ -6,7 +6,7 @@ import { addItemToInventoryWithin } from '../services/inventory';
 import { combatLevels, combatProfile, CombatProfile, COMBAT_SKILLS } from '../services/combat';
 import { listLoadouts, saveLoadout, updateLoadout, deleteLoadout, wearLoadout } from '../services/loadouts';
 import { failureStatus } from '../lib/serviceResult';
-import { VALID_SLOTS, ensureEquipmentRow, equipLevelRefusal, wearFromPackWithin } from '../services/equipment';
+import { VALID_SLOTS, TROPHY_SLOT, ensureEquipmentRow, equipLevelRefusal, wearFromPackWithin } from '../services/equipment';
 import { settleBeforeGearChange } from '../services/combatFights';
 
 const router = Router();
@@ -82,10 +82,16 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-// Equip an item
+// Equip an item: into its own slot, or, with { slot: 'trophy' }, any item onto
+// the trophy stand (services/equipment.ts TROPHY_SLOT).
 router.post('/equip', requireAuth, async (req: AuthRequest, res: Response) => {
   const playerId = req.player!.playerId;
   const { itemId } = req.body;
+  if (req.body.slot !== undefined && req.body.slot !== TROPHY_SLOT) {
+    res.status(400).json({ error: 'Unknown equipment slot' });
+    return;
+  }
+  const toTrophy = req.body.slot === TROPHY_SLOT;
 
   if (!itemId) {
     res.status(400).json({ error: 'itemId is required' });
@@ -101,7 +107,7 @@ router.post('/equip', requireAuth, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    if (!item.slot) {
+    if (!toTrophy && !item.slot) {
       res.status(400).json({ error: 'This item cannot be equipped' });
       return;
     }
@@ -109,7 +115,7 @@ router.post('/equip', requireAuth, async (req: AuthRequest, res: Response) => {
     // item.slot is interpolated into a column name below. A typo in a seed or in
     // the admin content editor would otherwise produce a database error rather
     // than a clean refusal.
-    if (!(VALID_SLOTS as readonly string[]).includes(item.slot)) {
+    if (!toTrophy && !(VALID_SLOTS as readonly string[]).includes(item.slot)) {
       logger.error(`Item ${item.id} (${item.name}) has invalid slot "${item.slot}"`);
       res.status(500).json({ error: 'That item is misconfigured and cannot be equipped.' });
       return;
@@ -125,7 +131,8 @@ router.post('/equip', requireAuth, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    const refusal = await equipLevelRefusal(playerId, item);
+    // The trophy stand is for show, so no level is asked to put a thing on it.
+    const refusal = toTrophy ? null : await equipLevelRefusal(playerId, item);
     if (refusal) {
       res.status(403).json({ error: refusal });
       return;
@@ -146,17 +153,18 @@ router.post('/equip', requireAuth, async (req: AuthRequest, res: Response) => {
     // equipment changes, so the second request waits and then sees the slot as
     // the first one left it.
     const outcome = await db.transaction(async (trx) => {
-      const worn = await wearFromPackWithin(trx, playerId, item);
+      const worn = await wearFromPackWithin(trx, playerId, item, toTrophy ? TROPHY_SLOT : item.slot);
       // Nothing has moved on either refusal, so returning or throwing is the same.
       if (worn.status === 'missing') throw new EquipAbort('You do not have this item');
       if (worn.status === 'unchanged') return { unchanged: true, otherHandItemId: null };
       return { unchanged: false, otherHandItemId: worn.otherHandItemId };
     });
 
+    const slot = toTrophy ? TROPHY_SLOT : item.slot;
     if (outcome.unchanged) {
       res.json({
-        message: `${item.name} is already equipped`,
-        slot: item.slot,
+        message: toTrophy ? `${item.name} is already your trophy` : `${item.name} is already equipped`,
+        slot,
         unchanged: true,
         ...(await equipmentState(playerId)),
       });
@@ -170,12 +178,14 @@ router.post('/equip', requireAuth, async (req: AuthRequest, res: Response) => {
       ? await db('items').where({ id: outcome.otherHandItemId }).first()
       : null;
 
-    logger.info(`Player ${playerId} equipped ${item.name} in ${item.slot}`);
+    logger.info(`Player ${playerId} equipped ${item.name} in ${slot}`);
     res.json({
-      message: putAway
-        ? `${item.name} equipped. ${putAway.name} put back in your pack.`
-        : `${item.name} equipped`,
-      slot: item.slot,
+      message: toTrophy
+        ? `${item.name} is now your trophy`
+        : putAway
+          ? `${item.name} equipped. ${putAway.name} put back in your pack.`
+          : `${item.name} equipped`,
+      slot,
       ...(await equipmentState(playerId)),
     });
 

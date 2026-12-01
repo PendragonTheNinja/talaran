@@ -93,7 +93,8 @@ type WornGear = WornCombatItem & WearableItem
 async function loadWorn(x: Executor, playerId: number): Promise<Record<string, WornGear>> {
     const row = await x('player_equipment').where({ player_id: playerId }).first()
     if (!row) return {}
-    const slots = Object.entries(row).filter(([k, v]) => k.endsWith('_item_id') && v) as [string, number][]
+    // The trophy stand is for show: it never fights, and never wears.
+    const slots = Object.entries(row).filter(([k, v]) => k.endsWith('_item_id') && k !== 'trophy_item_id' && v) as [string, number][]
     if (!slots.length) return {}
     const items = await x('items').whereIn('id', slots.map(([, id]) => id))
         .select('id', 'name', 'weapon_form', 'damage_type', 'aim', 'power', 'armour', 'tier', 'durability_uses', 'durability_break_pct')

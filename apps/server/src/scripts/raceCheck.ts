@@ -2493,6 +2493,31 @@ const SCENARIOS: Scenario[] = [
         },
     },
     {
+        id: 'trophy', name: 'any item onto the trophy stand, raced against equip and unequip', rounds: 10,
+        run: async (ctx) => {
+            // routes/equipment.ts { slot: 'trophy' }: the same locked swap
+            // (wearFromPackWithin) with the slot named, so an axe raced onto
+            // the stand, into the hand, and off both is in one place, once.
+            const w = await world(ctx);
+            await wearing(ctx, w.player.id, 'mainhand_item_id', w.hatchet.id);
+            await inPack(ctx, w.player.id, w.axeA.id, 1);
+            await inPack(ctx, w.player.id, w.axeB.id, 1);
+            const calls = [
+                () => ctx.post(w.player.id, '/equipment/equip', { itemId: w.axeA.id, slot: 'trophy' }),
+                () => ctx.post(w.player.id, '/equipment/equip', { itemId: w.axeB.id, slot: 'trophy' }),
+                () => ctx.post(w.player.id, '/equipment/equip', { itemId: w.axeA.id }),
+                () => ctx.post(w.player.id, '/equipment/unequip', { slot: 'trophy' }),
+                () => ctx.post(w.player.id, '/equipment/equip', { itemId: w.axeA.id, slot: 'trophy' }),
+                () => ctx.post(w.player.id, '/equipment/unequip', { slot: 'mainhand' }),
+            ];
+            const st = await ctx.burst(w.player.id, calls.length, (i) => calls[i]());
+            return changed('hatchets', 1, await ctx.itemTotal(w.hatchet.id))
+                ?? changed('crude axes', 1, await ctx.itemTotal(w.axeA.id))
+                ?? changed('other axes', 1, await ctx.itemTotal(w.axeB.id))
+                ?? noServerErrors(st);
+        },
+    },
+    {
         id: 'loadout-strip', name: 'loadouts that take a mount off, raced against equip and unequip', rounds: 10,
         run: async (ctx) => {
             // wearLoadout empties every slot the loadout leaves empty, under the

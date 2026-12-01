@@ -20,6 +20,15 @@ export const VALID_SLOTS = [
 ] as const;
 
 /**
+ * The trophy slot holds ANY item, for show (Nathan, 2026-12-01): the item menu's
+ * "Equip to Trophy" puts one there whatever its own slot. It is kept through a
+ * death (dropEverythingWithin skips it) and left out of loadouts. An item worn
+ * there does nothing: fights, wear, jewelry, spells, and set bonuses all skip
+ * this slot, so a sword on the trophy stand swings for nobody.
+ */
+export const TROPHY_SLOT = 'trophy';
+
+/**
  * The player's equipment row, created if absent.
  *
  * player_equipment.player_id is unique, so a plain insert-then-select races: two
@@ -73,10 +82,16 @@ export type WearOutcome =
  *
  * Returns 'missing' with nothing changed when the item is not in the pack, and
  * 'unchanged' when it is already worn: a caller that must roll back throws.
+ *
+ * `slot` is the item's own unless it is going on the trophy stand (TROPHY_SLOT),
+ * where any item may go and nothing about the hands applies.
  */
-export async function wearFromPackWithin(trx: Knex.Transaction, playerId: number, item: any): Promise<WearOutcome> {
+export async function wearFromPackWithin(
+    trx: Knex.Transaction, playerId: number, item: any, slot: string = item.slot,
+): Promise<WearOutcome> {
+    if (!(VALID_SLOTS as readonly string[]).includes(slot)) throw new Error(`wearFromPackWithin: unknown slot "${slot}"`);
     const equipment = await trx('player_equipment').where({ player_id: playerId }).forUpdate().first();
-    const currentItemId: number | null = equipment?.[`${item.slot}_item_id`] ?? null;
+    const currentItemId: number | null = equipment?.[`${slot}_item_id`] ?? null;
 
     // Already wearing this exact item. A pair of daggers is one item, so the
     // right answer is to change nothing. (This branch once destroyed a spare
@@ -88,15 +103,15 @@ export async function wearFromPackWithin(trx: Knex.Transaction, playerId: number
     if (!(await removeItemFromInventoryWithin(trx, playerId, item.id, 1))) return { status: 'missing' };
 
     if (currentItemId) await addItemToInventoryWithin(trx, playerId, currentItemId, 1);
-    const update: Record<string, number | null> = { [`${item.slot}_item_id`]: item.id };
+    const update: Record<string, number | null> = { [`${slot}_item_id`]: item.id };
 
     // Dual and two-hand weapons take both hands: a weapon going into the main
     // hand empties the offhand, and anything going into the offhand puts such a
     // weapon away. Either way it lands in the pack.
     let otherHand: 'offhand' | 'mainhand' | null = null;
-    if (item.slot === 'mainhand' && holdsBothHands(item)) {
+    if (slot === 'mainhand' && holdsBothHands(item)) {
         otherHand = 'offhand';
-    } else if (item.slot === 'offhand' && equipment?.mainhand_item_id) {
+    } else if (slot === 'offhand' && equipment?.mainhand_item_id) {
         const held = await trx('items').where({ id: equipment.mainhand_item_id }).first();
         if (holdsBothHands(held)) otherHand = 'mainhand';
     }
