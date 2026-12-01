@@ -72,6 +72,14 @@
     "label": "Twentieth field"
   },
   {
+    "key": "find_many",
+    "section": "island",
+    "base_weight": 25,
+    "max_per_page": null,
+    "enabled": true,
+    "label": "The same find, by several"
+  },
+  {
     "key": "first_craft_tier",
     "section": "island",
     "base_weight": 40,
@@ -120,6 +128,22 @@
     "label": "Guild hall tier finished"
   },
   {
+    "key": "invasion_held",
+    "section": "island",
+    "base_weight": 40,
+    "max_per_page": 3,
+    "enabled": true,
+    "label": "A tear held (top killer)"
+  },
+  {
+    "key": "invasion_lost",
+    "section": "island",
+    "base_weight": 15,
+    "max_per_page": 2,
+    "enabled": true,
+    "label": "A tear lost"
+  },
+  {
     "key": "level_max",
     "section": "island",
     "base_weight": 90,
@@ -166,6 +190,22 @@
     "max_per_page": 1,
     "enabled": true,
     "label": "Newcomers (rolled up)"
+  },
+  {
+    "key": "pet_found",
+    "section": "island",
+    "base_weight": 45,
+    "max_per_page": 2,
+    "enabled": true,
+    "label": "A pet found"
+  },
+  {
+    "key": "quank_seen",
+    "section": "island",
+    "base_weight": 35,
+    "max_per_page": 2,
+    "enabled": true,
+    "label": "Quank met on the islets"
   },
   {
     "key": "quest_first",

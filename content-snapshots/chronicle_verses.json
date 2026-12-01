@@ -7042,5 +7042,1629 @@
     ],
     "enabled": true,
     "added_at": "2026-11-08T15:05:41.955Z"
+  },
+  {
+    "id": 549,
+    "kind": "drop_rare",
+    "text": "{player} found {a item} at {place} and spent the rest of the day checking their pockets for it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 550,
+    "kind": "drop_rare",
+    "text": "At {place}, {player} bent to look at something odd and stood up with {a item}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 551,
+    "kind": "drop_rare",
+    "text": "{a item} for {player}. {place} does not give those to just anyone.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 552,
+    "kind": "drop_rare",
+    "text": "{player} has {a item} wrapped in a rag at the bottom of their pack. {place}, they say. Do not ask where exactly.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 553,
+    "kind": "drop_rare",
+    "text": "The dogs at {place} barked all afternoon. {player} came back with {a item}. Make of that what you will.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 554,
+    "kind": "drop_rare",
+    "text": "{player} found {a item} at {place}, put it down, picked it up again, and walked home grinning.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 555,
+    "kind": "drop_rare",
+    "text": "Word from {place}: {player} has {a item}. Wenna has asked to hold it. Wenna has been told no.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 556,
+    "kind": "drop_rare",
+    "text": "{player} was not even looking for {a item} at {place}. That is usually how it goes.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 557,
+    "kind": "drop_rare",
+    "text": "Somebody at {place} had a better day than the rest of us. That somebody is {player}, and it was {a item}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 558,
+    "kind": "drop_rare",
+    "text": "{a item}, turned up at {place}. {player} has it now, and the rest of {place} is working twice as hard.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 559,
+    "kind": "drop_rare",
+    "text": "{player} came into the Salty Sloth with {a item} from {place} and did not buy a single round. Remember that.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 560,
+    "kind": "drop_rare",
+    "text": "Nine winters at the bar and Wenna has seen {a item} twice. {player} brought one in from {place} today.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 561,
+    "kind": "trophy",
+    "text": "{player} has {a item} now, taken at {place}. The wall over their bed was looking bare.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 562,
+    "kind": "trophy",
+    "text": "Hard won at {place}: {a item}, for {player}, and a story that gets longer every time it is told.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 563,
+    "kind": "trophy",
+    "text": "{player} came back from {place} limping a little and carrying {a item}. Worth it, they say.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "place",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 564,
+    "kind": "trophy",
+    "text": "There is {a item} hanging by {player}'s door now. Ask about {place} if you have an hour.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 565,
+    "kind": "trophy",
+    "text": "{a item}. {player} took it at {place} and has not put it down since.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 566,
+    "kind": "trophy",
+    "text": "{player} set {a item} on the bar at the Salty Sloth. It came from {place}, and it stayed there all evening.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 567,
+    "kind": "trophy",
+    "text": "At {place}, {player} earned {a item}. The thing it came off did not go quietly.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 568,
+    "kind": "trophy",
+    "text": "A trophy from {place}: {a item}. {player} has cleared a shelf for it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 569,
+    "kind": "cryptid",
+    "text": "{player} came out of {place} pale and quiet, with {a item} in one hand. They have not said much since.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "place",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 570,
+    "kind": "cryptid",
+    "text": "Wenna does not believe in such things. Wenna has now held {a item}, and {player} found it at {place}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 571,
+    "kind": "cryptid",
+    "text": "The old fishermen say there is something in {place} that does not want to be seen. {player} has {a item}, so it was seen.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 572,
+    "kind": "cryptid",
+    "text": "{a item}. From {place}. {player} found it, and the whole bar went outside to look at the sky afterwards.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 573,
+    "kind": "cryptid",
+    "text": "{player} found {a item} at {place}. Folk have been searching for one since before the docks were built.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 574,
+    "kind": "cryptid",
+    "text": "Mind your step at {place}. {player} did, and still came back with {a item} and a strange look about them.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 575,
+    "kind": "cryptid",
+    "text": "It was real after all. {player} has {a item} from {place} to prove it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 576,
+    "kind": "cryptid",
+    "text": "{player} would rather not talk about what they saw at {place}. They will show you {a item}, though.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "place",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 577,
+    "kind": "world_first_item",
+    "text": "Today the island learned there is such a thing as {a item}. {player} found it at {place}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 578,
+    "kind": "world_first_item",
+    "text": "The first {item} anyone in Talaran has ever held. {player}, at {place}. Remember the name.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 579,
+    "kind": "world_first_item",
+    "text": "{player} did something nobody else ever has: they found {a item}, at {place}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 580,
+    "kind": "world_first_item",
+    "text": "Nobody had a name for it until this morning. Now it is {a item}, and {player} had it first.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 581,
+    "kind": "world_first_item",
+    "text": "There will be others in time. The first {item} came out of {place}, in the hands of {player}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 582,
+    "kind": "world_first_item",
+    "text": "{player} found {a item} at {place}, the first in all Talaran. The Museum has already sent someone round.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 583,
+    "kind": "world_first_item",
+    "text": "Wenna checked every page back to the first. No {item}. Not one, until {player} found it today.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 584,
+    "kind": "world_first_item",
+    "text": "New to the island: {a item}. Found by {player}, who is insufferable about it, and has every right to be.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 585,
+    "kind": "record_fish",
+    "text": "{player} pulled {a item} of {weight} out at {place}. The old record now belongs to nobody.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "weight",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 586,
+    "kind": "record_fish",
+    "text": "{weight}. That is how much {player}'s {item} weighed, and nothing heavier has come out of {place}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "weight",
+      "player",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 587,
+    "kind": "record_fish",
+    "text": "It took {player} two arms and a friend to hold up the {item}. {weight}, the heaviest yet.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "weight"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 588,
+    "kind": "record_fish",
+    "text": "A new mark on the board at {place}: {player}, {a item}, {weight}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item",
+      "weight"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 589,
+    "kind": "record_fish",
+    "text": "{player} landed {a item} at {place} that bent the rod nearly in half. {weight}, and a record.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place",
+      "weight"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 590,
+    "kind": "record_fish",
+    "text": "They are telling the story of {player}'s {weight} {item} at {place} already, and the fish gets bigger each time.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "weight",
+      "item",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 591,
+    "kind": "record_fish",
+    "text": "Somebody fetch the good scales. {player} has {a item} from {place}, and it weighs {weight}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "place",
+      "weight"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 592,
+    "kind": "record_fish",
+    "text": "Nothing that size has come out of {place} before. {player}'s {item}: {weight}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "item",
+      "weight"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 593,
+    "kind": "gem_best_grade",
+    "text": "{player} held {a item} up to the window and there was not a mark on it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 594,
+    "kind": "gem_best_grade",
+    "text": "Geosper looked at {player}'s {item} for a long time and said only, \"Well.\"",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 595,
+    "kind": "gem_best_grade",
+    "text": "Not a flaw, not a cloud: {a item}, from {player}'s wheel.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 596,
+    "kind": "gem_best_grade",
+    "text": "{player} cut {a item} today, as clean as any stone on the island.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 597,
+    "kind": "gem_best_grade",
+    "text": "They say a stone like {player}'s {item} comes once in a hundred tries. {player} did not need the hundred.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 598,
+    "kind": "gem_best_grade",
+    "text": "{a item}, perfect, cut by {player}. Their hands are steadier than Wenna's.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 599,
+    "kind": "gem_best_grade",
+    "text": "{player} has {a item} now and keeps looking at it in different light.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 600,
+    "kind": "gem_best_grade",
+    "text": "From the rough to {a item} in one sitting. {player} has a gift.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 601,
+    "kind": "museum_first_give",
+    "text": "The {museum} opened a new case today. In it: {a item}, and a card with {player}'s name.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "museum",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 602,
+    "kind": "museum_first_give",
+    "text": "{player} gave {a item} to the {museum}. It is the first they have had of its kind.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "item",
+      "museum"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 603,
+    "kind": "museum_first_give",
+    "text": "Go and see the {museum}. There is {a item} on show now, and {player} brought it in.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "museum",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 604,
+    "kind": "museum_first_give",
+    "text": "A gift for the {museum}: {a item}, from {player}, who could have sold it and did not.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "museum",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 605,
+    "kind": "museum_first_give",
+    "text": "The keeper at the {museum} was seen smiling today. {player} had just handed over {a item}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "museum",
+      "player",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 606,
+    "kind": "museum_first_give",
+    "text": "{player}'s name is on a plaque at the {museum} now, beside the first {item} the place has held.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "museum",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 607,
+    "kind": "museum_first_give",
+    "text": "The {museum} has {a item} at last. {player} gave it, and asked for nothing back.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "museum",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 608,
+    "kind": "museum_first_give",
+    "text": "One more case lit at the {museum}: {a item}. Thank {player} next time you see them.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "museum",
+      "item",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 609,
+    "kind": "quank_seen",
+    "text": "{player} swears they saw Quank out on the islets off {island}. Quank, asked, says he has not left the square.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "island"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 610,
+    "kind": "quank_seen",
+    "text": "Quank was seen fishing off one of the islets of {island} by {player}. He was also seen in the square all day. Wenna has stopped trying to make this add up.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "island",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 611,
+    "kind": "quank_seen",
+    "text": "{player} came back from the islets with half a Tiddle and a story about Quank. The Tiddle, at least, is real.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 612,
+    "kind": "quank_seen",
+    "text": "Out past the shore of {island}, {player} found Quank on an upturned bucket. Nobody else was there to see it, which is how Quank likes it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "island",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 613,
+    "kind": "quank_seen",
+    "text": "{player} says Quank gave them a tidbit at sea. Quank says he did no such thing, and then asked whether they still had it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 614,
+    "kind": "quank_seen",
+    "text": "Another sighting of Quank where Quank cannot possibly be: {player}, on the islets off {island}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "island"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 615,
+    "kind": "quank_seen",
+    "text": "{player} found Quank among the islets of {island} today. Wenna has written it down and will say no more about it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "island"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 616,
+    "kind": "quank_seen",
+    "text": "Ask {player} about Quank on the islets. Then ask Quank. Then decide which of them you believe.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 617,
+    "kind": "quank_seen",
+    "text": "{player} rowed out to the islets of {island} and found Quank already there, fishing with no line on the rod. He did not explain. He never does.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "island"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 618,
+    "kind": "quank_seen",
+    "text": "If you are missing half a Tiddle, {player} may know where it went. Quank certainly does.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 619,
+    "kind": "find_many",
+    "text": "Many have worked until their backs ached and never seen {a item}. Today {players} joined the few who have.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 620,
+    "kind": "find_many",
+    "text": "They say {a item} shows itself only to the pure of heart. {players} were found worthy today, at {places}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players",
+      "places"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 621,
+    "kind": "find_many",
+    "text": "At {place}, {players} each came away with {a item}. Whatever is in the ground there, Wenna would like some.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "players",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 622,
+    "kind": "find_many",
+    "text": "{players}: every one of them went home with {a item} today. The rest of us went home with sore backs.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "players",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 623,
+    "kind": "find_many",
+    "text": "If you did not find {a item} today, take heart. {players} did, so they are out there.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 624,
+    "kind": "find_many",
+    "text": "{players} found {a item} apiece, at {places}. Wenna has stopped saying they are rare.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "players",
+      "item",
+      "places"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 625,
+    "kind": "find_many",
+    "text": "A good day to be hunting {a item}, if you happen to be {players}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 626,
+    "kind": "find_many",
+    "text": "{n} of them at {place} today, and each with {a item}: {players}. Nobody is saying who found theirs first.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "n",
+      "place",
+      "item",
+      "players"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 627,
+    "kind": "find_many",
+    "text": "Wenna had {a item} on the bar tonight, then another, then another. {players} were buying, for once.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 628,
+    "kind": "find_many",
+    "text": "{a item} for {players}, all in one day. Folk at {place} are starting to talk.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 629,
+    "kind": "find_many",
+    "text": "It nearly rained {item} today. {players} each caught one.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 630,
+    "kind": "find_many",
+    "text": "There was {a item} for {players} today, at {places}, and a long night at the Salty Sloth after.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item",
+      "players",
+      "places"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 631,
+    "kind": "today:find_many",
+    "text": "{a item} has turned up more than once today. Wenna will name the lucky ones tomorrow.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 632,
+    "kind": "today:find_many",
+    "text": "{n} people have found {a item} today. Who, you will hear tomorrow.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "n",
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 633,
+    "kind": "today:find_many",
+    "text": "Something about today and {a item}: it keeps being found.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "item"
+    ],
+    "enabled": true,
+    "added_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 634,
+    "kind": "invasion_held",
+    "text": "A tear opened over {place}, and {player} stood in front of it until it closed, with {n} kills to show for it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "n"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 635,
+    "kind": "invasion_held",
+    "text": "{realm} sent its worst through the sky over {place}. {player} sent most of it back.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "realm",
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 636,
+    "kind": "invasion_held",
+    "text": "The tear over {place} is shut. Ask anyone there who did the most, and they will point at {player}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 637,
+    "kind": "invasion_held",
+    "text": "{player} brought down {n} of them at {place} before the air went still again.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "n",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 638,
+    "kind": "invasion_held",
+    "text": "There was a hole in the sky over {place} today. It is mended now, and {player} did the most mending.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 639,
+    "kind": "invasion_held",
+    "text": "They held {place}. {player} held it hardest.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 640,
+    "kind": "invasion_held",
+    "text": "When the tear over {place} closed, the ground was littered with what had come through, and {player} had put {n} of them there.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "n"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 641,
+    "kind": "invasion_held",
+    "text": "{place} kept its own today. {player} saw to {n} of the things that tried to take it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "n"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 642,
+    "kind": "invasion_held",
+    "text": "The folk of {place} will be buying {player} a drink for a while yet. {n} kills, and the tear shut behind the last.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player",
+      "n"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 643,
+    "kind": "invasion_held",
+    "text": "Whatever lives on the far side of the tear over {place} has learned the name {player}, or ought to have.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 644,
+    "kind": "invasion_lost",
+    "text": "A tear opened over {place} and closed again in its own time, and most of what came through went back the way it came.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 645,
+    "kind": "invasion_lost",
+    "text": "{place} did not hold. The tear shut on its own, and the far side kept what it had sent.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 646,
+    "kind": "invasion_lost",
+    "text": "The tear over {place} outlasted the folk who stood against it. It closed at last and took its horde home.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 647,
+    "kind": "invasion_lost",
+    "text": "Nobody drove the horde back at {place}. The sky closed over it anyway, which is a mercy and nothing more.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 648,
+    "kind": "invasion_lost",
+    "text": "{realm} came through over {place} and went back when it pleased. Next time, more swords.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "realm",
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 649,
+    "kind": "invasion_lost",
+    "text": "They fought at {place} until the tear gave up of its own accord. Not a rout, Wenna says. Not a win either.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 650,
+    "kind": "invasion_lost",
+    "text": "The tear over {place} closed on a field still full of strangers, and the strangers went with it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 651,
+    "kind": "invasion_lost",
+    "text": "There were not enough hands at {place}. The tear shut by itself, and the town went out to count its fences.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 652,
+    "kind": "invasion_lost",
+    "text": "Something from far off walked {place} today, and nobody quite saw it off. The air is quiet again now.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 653,
+    "kind": "invasion_lost",
+    "text": "The horde at {place} thinned but never broke. When the tear closed, the rest stepped back through as if they had somewhere to be.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 654,
+    "kind": "today:invasion_held",
+    "text": "Word from {place}: the tear there is shut, and the town is buying drinks.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 655,
+    "kind": "today:invasion_held",
+    "text": "They held {place} this afternoon. I am told it was loud.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 656,
+    "kind": "today:invasion_held",
+    "text": "The sky over {place} is whole again. Somebody there did a great deal of work.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 657,
+    "kind": "today:invasion_lost",
+    "text": "The tear over {place} closed by itself. Nobody is boasting about it.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 658,
+    "kind": "today:invasion_lost",
+    "text": "Whatever came through at {place} has gone home. I would not ask the folk there about it yet.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 659,
+    "kind": "today:invasion_lost",
+    "text": "{place} is quiet again. Quiet is not the same as won.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "place"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 660,
+    "kind": "pet_found",
+    "text": "{player} came home from a day of {skill} with company: a {pet}, and it is staying.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "skill",
+      "pet"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 661,
+    "kind": "pet_found",
+    "text": "A {pet} has chosen {player}. Nobody chooses a {pet}; it goes the other way round.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "pet",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 662,
+    "kind": "pet_found",
+    "text": "After a long while at {skill}, {player} has a {pet} to show for it, and is showing it to everyone.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "skill",
+      "player",
+      "pet"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 663,
+    "kind": "pet_found",
+    "text": "Some work for years and never see one. {player} has a {pet} now.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "pet"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 664,
+    "kind": "pet_found",
+    "text": "The {pet} that has been following {player} about turns out to be theirs to keep.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "pet",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 665,
+    "kind": "pet_found",
+    "text": "{player} found a {pet}, or the {pet} found {player}. Either way, they are together now.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "pet"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 666,
+    "kind": "pet_found",
+    "text": "Ask {player} about the {pet}. Actually, do not. They will not stop.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "pet"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 667,
+    "kind": "pet_found",
+    "text": "Word is that {player} has a {pet}. Word is right.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "player",
+      "pet"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 668,
+    "kind": "pet_found",
+    "text": "A {pet} sat down beside {player} today and has not got up since.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "pet",
+      "player"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
+  },
+  {
+    "id": 669,
+    "kind": "pet_found",
+    "text": "There is a {pet} in {player}'s company now, earned the slow way, at {skill}.",
+    "min_n": null,
+    "max_n": null,
+    "needs": [
+      "pet",
+      "player",
+      "skill"
+    ],
+    "enabled": true,
+    "added_at": "2026-12-01T21:50:15.827Z"
   }
 ]

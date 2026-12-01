@@ -1,0 +1,233 @@
+[
+  {
+    "id": 1,
+    "island": "Taiar Island",
+    "item_name": "coins",
+    "min_qty": 3,
+    "max_qty": 12,
+    "weight": 30,
+    "words_one": "a coin",
+    "words_many": "{n} coins, green with the sea",
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "island": "Taiar Island",
+    "item_name": "Onion Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 8,
+    "words_one": "an onion seed",
+    "words_many": "a twist of onion seed, {n} or so",
+    "is_active": true
+  },
+  {
+    "id": 3,
+    "island": "Taiar Island",
+    "item_name": "Carrot Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 8,
+    "words_one": "a carrot seed",
+    "words_many": "a few carrot seeds, {n} of them, dry in a split sack",
+    "is_active": true
+  },
+  {
+    "id": 4,
+    "island": "Taiar Island",
+    "item_name": "Turnip Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 8,
+    "words_one": "a turnip seed",
+    "words_many": "{n} turnip seeds in the corner of a broken crate",
+    "is_active": true
+  },
+  {
+    "id": 5,
+    "island": "Taiar Island",
+    "item_name": "Pea Seeds",
+    "min_qty": 1,
+    "max_qty": 3,
+    "weight": 6,
+    "words_one": "a dried pea, good for sowing",
+    "words_many": "{n} dried peas, good for sowing",
+    "is_active": true
+  },
+  {
+    "id": 6,
+    "island": "Taiar Island",
+    "item_name": "Wild Grain",
+    "min_qty": 2,
+    "max_qty": 5,
+    "weight": 10,
+    "words_one": "a head of wild grain",
+    "words_many": "{n} heads of wild grain, washed down off some field",
+    "is_active": true
+  },
+  {
+    "id": 7,
+    "island": "Taiar Island",
+    "item_name": "River Mussel",
+    "min_qty": 1,
+    "max_qty": 2,
+    "weight": 8,
+    "words_one": "a mussel, shut tight",
+    "words_many": "{n} mussels, shut tight",
+    "is_active": true
+  },
+  {
+    "id": 8,
+    "island": "Taiar Island",
+    "item_name": "Amber",
+    "min_qty": 1,
+    "max_qty": 1,
+    "weight": 6,
+    "words_one": "a lump of amber the size of a thumbnail",
+    "words_many": "{n} lumps of amber",
+    "is_active": true
+  },
+  {
+    "id": 9,
+    "island": "Taiar Island",
+    "item_name": "Bird Nest",
+    "min_qty": 1,
+    "max_qty": 1,
+    "weight": 5,
+    "words_one": "a bird's nest blown down off the rocks",
+    "words_many": "{n} birds' nests",
+    "is_active": true
+  },
+  {
+    "id": 10,
+    "island": "Taiar Island",
+    "item_name": "Locked Rusty Chest",
+    "min_qty": 1,
+    "max_qty": 1,
+    "weight": 3,
+    "words_one": "a small chest, rusted shut",
+    "words_many": "{n} small chests, rusted shut",
+    "is_active": true
+  },
+  {
+    "id": 11,
+    "island": "Antura",
+    "item_name": "coins",
+    "min_qty": 4,
+    "max_qty": 15,
+    "weight": 30,
+    "words_one": "a coin",
+    "words_many": "{n} coins, black with the sea",
+    "is_active": true
+  },
+  {
+    "id": 12,
+    "island": "Antura",
+    "item_name": "Barley Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 8,
+    "words_one": "a seed of barley",
+    "words_many": "a twist of barley seed, {n} or so",
+    "is_active": true
+  },
+  {
+    "id": 13,
+    "island": "Antura",
+    "item_name": "Leek Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 8,
+    "words_one": "a leek seed",
+    "words_many": "{n} leek seeds in a split paper",
+    "is_active": true
+  },
+  {
+    "id": 14,
+    "island": "Antura",
+    "item_name": "Beet Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 8,
+    "words_one": "a beet seed",
+    "words_many": "{n} beet seeds in the corner of a broken crate",
+    "is_active": true
+  },
+  {
+    "id": 15,
+    "island": "Antura",
+    "item_name": "Broad Bean Seeds",
+    "min_qty": 1,
+    "max_qty": 3,
+    "weight": 6,
+    "words_one": "a broad bean, good for sowing",
+    "words_many": "{n} broad beans, good for sowing",
+    "is_active": true
+  },
+  {
+    "id": 16,
+    "island": "Antura",
+    "item_name": "Cabbage Seeds",
+    "min_qty": 2,
+    "max_qty": 4,
+    "weight": 6,
+    "words_one": "a cabbage seed",
+    "words_many": "a pinch of cabbage seed, {n} or so",
+    "is_active": true
+  },
+  {
+    "id": 17,
+    "island": "Antura",
+    "item_name": "Gooseberry Cutting",
+    "min_qty": 1,
+    "max_qty": 1,
+    "weight": 3,
+    "words_one": "a gooseberry cutting, still green",
+    "words_many": "{n} gooseberry cuttings, still green",
+    "is_active": true
+  },
+  {
+    "id": 18,
+    "island": "Antura",
+    "item_name": "Samphire",
+    "min_qty": 2,
+    "max_qty": 5,
+    "weight": 10,
+    "words_one": "a sprig of samphire",
+    "words_many": "{n} sprigs of samphire",
+    "is_active": true
+  },
+  {
+    "id": 19,
+    "island": "Antura",
+    "item_name": "River Mussel",
+    "min_qty": 1,
+    "max_qty": 2,
+    "weight": 8,
+    "words_one": "a mussel, shut tight",
+    "words_many": "{n} mussels, shut tight",
+    "is_active": true
+  },
+  {
+    "id": 20,
+    "island": "Antura",
+    "item_name": "Bird Nest",
+    "min_qty": 1,
+    "max_qty": 1,
+    "weight": 5,
+    "words_one": "a bird's nest blown down off the rocks",
+    "words_many": "{n} birds' nests",
+    "is_active": true
+  },
+  {
+    "id": 21,
+    "island": "Antura",
+    "item_name": "Locked Rusty Chest",
+    "min_qty": 1,
+    "max_qty": 1,
+    "weight": 3,
+    "words_one": "a small chest, rusted shut",
+    "words_many": "{n} small chests, rusted shut",
+    "is_active": true
+  }
+]

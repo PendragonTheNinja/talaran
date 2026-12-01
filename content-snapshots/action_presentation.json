@@ -309,7 +309,7 @@
     "id": 35,
     "action_type": "husbandry",
     "kind": "collect_all",
-    "scene_text": "You go along the pen with a basket, clearing it as you pass.",
+    "scene_text": "You go along the pen, taking what each animal has to give.",
     "cancel_label": "Stop Collecting",
     "created_at": "2026-09-30T11:03:16.529Z",
     "updated_at": "2026-09-30T11:03:16.529Z"
@@ -385,5 +385,59 @@
     "cancel_label": "Stop Building",
     "created_at": "2026-11-02T19:05:10.926Z",
     "updated_at": "2026-11-02T19:05:10.926Z"
+  },
+  {
+    "id": 46,
+    "action_type": "container_open",
+    "kind": null,
+    "scene_text": "You work it open and see what is inside.",
+    "cancel_label": "Stop Opening",
+    "created_at": "2026-11-13T02:20:56.481Z",
+    "updated_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 47,
+    "action_type": "container_open",
+    "kind": "bird_nest",
+    "scene_text": "You pick the nest apart, twig by twig.",
+    "cancel_label": "Stop Opening",
+    "created_at": "2026-11-13T02:20:56.481Z",
+    "updated_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 48,
+    "action_type": "container_open",
+    "kind": "river_mussel",
+    "scene_text": "You work a blade into the seam of the shell.",
+    "cancel_label": "Stop Opening",
+    "created_at": "2026-11-13T02:20:56.481Z",
+    "updated_at": "2026-11-13T02:20:56.481Z"
+  },
+  {
+    "id": 49,
+    "action_type": "vessel_build",
+    "kind": null,
+    "scene_text": "You work on the hull on the slip, fitting each piece as it goes up.",
+    "cancel_label": "Stop Building",
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 50,
+    "action_type": "farming",
+    "kind": "upgrade",
+    "scene_text": "You frame a bigger barn onto the farmstead, beam by beam, and roof it over.",
+    "cancel_label": "Stop Building",
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 51,
+    "action_type": "farming",
+    "kind": "upgrade_shop",
+    "scene_text": "You build on to your shopfront: new shelves, a deeper back room, and a counter long enough to haggle across.",
+    "cancel_label": "Stop Building",
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
   }
 ]

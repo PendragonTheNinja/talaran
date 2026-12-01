@@ -76,7 +76,7 @@
     "id": 3,
     "museum_id": 1,
     "name": "Fish of the Coast",
-    "description": "From the lakes, the rivers and the cold water off the headlands.",
+    "description": "From the lakes, the rivers, and the cold water off the headlands.",
     "display_order": 2,
     "match": [
       {
@@ -92,7 +92,7 @@
     "id": 4,
     "museum_id": 1,
     "name": "Hedgerow and Herb",
-    "description": "Picked by hand from the verges, the woods and the wet ground.",
+    "description": "Picked by hand from the verges, the woods, and the wet ground.",
     "display_order": 3,
     "match": [
       {
@@ -140,7 +140,7 @@
     "id": 5,
     "museum_id": 1,
     "name": "Field and Fold",
-    "description": "Sown, raised and brought in at Novita.",
+    "description": "Sown, raised, and brought in at Novita.",
     "display_order": 4,
     "match": [
       {
@@ -197,7 +197,7 @@
   {
     "id": 6,
     "museum_id": 1,
-    "name": "Hide, Bone and Feather",
+    "name": "Hide, Bone, and Feather",
     "description": "What a hunt leaves once the meat is taken, and what the tanner makes of it.",
     "display_order": 5,
     "match": [
@@ -234,7 +234,7 @@
     "id": 7,
     "museum_id": 1,
     "name": "The Larder",
-    "description": "Meat, stores and the kitchen's work, burnt pans included.",
+    "description": "Meat, stores, and the kitchen's work, burnt pans included.",
     "display_order": 6,
     "match": [
       {
@@ -253,7 +253,7 @@
     "id": 8,
     "museum_id": 1,
     "name": "Tools of the Trades",
-    "description": "The axes, knives, nets and racks every trade on the island is worked with.",
+    "description": "The axes, knives, nets, and racks every trade on the island is worked with.",
     "display_order": 7,
     "match": [
       {
@@ -289,8 +289,8 @@
     "id": 10,
     "museum_id": 1,
     "name": "Curiosities",
-    "description": "Keepsakes, oddments and the things nobody could put anywhere else.",
-    "display_order": 11,
+    "description": "Keepsakes, oddments, and the things nobody could put anywhere else.",
+    "display_order": 12,
     "match": [
       {
         "type": "curio"
@@ -356,5 +356,406 @@
     "is_catch_all": false,
     "created_at": "2026-10-30T21:56:10.618Z",
     "updated_at": "2026-10-30T21:56:10.618Z"
+  },
+  {
+    "id": 14,
+    "museum_id": 1,
+    "name": "From the Islets",
+    "description": "What the sea gave back: keepsakes off the islets around the island, each from its own shore.",
+    "display_order": 11,
+    "match": [
+      {
+        "type": "curio",
+        "subtype": "keepsake"
+      },
+      {
+        "type": "curio",
+        "subtype": "artefact"
+      },
+      {
+        "name": "Fathom Scale"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 15,
+    "museum_id": 2,
+    "name": "Timber",
+    "description": "The wood worked on Antura, in the log and in the plank.",
+    "display_order": 0,
+    "match": [
+      {
+        "type": "log"
+      },
+      {
+        "type": "plank"
+      },
+      {
+        "type": "material",
+        "subtype": "log"
+      },
+      {
+        "type": "material",
+        "subtype": "bark"
+      },
+      {
+        "type": "material",
+        "subtype": "shaft"
+      },
+      {
+        "type": "material",
+        "subtype": "tool_rod"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 16,
+    "museum_id": 2,
+    "name": "Stone and Ore",
+    "description": "What comes up out of Underway, and what the forges of Mettlefell make of it.",
+    "display_order": 1,
+    "match": [
+      {
+        "type": "ore"
+      },
+      {
+        "type": "rock"
+      },
+      {
+        "type": "ingot"
+      },
+      {
+        "type": "gem"
+      },
+      {
+        "type": "fuel"
+      },
+      {
+        "type": "material",
+        "subtype": "stone"
+      },
+      {
+        "type": "material",
+        "subtype": "gem"
+      },
+      {
+        "type": "material",
+        "subtype": "component"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 17,
+    "museum_id": 2,
+    "name": "Fish of the Coast",
+    "description": "From Bidewater and the fast cold water of the Narrows.",
+    "display_order": 2,
+    "match": [
+      {
+        "type": "food",
+        "subtype": "raw_fish"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 18,
+    "museum_id": 2,
+    "name": "Hedgerow and Herb",
+    "description": "Picked by hand from the field margins and the tideline.",
+    "display_order": 3,
+    "match": [
+      {
+        "type": "material",
+        "subtype": "herb"
+      },
+      {
+        "type": "material",
+        "subtype": "berry"
+      },
+      {
+        "type": "material",
+        "subtype": "flower"
+      },
+      {
+        "type": "material",
+        "subtype": "mushroom"
+      },
+      {
+        "type": "material",
+        "subtype": "fungus"
+      },
+      {
+        "type": "material",
+        "subtype": "nut"
+      },
+      {
+        "type": "material",
+        "subtype": "root"
+      },
+      {
+        "type": "material",
+        "subtype": "reagent"
+      },
+      {
+        "type": "material",
+        "subtype": "reed"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 19,
+    "museum_id": 2,
+    "name": "Field and Fold",
+    "description": "Sown, raised, and brought in at Farefield.",
+    "display_order": 4,
+    "match": [
+      {
+        "type": "material",
+        "subtype": "seed"
+      },
+      {
+        "type": "material",
+        "subtype": "grain"
+      },
+      {
+        "type": "material",
+        "subtype": "produce"
+      },
+      {
+        "type": "material",
+        "subtype": "fodder"
+      },
+      {
+        "type": "material",
+        "subtype": "fertiliser"
+      },
+      {
+        "type": "material",
+        "subtype": "hive"
+      },
+      {
+        "type": "material",
+        "subtype": "wax"
+      },
+      {
+        "type": "material",
+        "subtype": "liquid"
+      },
+      {
+        "type": "food",
+        "subtype": "produce"
+      },
+      {
+        "type": "food",
+        "subtype": "dairy"
+      },
+      {
+        "type": "animal"
+      },
+      {
+        "type": "mount"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 20,
+    "museum_id": 2,
+    "name": "Hide, Bone, and Feather",
+    "description": "What a hunt leaves once the meat is taken, and what the tanner makes of it.",
+    "display_order": 5,
+    "match": [
+      {
+        "type": "material",
+        "subtype": "hide"
+      },
+      {
+        "type": "material",
+        "subtype": "leather"
+      },
+      {
+        "type": "material",
+        "subtype": "bones"
+      },
+      {
+        "type": "material",
+        "subtype": "feather"
+      },
+      {
+        "type": "material",
+        "subtype": "cloth"
+      },
+      {
+        "type": "material",
+        "subtype": "fiber"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 21,
+    "museum_id": 2,
+    "name": "The Larder",
+    "description": "The kitchen's work, from salt fish to Shore Pie, burnt pans included.",
+    "display_order": 6,
+    "match": [
+      {
+        "type": "food"
+      },
+      {
+        "type": "material",
+        "subtype": "foodstuff"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 22,
+    "museum_id": 2,
+    "name": "Tools of the Trades",
+    "description": "The tools every trade on Antura is worked with, most of them in Serph.",
+    "display_order": 7,
+    "match": [
+      {
+        "type": "tool"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 23,
+    "museum_id": 2,
+    "name": "Arms and Armour",
+    "description": "What is worn against the weather and carried against the wild.",
+    "display_order": 8,
+    "match": [
+      {
+        "type": "armor"
+      },
+      {
+        "type": "ammo"
+      },
+      {
+        "type": "weapon"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 24,
+    "museum_id": 2,
+    "name": "Spoils of the Fight",
+    "description": "Taken from the creatures of Antura, and had nowhere else.",
+    "display_order": 9,
+    "match": [
+      {
+        "type": "weapon",
+        "subtype": "rare_weapon"
+      },
+      {
+        "type": "armor",
+        "subtype": "shell_armor"
+      },
+      {
+        "name": "Kelpie's Bridle"
+      },
+      {
+        "name": "Snallygaster's Eye"
+      },
+      {
+        "name": "Cave Bear Skull"
+      },
+      {
+        "name": "Bolter's Heartstone"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 25,
+    "museum_id": 2,
+    "name": "Rings and Amulets",
+    "description": "Stones from the island, set in its own metal.",
+    "display_order": 10,
+    "match": [
+      {
+        "type": "jewelry"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 26,
+    "museum_id": 2,
+    "name": "From the Islets",
+    "description": "What the sea gave back: keepsakes off the islets around Antura.",
+    "display_order": 11,
+    "match": [
+      {
+        "type": "curio",
+        "subtype": "keepsake"
+      },
+      {
+        "type": "curio",
+        "subtype": "artefact"
+      },
+      {
+        "name": "Fathom Scale"
+      }
+    ],
+    "is_catch_all": false,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 27,
+    "museum_id": 2,
+    "name": "Curiosities",
+    "description": "Keepsakes, oddments, and the things nobody could put anywhere else.",
+    "display_order": 12,
+    "match": [
+      {
+        "type": "curio"
+      },
+      {
+        "type": "collectible"
+      },
+      {
+        "type": "material",
+        "subtype": "trophy"
+      }
+    ],
+    "is_catch_all": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
   }
 ]

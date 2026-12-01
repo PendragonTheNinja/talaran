@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "key": "skiff",
+    "name": "Skiff",
+    "tier": 1,
+    "build_level": 10,
+    "sail_level": 1,
+    "speed_start": "1.000",
+    "speed_floor": "0.667",
+    "pieces": [
+      {
+        "key": "keel",
+        "name": "Keel and ribs",
+        "materials": [
+          {
+            "qty": 80,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 160,
+            "item": "Ambren Nails"
+          }
+        ]
+      },
+      {
+        "key": "planking",
+        "name": "Planking",
+        "materials": [
+          {
+            "qty": 140,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 300,
+            "item": "Ambren Nails"
+          }
+        ]
+      },
+      {
+        "key": "thwarts",
+        "name": "Thwarts and oars",
+        "materials": [
+          {
+            "qty": 30,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 40,
+            "item": "Ambren Nails"
+          }
+        ]
+      },
+      {
+        "key": "lines",
+        "name": "Lines",
+        "materials": [
+          {
+            "qty": 30,
+            "item": "Nettle Cordage"
+          }
+        ]
+      }
+    ],
+    "description": "An open rowing boat of lapped Lanai planks, long enough for two and light enough to drag up a beach. It goes where the ferry does not.",
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 2,
+    "key": "cog",
+    "name": "Cog",
+    "tier": 2,
+    "build_level": 19,
+    "sail_level": 13,
+    "speed_start": "0.800",
+    "speed_floor": "0.550",
+    "pieces": [
+      {
+        "key": "keel",
+        "name": "Keel and ribs",
+        "materials": [
+          {
+            "qty": 150,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 300,
+            "item": "Serph Nails"
+          }
+        ]
+      },
+      {
+        "key": "planking",
+        "name": "Planking",
+        "materials": [
+          {
+            "qty": 300,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 650,
+            "item": "Serph Nails"
+          }
+        ]
+      },
+      {
+        "key": "deck",
+        "name": "Deck",
+        "materials": [
+          {
+            "qty": 110,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 200,
+            "item": "Serph Nails"
+          }
+        ]
+      },
+      {
+        "key": "mast",
+        "name": "Mast and yard",
+        "materials": [
+          {
+            "qty": 40,
+            "item": "Lanai Planks"
+          },
+          {
+            "qty": 50,
+            "item": "Serph Nails"
+          }
+        ]
+      },
+      {
+        "key": "rigging",
+        "name": "Rigging",
+        "materials": [
+          {
+            "qty": 60,
+            "item": "Nettle Cordage"
+          }
+        ]
+      },
+      {
+        "key": "sail",
+        "name": "Sail",
+        "materials": [
+          {
+            "qty": 20,
+            "item": "Linen Cloth"
+          }
+        ]
+      }
+    ],
+    "description": "A broad, deep-bellied boat of Lanai planks on Serph nails, with one square sail of linen. Slow to turn and hard to sink.",
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  }
+]

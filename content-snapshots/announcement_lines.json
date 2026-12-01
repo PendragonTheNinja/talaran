@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "key": "supporter_thanks",
+    "text": "{player} has put coin toward keeping Talaran's lamps lit. Thank you.",
+    "enabled": true
+  },
+  {
+    "id": 2,
+    "key": "supporter_thanks",
+    "text": "{player} has stood a round for the whole of Talaran. Thank you.",
+    "enabled": true
+  },
+  {
+    "id": 3,
+    "key": "supporter_thanks",
+    "text": "The Maker tips a hat to {player}, who has helped keep the roads open. Thank you.",
+    "enabled": true
+  },
+  {
+    "id": 4,
+    "key": "supporter_thanks",
+    "text": "{player} has dropped a purse in the town box. Talaran is grateful.",
+    "enabled": true
+  },
+  {
+    "id": 5,
+    "key": "supporter_thanks_anonymous",
+    "text": "Someone has put coin toward keeping Talaran's lamps lit, and would rather not say who. Thank you.",
+    "enabled": true
+  },
+  {
+    "id": 6,
+    "key": "supporter_thanks_anonymous",
+    "text": "A purse was left in the town box with no name on it. Talaran is grateful all the same.",
+    "enabled": true
+  },
+  {
+    "id": 7,
+    "key": "supporter_thanks_anonymous",
+    "text": "An anonymous friend of Talaran has helped keep the roads open. Thank you, whoever you are.",
+    "enabled": true
+  }
+]

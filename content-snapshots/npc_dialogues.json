@@ -15,6 +15,11 @@
         "next_stage": "offer"
       },
       {
+        "label": "\"Can you open a locked chest for me?\"",
+        "action": "unlock_chests",
+        "next_stage": null
+      },
+      {
         "label": "\"Maybe later.\"",
         "action": "close",
         "next_stage": null
@@ -54,6 +59,11 @@
     ],
     "options": [
       {
+        "label": "\"Can you open a locked chest for me?\"",
+        "action": "unlock_chests",
+        "next_stage": null
+      },
+      {
         "label": "Close",
         "action": "close",
         "next_stage": null
@@ -76,6 +86,11 @@
         "label": "\"Thank you, Geoffrey.\"",
         "action": "complete_talk_objective:1",
         "next_stage": "complete"
+      },
+      {
+        "label": "\"Can you open a locked chest for me?\"",
+        "action": "unlock_chests",
+        "next_stage": null
       }
     ],
     "created_at": "2026-06-02T00:18:36.224Z",
@@ -89,6 +104,11 @@
       "The forge is yours to use whenever you need it. But don't forget! Build your own workstation when you're ready. My anvil won't wait around forever."
     ],
     "options": [
+      {
+        "label": "\"Can you open a locked chest for me?\"",
+        "action": "unlock_chests",
+        "next_stage": null
+      },
       {
         "label": "Farewell",
         "action": "close",
@@ -674,7 +694,7 @@
       "SECOND. Or third. I have lost one. It does not matter.",
       "You cannot do everything here. Talador has boats, merchants, gulls, me. Trees are elsewhere. Rock is elsewhere. Fish are, obviously, in the water, but the water is also elsewhere.",
       "Every skill lives in a place, and standing in that place is an old fool exactly like me, waiting to teach it to you. We are all called Geo-something. Geonsen. Georgic. Georemy. I do not know why and I stopped asking around year six.",
-      "Go to them and they will GIVE you the tools. Free. Nobody buys their way into a trade here. I think that is rather lovely and nobody agrees with me."
+      "Go to them and they will TEACH you. Free. Nobody buys their way into a trade here. I think that is rather lovely and nobody agrees with me."
     ],
     "options": [
       {
@@ -735,7 +755,7 @@
     "stage_key": "short_2",
     "text_lines": [
       "Cannot do all thing here. Tree other place. Rock other place.",
-      "Every place have teacher. Teacher name start with Geo. Teacher give tool free. Go find teacher.",
+      "Every place have teacher. Teacher name start with Geo. Teacher teach free. Go find teacher.",
       "Big book have all answer. Book fix self. Strange. Go look at book.",
       "Book no help? Ask people in help chat. People nice."
     ],
@@ -792,8 +812,8 @@
     "stage_key": "ready",
     "text_lines": [
       "There. You know more than most who have been here a fortnight, and considerably more than the gulls.",
-      "Take these. The pony is old and she is honest, and she is quicker between towns than your own two feet, which are, if I may, not much. And a little coin, so you begin with something rattling.",
-      "Now. Put the pony on properly, she does no good stood in a bag. Then go somewhere that is not here. Anywhere. The road out is on your map.",
+      "Take these. A hatchet for the trees, a pickaxe for the rock, a rod for the water. Old, all three, and they still bite. And the pony. She is old and she is honest, and she is quicker between towns than your own two feet, which are, if I may, not much. And a little coin, so you begin with something rattling.",
+      "Now. Put the pony on properly, she does no good stood in a bag, and the tools too. Then go somewhere that is not here. Anywhere. The road out is on your map.",
       "And then, ah. Then I am off. I have been meaning to for years and you have handed me a reason, which is the only thing I ever wanted from any of you. Do not come looking. There will be nothing to look at.",
       "Goodbye, you behind his eyes. Mind the gap. Mind the gulls."
     ],
@@ -1375,5 +1395,805 @@
     ],
     "created_at": "2026-11-08T15:05:41.955Z",
     "updated_at": "2026-11-08T15:05:41.955Z"
+  },
+  {
+    "id": 79,
+    "npc_id": 16,
+    "stage_key": "nan1:intro",
+    "text_lines": [
+      "You'll do. You have the look of someone who walks about.",
+      "That box under my window has been bare since the frost. I can't get up the cliff roads the way I used to.",
+      "Sea thrift. The pink. It grows along every wall on this island, so it can't be hard to find. Ten heads of it."
+    ],
+    "options": [
+      {
+        "label": "\"Ten. I can do that.\"",
+        "action": "start_quest:16",
+        "next_stage": "nan1:accepted"
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 80,
+    "npc_id": 16,
+    "stage_key": "nan1:accepted",
+    "text_lines": [
+      "Not the pale ones. The pale ones look tired.",
+      "You'll see it by the roads. Pick it as you go."
+    ],
+    "options": [
+      {
+        "label": "\"Pink. Not tired.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 81,
+    "npc_id": 16,
+    "stage_key": "nan1:progress",
+    "text_lines": [
+      "That isn't ten. I counted the box twice.",
+      "By the roads. It grows on the walls."
+    ],
+    "options": [
+      {
+        "label": "\"Still looking.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 82,
+    "npc_id": 16,
+    "stage_key": "nan1:ready",
+    "text_lines": [
+      "Let me see them.",
+      "Yes. These will do. Most of them."
+    ],
+    "options": [
+      {
+        "label": "\"Here you are.\"",
+        "action": "complete_talk_objective:16",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 83,
+    "npc_id": 16,
+    "stage_key": "nan2:intro",
+    "text_lines": [
+      "I've been looking at it all morning.",
+      "Thrift grows on every wall from here to the Narrows. Anyone walking past sees my box and thinks, she's only put thrift in it.",
+      "Gentian. The blue ones, up on the high roads. Three. Three is plenty. I'm not greedy."
+    ],
+    "options": [
+      {
+        "label": "\"Three gentians.\"",
+        "action": "start_quest:17",
+        "next_stage": "nan2:accepted"
+      },
+      {
+        "label": "\"Another time.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 84,
+    "npc_id": 16,
+    "stage_key": "nan2:accepted",
+    "text_lines": [
+      "They shut when a cloud comes over, so look for them in the sun."
+    ],
+    "options": [
+      {
+        "label": "\"In the sun.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 85,
+    "npc_id": 16,
+    "stage_key": "nan2:progress",
+    "text_lines": [
+      "Three gentians. Up where it's cold."
+    ],
+    "options": [
+      {
+        "label": "\"I know.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 86,
+    "npc_id": 16,
+    "stage_key": "nan2:ready",
+    "text_lines": [
+      "Oh, that's the blue I meant.",
+      "Put them at the front. No, the front. That's the back."
+    ],
+    "options": [
+      {
+        "label": "\"At the front.\"",
+        "action": "complete_talk_objective:17",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 87,
+    "npc_id": 16,
+    "stage_key": "nan3:intro",
+    "text_lines": [
+      "It wants something hanging over the edge. A box looks mean with nothing hanging over the edge.",
+      "There's a green that grows down on the tidal shore at Farvick Narrows. Samphire, the fishwives call it. Ten stems.",
+      "It's down among the rock pools, and it wants someone who knows the shore to find it."
+    ],
+    "options": [
+      {
+        "label": "\"Ten stems of samphire.\"",
+        "action": "start_quest:18",
+        "next_stage": "nan3:accepted"
+      },
+      {
+        "label": "\"Not just now.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 88,
+    "npc_id": 16,
+    "stage_key": "nan3:accepted",
+    "text_lines": [
+      "Mind the tide."
+    ],
+    "options": [
+      {
+        "label": "\"I will.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 89,
+    "npc_id": 16,
+    "stage_key": "nan3:progress",
+    "text_lines": [
+      "Still nothing hanging over the edge."
+    ],
+    "options": [
+      {
+        "label": "\"Soon.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 90,
+    "npc_id": 16,
+    "stage_key": "nan3:ready",
+    "text_lines": [
+      "Samphire. It smells of the sea. Good.",
+      "Now, I've been thinking about the thrift."
+    ],
+    "options": [
+      {
+        "label": "\"What about the thrift?\"",
+        "action": "complete_talk_objective:18",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 91,
+    "npc_id": 16,
+    "stage_key": "nan3:complete",
+    "text_lines": [
+      "I took the thrift out after you'd gone. The box looked bare without it, so I put it all back in.",
+      "It's a good box now. Look at it whenever you're passing."
+    ],
+    "options": [
+      {
+        "label": "\"It's a good box.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 92,
+    "npc_id": 17,
+    "stage_key": "intro",
+    "text_lines": [
+      "Complaints are made in writing, at this desk, between the morning tide and the evening one.",
+      "You've come about the Snallygaster. Everyone comes about the Snallygaster. It took a ram off the Vergehorns road last month, and a line of washing the month before.",
+      "I have the form. The form is complete, except for the creature's part. A complaint must be acknowledged by the party complained of.",
+      "A scale will do. Pressed in the margin."
+    ],
+    "options": [
+      {
+        "label": "\"I'll get you a scale.\"",
+        "action": "start_quest:19",
+        "next_stage": "accepted"
+      },
+      {
+        "label": "\"I'll leave you to it.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 93,
+    "npc_id": 17,
+    "stage_key": "accepted",
+    "text_lines": [
+      "It keeps to the Horns, out on the Vergehorns. It does not sign anything willingly.",
+      "Bring the scale flat, if you can. A curled one won't press."
+    ],
+    "options": [
+      {
+        "label": "\"Flat. Understood.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 94,
+    "npc_id": 17,
+    "stage_key": "progress",
+    "text_lines": [
+      "The form is still waiting on its signature."
+    ],
+    "options": [
+      {
+        "label": "\"I'm working on it.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 95,
+    "npc_id": 17,
+    "stage_key": "ready",
+    "text_lines": [
+      "That is a scale. That is a Snallygaster's scale.",
+      "Pressed in the margin, so. Signed, dated, and filed. The harbormaster will reply in due course."
+    ],
+    "options": [
+      {
+        "label": "\"How long is due course?\"",
+        "action": "complete_talk_objective:19",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 96,
+    "npc_id": 17,
+    "stage_key": "complete",
+    "text_lines": [
+      "Six to eight years, as a rule. I'll send word.",
+      "If it takes another ram in the meantime, that's a second complaint, and a second form."
+    ],
+    "options": [
+      {
+        "label": "\"Of course it is.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 97,
+    "npc_id": 18,
+    "stage_key": "intro",
+    "text_lines": [
+      "See that, over the hedge? That's Ebba Furrow's cabbage patch.",
+      "She tells people hers are bigger. Her cabbages are not bigger. Her cabbages are puffed up, same as her.",
+      "I need someone with no side in it. Grow three fields from my seed and bring me the ten best heads. Then we weigh them in front of everyone."
+    ],
+    "options": [
+      {
+        "label": "\"I'll grow them.\"",
+        "action": "start_quest:20",
+        "next_stage": "accepted"
+      },
+      {
+        "label": "\"I'd rather stay out of it.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 98,
+    "npc_id": 18,
+    "stage_key": "accepted",
+    "text_lines": [
+      "That's my own seed. Thirty of them. Don't let her near it."
+    ],
+    "options": [
+      {
+        "label": "\"I won't.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 99,
+    "npc_id": 18,
+    "stage_key": "progress",
+    "text_lines": [
+      "Three fields, then the ten best heads. The best, mind."
+    ],
+    "options": [
+      {
+        "label": "\"The best.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 100,
+    "npc_id": 18,
+    "stage_key": "ready",
+    "text_lines": [
+      "Look at the size of that one. Ebba's never grown a head like that in her life.",
+      "On the scale with them. Everyone watching."
+    ],
+    "options": [
+      {
+        "label": "\"They're good cabbages.\"",
+        "action": "complete_talk_objective:20",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 101,
+    "npc_id": 18,
+    "stage_key": "complete",
+    "text_lines": [
+      "The whole village saw it. She's gone inside and shut the door.",
+      "You're welcome at my table any time."
+    ],
+    "options": [
+      {
+        "label": "\"Thank you, Wat.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 102,
+    "npc_id": 18,
+    "stage_key": "rival",
+    "text_lines": [
+      "Oh. It's you.",
+      "I hear you've been growing for the other side of the hedge.",
+      "Mind the gate on your way out."
+    ],
+    "options": [
+      {
+        "label": "\"Good day, Wat.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 103,
+    "npc_id": 19,
+    "stage_key": "intro",
+    "text_lines": [
+      "You'll have met Wat. Everybody meets Wat. He makes sure of it.",
+      "Forty years he's been leaning on that hedge, telling people his cabbages are bigger than mine.",
+      "I don't want to argue. I want it settled. Grow three fields from my seed, bring me the ten best heads, and we'll put them on the scale."
+    ],
+    "options": [
+      {
+        "label": "\"I'll grow them.\"",
+        "action": "start_quest:21",
+        "next_stage": "accepted"
+      },
+      {
+        "label": "\"I'd rather stay out of it.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 104,
+    "npc_id": 19,
+    "stage_key": "accepted",
+    "text_lines": [
+      "Thirty seeds. Plant them deep. They like their feet cold."
+    ],
+    "options": [
+      {
+        "label": "\"Deep and cold.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 105,
+    "npc_id": 19,
+    "stage_key": "progress",
+    "text_lines": [
+      "Three fields, then the ten best heads."
+    ],
+    "options": [
+      {
+        "label": "\"Soon.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 106,
+    "npc_id": 19,
+    "stage_key": "ready",
+    "text_lines": [
+      "Well. Put them on the scale.",
+      "Heavier than his. I knew it, but it's nice to have it seen."
+    ],
+    "options": [
+      {
+        "label": "\"Heavier than his.\"",
+        "action": "complete_talk_objective:21",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 107,
+    "npc_id": 19,
+    "stage_key": "complete",
+    "text_lines": [
+      "I've no more to say about cabbages. I said it all, and I was right.",
+      "There's seed in it for you. Beets and leeks. Grow those. They don't argue."
+    ],
+    "options": [
+      {
+        "label": "\"Thank you, Ebba.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 108,
+    "npc_id": 19,
+    "stage_key": "rival",
+    "text_lines": [
+      "I know whose seed you planted.",
+      "Good day to you."
+    ],
+    "options": [
+      {
+        "label": "\"Good day.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 109,
+    "npc_id": 20,
+    "stage_key": "intro",
+    "text_lines": [
+      "You'll want an ale. Everyone wants an ale. It's thirty, and I don't run a tab.",
+      "I ran one once. My great-grandmother did, anyway. The book's still behind the bar.",
+      "Hrolf. No other name in it, only Hrolf, and a tally of marks three pages long. He drank here the winter the harbor froze, two hundred years back, and he never paid.",
+      "They say he's still about, out on the islets off Taiar where the drowned keep watch. If you find him, his purse is owed to this house."
+    ],
+    "options": [
+      {
+        "label": "\"I'll collect.\"",
+        "action": "start_quest:22",
+        "next_stage": "accepted"
+      },
+      {
+        "label": "\"Just the ale, thanks.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 110,
+    "npc_id": 20,
+    "stage_key": "accepted",
+    "text_lines": [
+      "He won't be the only one of his kind out there. You'll know him when you meet him.",
+      "Bring me the purse. Whatever's in it, the tab's settled."
+    ],
+    "options": [
+      {
+        "label": "\"I'll find him.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 111,
+    "npc_id": 20,
+    "stage_key": "progress",
+    "text_lines": [
+      "The book's still open at his page."
+    ],
+    "options": [
+      {
+        "label": "\"Not yet.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 112,
+    "npc_id": 20,
+    "stage_key": "ready",
+    "text_lines": [
+      "That's his purse. Look at the stitching. Nobody sews like that anymore.",
+      "I'll strike him out of the book."
+    ],
+    "options": [
+      {
+        "label": "\"Settled, then.\"",
+        "action": "complete_talk_objective:22",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 113,
+    "npc_id": 20,
+    "stage_key": "complete",
+    "text_lines": [
+      "Two hundred years and three pages of marks. Struck through.",
+      "Your next round is on the house. Your next one. Not every one."
+    ],
+    "options": [
+      {
+        "label": "\"Fair enough.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 114,
+    "npc_id": 21,
+    "stage_key": "intro",
+    "text_lines": [
+      "Nathan Friddik. Eldest.",
+      "If you're going anywhere near either of my brothers, I've something for them. I'm not going myself. We don't, as a rule."
+    ],
+    "options": [
+      {
+        "label": "\"What needs taking?\"",
+        "action": "errand_accept",
+        "next_stage": null
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 115,
+    "npc_id": 22,
+    "stage_key": "intro",
+    "text_lines": [
+      "Matthew Friddik. You'll have met one of the others. They talk about me, I expect.",
+      "If you're heading their way, there's something needs taking."
+    ],
+    "options": [
+      {
+        "label": "\"What needs taking?\"",
+        "action": "errand_accept",
+        "next_stage": null
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 116,
+    "npc_id": 23,
+    "stage_key": "intro",
+    "text_lines": [
+      "Christopher Friddik. Youngest.",
+      "I have things that need carrying to my brothers, and I'd sooner not carry them."
+    ],
+    "options": [
+      {
+        "label": "\"What needs taking?\"",
+        "action": "errand_accept",
+        "next_stage": null
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 117,
+    "npc_id": 21,
+    "stage_key": "errand_again",
+    "text_lines": [
+      "You again. Good. There's more wants taking."
+    ],
+    "options": [
+      {
+        "label": "\"What needs taking?\"",
+        "action": "errand_accept",
+        "next_stage": null
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 118,
+    "npc_id": 22,
+    "stage_key": "errand_again",
+    "text_lines": [
+      "Back, are you? There's always something."
+    ],
+    "options": [
+      {
+        "label": "\"What needs taking?\"",
+        "action": "errand_accept",
+        "next_stage": null
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 119,
+    "npc_id": 23,
+    "stage_key": "errand_again",
+    "text_lines": [
+      "You. Good. I've another one."
+    ],
+    "options": [
+      {
+        "label": "\"What needs taking?\"",
+        "action": "errand_accept",
+        "next_stage": null
+      },
+      {
+        "label": "\"Not today.\"",
+        "action": "close",
+        "next_stage": null
+      }
+    ],
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
   }
 ]

@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "npc_id": 21,
+    "line": "Mother still sets seven places at the table. Nobody says anything about it.",
+    "chance_one_in": 25,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 2,
+    "npc_id": 22,
+    "line": "There were seven of us, once. Four went through an old door one spring to see where it went. It went somewhere. Not here.",
+    "chance_one_in": 25,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 3,
+    "npc_id": 23,
+    "line": "Some nights the Rift hums as if someone on the other side is trying the latch. I sleep near it, in case.",
+    "chance_one_in": 25,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  }
+]

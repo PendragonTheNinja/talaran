@@ -69,18 +69,126 @@
     "id": 12,
     "spot_id": 6,
     "creature_id": 9,
-    "weight": 50
+    "weight": 44
   },
   {
     "id": 13,
     "spot_id": 6,
     "creature_id": 12,
-    "weight": 35
+    "weight": 31
   },
   {
     "id": 14,
     "spot_id": 6,
     "creature_id": 13,
-    "weight": 15
+    "weight": 25
+  },
+  {
+    "id": 15,
+    "spot_id": 7,
+    "creature_id": 14,
+    "weight": 1
+  },
+  {
+    "id": 16,
+    "spot_id": 8,
+    "creature_id": 14,
+    "weight": 1
+  },
+  {
+    "id": 17,
+    "spot_id": 9,
+    "creature_id": 15,
+    "weight": 1
+  },
+  {
+    "id": 18,
+    "spot_id": 10,
+    "creature_id": 15,
+    "weight": 1
+  },
+  {
+    "id": 19,
+    "spot_id": 11,
+    "creature_id": 16,
+    "weight": 1
+  },
+  {
+    "id": 20,
+    "spot_id": 12,
+    "creature_id": 17,
+    "weight": 1
+  },
+  {
+    "id": 21,
+    "spot_id": 13,
+    "creature_id": 18,
+    "weight": 1
+  },
+  {
+    "id": 22,
+    "spot_id": 13,
+    "creature_id": 19,
+    "weight": 1
+  },
+  {
+    "id": 23,
+    "spot_id": 14,
+    "creature_id": 20,
+    "weight": 1
+  },
+  {
+    "id": 24,
+    "spot_id": 14,
+    "creature_id": 21,
+    "weight": 1
+  },
+  {
+    "id": 25,
+    "spot_id": 14,
+    "creature_id": 22,
+    "weight": 1
+  },
+  {
+    "id": 26,
+    "spot_id": 15,
+    "creature_id": 23,
+    "weight": 70
+  },
+  {
+    "id": 27,
+    "spot_id": 15,
+    "creature_id": 24,
+    "weight": 30
+  },
+  {
+    "id": 28,
+    "spot_id": 16,
+    "creature_id": 25,
+    "weight": 1
+  },
+  {
+    "id": 29,
+    "spot_id": 17,
+    "creature_id": 25,
+    "weight": 1
+  },
+  {
+    "id": 30,
+    "spot_id": 18,
+    "creature_id": 26,
+    "weight": 1
+  },
+  {
+    "id": 31,
+    "spot_id": 19,
+    "creature_id": 26,
+    "weight": 1
+  },
+  {
+    "id": 32,
+    "spot_id": 20,
+    "creature_id": 27,
+    "weight": 1
   }
 ]

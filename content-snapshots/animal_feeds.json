@@ -1,0 +1,194 @@
+[
+  {
+    "id": 1,
+    "species_id": 1,
+    "item_name": "Grain",
+    "qty": 1,
+    "display_order": 0,
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "species_id": 1,
+    "item_name": "Barley",
+    "qty": 1,
+    "display_order": 1,
+    "is_active": true
+  },
+  {
+    "id": 3,
+    "species_id": 1,
+    "item_name": "Peas",
+    "qty": 1,
+    "display_order": 2,
+    "is_active": true
+  },
+  {
+    "id": 4,
+    "species_id": 1,
+    "item_name": "Cabbage",
+    "qty": 2,
+    "display_order": 3,
+    "is_active": true
+  },
+  {
+    "id": 5,
+    "species_id": 2,
+    "item_name": "Grain",
+    "qty": 2,
+    "display_order": 4,
+    "is_active": true
+  },
+  {
+    "id": 6,
+    "species_id": 2,
+    "item_name": "Barley",
+    "qty": 2,
+    "display_order": 5,
+    "is_active": true
+  },
+  {
+    "id": 7,
+    "species_id": 2,
+    "item_name": "Turnip",
+    "qty": 4,
+    "display_order": 6,
+    "is_active": true
+  },
+  {
+    "id": 8,
+    "species_id": 2,
+    "item_name": "Beet",
+    "qty": 4,
+    "display_order": 7,
+    "is_active": true
+  },
+  {
+    "id": 9,
+    "species_id": 3,
+    "item_name": "Grain",
+    "qty": 2,
+    "display_order": 8,
+    "is_active": true
+  },
+  {
+    "id": 10,
+    "species_id": 3,
+    "item_name": "Barley",
+    "qty": 2,
+    "display_order": 9,
+    "is_active": true
+  },
+  {
+    "id": 11,
+    "species_id": 3,
+    "item_name": "Peas",
+    "qty": 2,
+    "display_order": 10,
+    "is_active": true
+  },
+  {
+    "id": 12,
+    "species_id": 3,
+    "item_name": "Broad Beans",
+    "qty": 2,
+    "display_order": 11,
+    "is_active": true
+  },
+  {
+    "id": 13,
+    "species_id": 3,
+    "item_name": "Turnip",
+    "qty": 4,
+    "display_order": 12,
+    "is_active": true
+  },
+  {
+    "id": 14,
+    "species_id": 3,
+    "item_name": "Beet",
+    "qty": 4,
+    "display_order": 13,
+    "is_active": true
+  },
+  {
+    "id": 15,
+    "species_id": 3,
+    "item_name": "Cabbage",
+    "qty": 4,
+    "display_order": 14,
+    "is_active": true
+  },
+  {
+    "id": 16,
+    "species_id": 3,
+    "item_name": "Hazelnuts",
+    "qty": 4,
+    "display_order": 15,
+    "is_active": true
+  },
+  {
+    "id": 17,
+    "species_id": 4,
+    "item_name": "Grain",
+    "qty": 2,
+    "display_order": 16,
+    "is_active": true
+  },
+  {
+    "id": 18,
+    "species_id": 4,
+    "item_name": "Barley",
+    "qty": 2,
+    "display_order": 17,
+    "is_active": true
+  },
+  {
+    "id": 19,
+    "species_id": 4,
+    "item_name": "Broad Beans",
+    "qty": 2,
+    "display_order": 18,
+    "is_active": true
+  },
+  {
+    "id": 20,
+    "species_id": 4,
+    "item_name": "Carrot",
+    "qty": 4,
+    "display_order": 19,
+    "is_active": true
+  },
+  {
+    "id": 21,
+    "species_id": 5,
+    "item_name": "Grain",
+    "qty": 2,
+    "display_order": 20,
+    "is_active": true
+  },
+  {
+    "id": 22,
+    "species_id": 5,
+    "item_name": "Barley",
+    "qty": 2,
+    "display_order": 21,
+    "is_active": true
+  },
+  {
+    "id": 23,
+    "species_id": 5,
+    "item_name": "Broad Beans",
+    "qty": 2,
+    "display_order": 22,
+    "is_active": true
+  },
+  {
+    "id": 24,
+    "species_id": 5,
+    "item_name": "Carrot",
+    "qty": 4,
+    "display_order": 23,
+    "is_active": true
+  }
+]

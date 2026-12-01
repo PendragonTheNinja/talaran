@@ -317,5 +317,203 @@
     "required_amount": 1,
     "created_at": "2026-10-30T21:56:10.618Z",
     "updated_at": "2026-10-30T21:56:10.618Z"
+  },
+  {
+    "id": 39,
+    "quest_id": 15,
+    "order": 1,
+    "description": "Keep an eye out for Quank on the islets of other islands, and have his Tidbit with you",
+    "type": "return_tidbit",
+    "target_item": "Tidbit",
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 40,
+    "quest_id": 16,
+    "order": 1,
+    "description": "Bring Nan ten Sea Thrift, picked along the roads",
+    "type": "give",
+    "target_item": "Sea Thrift",
+    "required_amount": 10,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 41,
+    "quest_id": 16,
+    "order": 2,
+    "description": "Give them to Nan",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 42,
+    "quest_id": 17,
+    "order": 1,
+    "description": "Bring Nan three Spring Gentian from the high roads",
+    "type": "give",
+    "target_item": "Spring Gentian",
+    "required_amount": 3,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 43,
+    "quest_id": 17,
+    "order": 2,
+    "description": "Give them to Nan",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 44,
+    "quest_id": 18,
+    "order": 1,
+    "description": "Bring Nan ten Samphire from the tidal shore at Farvick Narrows",
+    "type": "give",
+    "target_item": "Samphire",
+    "required_amount": 10,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 45,
+    "quest_id": 18,
+    "order": 2,
+    "description": "Give them to Nan",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 46,
+    "quest_id": 19,
+    "order": 1,
+    "description": "Kill a Snallygaster on the Horns at Vergehorns",
+    "type": "kill",
+    "target_item": "Snallygaster",
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 47,
+    "quest_id": 19,
+    "order": 2,
+    "description": "Bring the clerk a Snallyscale for the margin",
+    "type": "give",
+    "target_item": "Snallyscale",
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 48,
+    "quest_id": 19,
+    "order": 3,
+    "description": "Return to Aldous Penhallow",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 49,
+    "quest_id": 20,
+    "order": 1,
+    "description": "Bring in three fields of cabbage from Wat's seed",
+    "type": "harvest",
+    "target_item": "Cabbage",
+    "required_amount": 3,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 50,
+    "quest_id": 20,
+    "order": 2,
+    "description": "Bring Wat the ten best heads",
+    "type": "give",
+    "target_item": "Cabbage",
+    "required_amount": 10,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 51,
+    "quest_id": 20,
+    "order": 3,
+    "description": "Put them on the scale for Wat",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 52,
+    "quest_id": 21,
+    "order": 1,
+    "description": "Bring in three fields of cabbage from Ebba's seed",
+    "type": "harvest",
+    "target_item": "Cabbage",
+    "required_amount": 3,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 53,
+    "quest_id": 21,
+    "order": 2,
+    "description": "Bring Ebba the ten best heads",
+    "type": "give",
+    "target_item": "Cabbage",
+    "required_amount": 10,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 54,
+    "quest_id": 21,
+    "order": 3,
+    "description": "Put them on the scale for Ebba",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 55,
+    "quest_id": 22,
+    "order": 1,
+    "description": "Find Hrolf among the Draugr of The Ruin, off Taiar, and take his purse",
+    "type": "give",
+    "target_item": "Hrolf's Purse",
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 56,
+    "quest_id": 22,
+    "order": 2,
+    "description": "Bring the purse to Odda Fenn",
+    "type": "talk",
+    "target_item": null,
+    "required_amount": 1,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
   }
 ]

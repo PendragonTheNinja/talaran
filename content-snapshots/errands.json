@@ -1,0 +1,499 @@
+[
+  {
+    "id": 1,
+    "key": "good_hammer",
+    "pool": "friddick",
+    "name": "The Good Hammer",
+    "legs": [
+      {
+        "to": "Matthew Friddik",
+        "from": "Nathan Friddik",
+        "item": "Matthew's Good Hammer",
+        "late": [
+          "I noticed.",
+          "Tell Nathan I noticed. I spent {late} looking for it."
+        ],
+        "offer": [
+          "I borrowed Matthew's good hammer. The good one. He has two, and this is the good one.",
+          "He hasn't noticed. Put it back on his bench before he does. You've got {limit}."
+        ],
+        "on_time": [
+          "Oh, that's where it went.",
+          "I hadn't noticed it was gone. Don't tell Nathan I hadn't noticed."
+        ],
+        "waiting": [
+          "Is it back on his bench? Then why are you still here?"
+        ],
+        "very_late": [
+          "I bought a new hammer. Then I bought a second new hammer, in case.",
+          "Put that one with the others."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 2,
+    "key": "still_warm",
+    "pool": "friddick",
+    "name": "Still Warm",
+    "legs": [
+      {
+        "to": "Christopher Friddik",
+        "from": "Matthew Friddik",
+        "item": "Matthew's Pie",
+        "late": [
+          "It's cold.",
+          "Of course it's cold. It's been {late} late. It's always cold."
+        ],
+        "offer": [
+          "A pie. For Christopher. It's his birthday, or it was, or it will be. I lose track.",
+          "It has to be warm when it gets there. You've got {limit} before it isn't."
+        ],
+        "on_time": [
+          "It's warm.",
+          "Tell Matthew nothing. If he finds out it was warm, he'll be impossible."
+        ],
+        "waiting": [
+          "Every minute you stand here, it's getting colder."
+        ],
+        "very_late": [
+          "This pie has been on a long journey. I can tell. It has seen things.",
+          "I'll eat it anyway. Don't tell him that either."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 3,
+    "key": "strong_words",
+    "pool": "friddick",
+    "name": "A Strongly Worded Letter",
+    "legs": [
+      {
+        "to": "Nathan Friddik",
+        "from": "Christopher Friddik",
+        "item": "Strongly Worded Letter",
+        "late": [
+          "This is {late} late. He'll think I kept him waiting on purpose.",
+          "I'm not writing back. He can wait a while himself."
+        ],
+        "offer": [
+          "Take this to Nathan. It's about the ladder. He knows which ladder.",
+          "You've got {limit}, before I think better of it."
+        ],
+        "on_time": [
+          "The ladder.",
+          "I gave that ladder back in the spring. He knows I gave it back.",
+          "Hold on. I'll write back."
+        ],
+        "waiting": [
+          "The ladder letter. Nathan. Go on."
+        ],
+        "very_late": [
+          "By the time this got to me, I'd forgotten I ever had his ladder.",
+          "I'm not answering a letter this old."
+        ]
+      },
+      {
+        "to": "Christopher Friddik",
+        "from": "Nathan Friddik",
+        "item": "Even More Strongly Worded Reply",
+        "late": [
+          "He'll have counted the rungs again by now.",
+          "Fine."
+        ],
+        "offer": [
+          "Give him this. It says the ladder came back with three rungs missing. He'll say it didn't. It did.",
+          "You've got {limit}."
+        ],
+        "on_time": [
+          "Three rungs.",
+          "It had two missing when he lent it to me. I'll put that in the next one."
+        ],
+        "waiting": [
+          "Three rungs. Go on."
+        ],
+        "very_late": [
+          "I've bought a new ladder since. I'll tell him in my next letter. Slowly."
+        ]
+      }
+    ],
+    "reward_gold": 80,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 150,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 4,
+    "key": "portrait",
+    "pool": "friddick",
+    "name": "The Family Portrait",
+    "legs": [
+      {
+        "to": "Matthew Friddik",
+        "from": "Nathan Friddik",
+        "item": "Family Portrait",
+        "late": [
+          "The paint's dried with his thumbprint in it.",
+          "It can go on my wall anyway."
+        ],
+        "offer": [
+          "Mother wants a portrait of the three of us. We can't stand in a room together, so we've been painted one at a time.",
+          "It's Matthew's turn to have it on his wall. You've got {limit}. The paint's still wet."
+        ],
+        "on_time": [
+          "He's painted himself taller than me.",
+          "Give it here. There. Now I'm taller. It can stay on my wall a while."
+        ],
+        "waiting": [
+          "Wet paint. Go."
+        ],
+        "very_late": [
+          "It's dusty. How is a painting dusty?",
+          "Hang it there. No, there."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 5,
+    "key": "birthday_card",
+    "pool": "friddick",
+    "name": "Mother's Birthday Card",
+    "legs": [
+      {
+        "to": "Nathan Friddik",
+        "from": "Matthew Friddik",
+        "item": "Mother's Birthday Card",
+        "late": [
+          "{late} late. By the time it got round to Christopher, her birthday would be over.",
+          "I'll send her a letter instead. She'll say she likes letters better. She won't mean it."
+        ],
+        "offer": [
+          "Mother's birthday card. I've signed it. Nathan signs it next, then Christopher, then it goes to her.",
+          "You've got {limit}. Her birthday isn't for a month, but Nathan is slow."
+        ],
+        "on_time": [
+          "He's signed it in very big letters.",
+          "I'll sign it in bigger ones."
+        ],
+        "waiting": [
+          "Nathan, then Christopher. Off you go."
+        ],
+        "very_late": [
+          "Her birthday's been and gone. She'll have had a card from everyone but us.",
+          "Again."
+        ]
+      },
+      {
+        "to": "Christopher Friddik",
+        "from": "Nathan Friddik",
+        "item": "Mother's Birthday Card",
+        "late": [
+          "Her birthday's tomorrow. Fine. Fine."
+        ],
+        "offer": [
+          "Christopher next. You've got {limit}. Tell him there's no room left."
+        ],
+        "on_time": [
+          "There's no room left.",
+          "I'll sign the back. Mother always turns them over."
+        ],
+        "waiting": [
+          "Go on. He has to have room to sign."
+        ],
+        "very_late": [
+          "Her birthday was last week. I'll write \"belated\" in very small letters."
+        ]
+      }
+    ],
+    "reward_gold": 80,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 150,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 6,
+    "key": "eggs_for_matthew",
+    "pool": "friddick",
+    "name": "Eggs for Matthew",
+    "legs": [
+      {
+        "to": "Matthew Friddik",
+        "from": "Nathan Friddik",
+        "item": "Egg",
+        "late": [
+          "He said these were coming {late} ago.",
+          "I've had my breakfast now. I'll have them tomorrow."
+        ],
+        "offer": [
+          "Matthew's been after eggs. I said I'd send some, and then I didn't.",
+          "Take him {qty} eggs and tell him they're from me. Where they're really from is between us. You've got {limit}."
+        ],
+        "supply": 6,
+        "on_time": [
+          "Eggs. From Nathan, are they.",
+          "They're not, are they. Never mind. Eggs are eggs."
+        ],
+        "waiting": [
+          "Eggs. Matthew. He's waiting, and he's no good at it."
+        ],
+        "very_late": [
+          "I'd given up on these. I've bought a hen."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 7,
+    "key": "lavender_for_christopher",
+    "pool": "friddick",
+    "name": "Lavender for the Rift",
+    "legs": [
+      {
+        "to": "Christopher Friddik",
+        "from": "Nathan Friddik",
+        "item": "Lavender",
+        "late": [
+          "These have been round the island, haven't they.",
+          "They'll still do."
+        ],
+        "offer": [
+          "Christopher says the rift smells of nothing, and nothing is worse than something. His words.",
+          "Bring him {qty} sprigs of lavender. You've got {limit}."
+        ],
+        "supply": 5,
+        "on_time": [
+          "That's better. Now it smells of lavender and nothing.",
+          "Tell Nathan it helped. Don't tell him how much."
+        ],
+        "waiting": [
+          "Lavender, for the rift. Go on."
+        ],
+        "very_late": [
+          "I've got used to the smell of nothing. I'll keep these for when I'm not used to it."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 8,
+    "key": "whiting_for_nathan",
+    "pool": "friddick",
+    "name": "Fish for Nathan",
+    "legs": [
+      {
+        "to": "Nathan Friddik",
+        "from": "Matthew Friddik",
+        "item": "Whiting",
+        "late": [
+          "These smell like they took the long way.",
+          "I'll eat them anyway."
+        ],
+        "offer": [
+          "Nathan says I never send him fish. I've sent him fish. He eats it and forgets.",
+          "Bring him {qty} whiting, raw, so he can see they're fresh. You've got {limit}."
+        ],
+        "supply": 4,
+        "on_time": [
+          "Fish. From Matthew.",
+          "First fish he's sent me in years. Don't tell him I said that."
+        ],
+        "waiting": [
+          "Whiting, for Nathan. Before they turn."
+        ],
+        "very_late": [
+          "I can't eat these. They can go on the roses."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 9,
+    "key": "straw_for_nathan",
+    "pool": "friddick",
+    "name": "Straw for the Roof",
+    "legs": [
+      {
+        "to": "Nathan Friddik",
+        "from": "Matthew Friddik",
+        "item": "Straw",
+        "late": [
+          "It rained {late} ago. I'll mend it anyway."
+        ],
+        "offer": [
+          "Nathan's roof lets the rain in. He won't ask, so I'm asking for him.",
+          "Take him {qty} bundles of straw. You've got {limit}. Don't say it was my idea."
+        ],
+        "supply": 20,
+        "on_time": [
+          "Straw? I didn't ask for straw.",
+          "Leave it by the door. Tell Matthew I didn't need it."
+        ],
+        "waiting": [
+          "Straw, Nathan, roof. That's all you need to remember."
+        ],
+        "very_late": [
+          "The roof came in. This can go on the new one."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 10,
+    "key": "daisies_for_christopher",
+    "pool": "friddick",
+    "name": "Daisies for the Sill",
+    "legs": [
+      {
+        "to": "Christopher Friddik",
+        "from": "Matthew Friddik",
+        "item": "Daisy",
+        "late": [
+          "They've wilted. So have I."
+        ],
+        "offer": [
+          "Christopher stands out at the rift all day with nothing to look at but the light.",
+          "Bring him {qty} daisies for his windowsill. You've got {limit}."
+        ],
+        "supply": 6,
+        "on_time": [
+          "Daisies.",
+          "I haven't got a windowsill. I'll put them in a cup."
+        ],
+        "waiting": [
+          "Daisies. For the windowsill. Go."
+        ],
+        "very_late": [
+          "These were daisies once. I'll take his word for it."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 11,
+    "key": "feathers_for_matthew",
+    "pool": "friddick",
+    "name": "Feathers for Flies",
+    "legs": [
+      {
+        "to": "Matthew Friddik",
+        "from": "Christopher Friddik",
+        "item": "Feathers",
+        "late": [
+          "The fish have stopped biting for the day. Thanks all the same."
+        ],
+        "offer": [
+          "Matthew ties his own flies for fishing, and he's always short of feathers.",
+          "Bring him {qty} feathers, and tell him I said nothing about his knots. You've got {limit}."
+        ],
+        "supply": 10,
+        "on_time": [
+          "Feathers. He's said something about my knots, hasn't he.",
+          "He hasn't? Then he's thinking it."
+        ],
+        "waiting": [
+          "Feathers. For Matthew's flies."
+        ],
+        "very_late": [
+          "I've gone over to worms."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 12,
+    "key": "turnips_for_nathan",
+    "pool": "friddick",
+    "name": "A Bet Is a Bet",
+    "legs": [
+      {
+        "to": "Nathan Friddik",
+        "from": "Christopher Friddik",
+        "item": "Turnip",
+        "late": [
+          "He owes me for the wait now. Tell him that."
+        ],
+        "offer": [
+          "I lost a bet to Nathan. Five turnips. I'm not walking over there to say so.",
+          "Bring him {qty} turnips. If he asks, I lost on purpose. You've got {limit}."
+        ],
+        "supply": 5,
+        "on_time": [
+          "Five turnips.",
+          "He'll say he lost on purpose. He didn't."
+        ],
+        "waiting": [
+          "The turnips. Nathan. Off you go."
+        ],
+        "very_late": [
+          "I'd forgotten the bet. I'd forgotten who won. Turnips, though. Lovely."
+        ]
+      }
+    ],
+    "reward_gold": 40,
+    "reward_skill": "Wayfaring",
+    "reward_xp": 75,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  }
+]

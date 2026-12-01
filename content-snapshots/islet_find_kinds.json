@@ -1,0 +1,106 @@
+[
+  {
+    "key": "artefact",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "cache",
+    "skill": null,
+    "amount_min": 1,
+    "amount_max": 1,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "chest",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "flowers",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "nests",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "nothing",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "patch",
+    "skill": "Foraging",
+    "amount_min": 40,
+    "amount_max": 40,
+    "boost": "3.00",
+    "is_active": true
+  },
+  {
+    "key": "quank",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  },
+  {
+    "key": "shoal",
+    "skill": "Fishing",
+    "amount_min": 40,
+    "amount_max": 40,
+    "boost": "3.00",
+    "is_active": true
+  },
+  {
+    "key": "stand",
+    "skill": "Woodcutting",
+    "amount_min": 40,
+    "amount_max": 40,
+    "boost": "3.00",
+    "is_active": true
+  },
+  {
+    "key": "trail",
+    "skill": "Hunting",
+    "amount_min": 15,
+    "amount_max": 15,
+    "boost": "3.00",
+    "is_active": true
+  },
+  {
+    "key": "vein",
+    "skill": "Mining",
+    "amount_min": 25,
+    "amount_max": 40,
+    "boost": "3.00",
+    "is_active": true
+  },
+  {
+    "key": "young",
+    "skill": null,
+    "amount_min": 0,
+    "amount_max": 0,
+    "boost": "1.00",
+    "is_active": true
+  }
+]

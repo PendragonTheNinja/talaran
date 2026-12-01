@@ -9,7 +9,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 2,
@@ -21,7 +23,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 3,
@@ -33,7 +37,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 4,
@@ -45,7 +51,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 5,
@@ -57,7 +65,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 6,
@@ -69,7 +79,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 7,
@@ -81,7 +93,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 8,
@@ -93,7 +107,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 9,
@@ -105,7 +121,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 10,
@@ -117,7 +135,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 11,
@@ -129,7 +149,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 12,
@@ -141,7 +163,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 13,
@@ -153,7 +177,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 14,
@@ -165,7 +191,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 15,
@@ -177,7 +205,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 16,
@@ -189,7 +219,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 17,
@@ -201,7 +233,9 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   },
   {
     "id": 18,
@@ -213,6 +247,134 @@
     "required_level": null,
     "is_bidirectional": true,
     "created_at": "2026-05-26T23:30:55.261Z",
-    "updated_at": "2026-05-26T23:30:55.261Z"
+    "updated_at": "2026-05-26T23:30:55.261Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 19,
+    "from_location_id": 22,
+    "to_location_id": 23,
+    "base_travel_time": 38,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 20,
+    "from_location_id": 23,
+    "to_location_id": 24,
+    "base_travel_time": 97,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 21,
+    "from_location_id": 24,
+    "to_location_id": 25,
+    "base_travel_time": 85,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 24,
+    "from_location_id": 24,
+    "to_location_id": 26,
+    "base_travel_time": 91,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 25,
+    "from_location_id": 26,
+    "to_location_id": 28,
+    "base_travel_time": 137,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 26,
+    "from_location_id": 27,
+    "to_location_id": 29,
+    "base_travel_time": 240,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 27,
+    "from_location_id": 1,
+    "to_location_id": 22,
+    "base_travel_time": 420,
+    "travel_type": "sea",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": 50,
+    "ferry_seconds": 480
+  },
+  {
+    "id": 28,
+    "from_location_id": 22,
+    "to_location_id": 27,
+    "base_travel_time": 83,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
+  },
+  {
+    "id": 29,
+    "from_location_id": 25,
+    "to_location_id": 23,
+    "base_travel_time": 102,
+    "travel_type": "walking",
+    "required_skill": null,
+    "required_level": null,
+    "is_bidirectional": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "ferry_fare": null,
+    "ferry_seconds": null
   }
 ]

@@ -1,0 +1,20 @@
+[
+  {
+    "locked_item": "Locked Antura Chest",
+    "unlocked_item": "Antura Chest",
+    "fee": 200,
+    "is_active": true
+  },
+  {
+    "locked_item": "Locked Rusty Chest",
+    "unlocked_item": "Rusty Chest",
+    "fee": 25,
+    "is_active": true
+  },
+  {
+    "locked_item": "Locked Sea Chest",
+    "unlocked_item": "Sea Chest",
+    "fee": 100,
+    "is_active": true
+  }
+]

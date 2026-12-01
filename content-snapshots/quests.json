@@ -15,7 +15,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 2,
@@ -33,7 +36,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 3,
@@ -51,7 +57,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 4,
@@ -69,7 +78,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 5,
@@ -87,7 +99,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 7,
@@ -105,7 +120,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 8,
@@ -118,12 +136,15 @@
     "created_at": "2026-08-11T18:00:05.645Z",
     "updated_at": "2026-08-11T18:00:05.645Z",
     "start_items": "[]",
-    "reward_items": "[{\"itemName\":\"Novice's Pony\",\"qty\":1}]",
+    "reward_items": "[{\"itemName\":\"Ambren Hatchet\",\"qty\":1},{\"itemName\":\"Ambren Pickaxe\",\"qty\":1},{\"itemName\":\"Ambren Fishing Rod\",\"qty\":1},{\"itemName\":\"Novice's Pony\",\"qty\":1}]",
     "reward_xp": 0,
     "reward_gold": 150,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 9,
@@ -141,7 +162,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 10,
@@ -159,7 +183,10 @@
     "reward_gold": 0,
     "start_choices": "[{\"key\":\"mace\",\"label\":\"Ambren Mace\",\"items\":[{\"itemName\":\"Ambren Mace\",\"qty\":1}]},{\"key\":\"spear\",\"label\":\"Ambren Spear\",\"items\":[{\"itemName\":\"Ambren Spear\",\"qty\":1}]}]",
     "reward_skill_xp": "[{\"skill\":\"Defense\",\"xp\":1500},{\"skill\":\"Constitution\",\"xp\":750}]",
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 13,
@@ -177,7 +204,10 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   },
   {
     "id": 14,
@@ -195,6 +225,177 @@
     "reward_gold": 0,
     "start_choices": null,
     "reward_skill_xp": null,
-    "is_tutorial": true
+    "is_tutorial": true,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
+  },
+  {
+    "id": 15,
+    "name": "Keep an Eye Out for Quank",
+    "description": "Quank gave you a Tidbit on one of the islets off Taiar and was gone before you could ask why. He did not say you could keep it.",
+    "skill": null,
+    "npc_name": "Quank",
+    "location_id": 21,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": null,
+    "reward_items": null,
+    "reward_xp": null,
+    "reward_gold": 0,
+    "start_choices": null,
+    "reward_skill_xp": null,
+    "is_tutorial": false,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
+  },
+  {
+    "id": 16,
+    "name": "Nan's Window Box",
+    "description": "An old woman in Wendhaven wants her window box filled, and she cannot get up the cliff roads anymore.",
+    "skill": "Wayfaring",
+    "npc_name": "Nan",
+    "location_id": 22,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": null,
+    "reward_items": null,
+    "reward_xp": 1500,
+    "reward_gold": 100,
+    "start_choices": null,
+    "reward_skill_xp": null,
+    "is_tutorial": false,
+    "stage_prefix": "nan1:",
+    "requires_quest_id": null,
+    "exclusive_group": null
+  },
+  {
+    "id": 17,
+    "name": "Something Nobody Else Has",
+    "description": "Nan has decided thrift is too common for her window box.",
+    "skill": "Wayfaring",
+    "npc_name": "Nan",
+    "location_id": 22,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": null,
+    "reward_items": null,
+    "reward_xp": 1500,
+    "reward_gold": 150,
+    "start_choices": null,
+    "reward_skill_xp": null,
+    "is_tutorial": false,
+    "stage_prefix": "nan2:",
+    "requires_quest_id": 16,
+    "exclusive_group": null
+  },
+  {
+    "id": 18,
+    "name": "Over the Edge",
+    "description": "Nan wants something trailing over the edge of her window box.",
+    "skill": "Foraging",
+    "npc_name": "Nan",
+    "location_id": 22,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": null,
+    "reward_items": null,
+    "reward_xp": 2000,
+    "reward_gold": 300,
+    "start_choices": null,
+    "reward_skill_xp": null,
+    "is_tutorial": false,
+    "stage_prefix": "nan3:",
+    "requires_quest_id": 17,
+    "exclusive_group": null
+  },
+  {
+    "id": 19,
+    "name": "A Complaint Regarding the Snallygaster",
+    "description": "The harbor clerk in Wendhaven has a complaint ready to file. It wants only the creature's acknowledgment.",
+    "skill": "Melee",
+    "npc_name": "Aldous Penhallow",
+    "location_id": 22,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": null,
+    "reward_items": null,
+    "reward_xp": 2500,
+    "reward_gold": 250,
+    "start_choices": null,
+    "reward_skill_xp": "[{\"skill\":\"Defense\",\"xp\":3000},{\"skill\":\"Constitution\",\"xp\":1500}]",
+    "is_tutorial": false,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
+  },
+  {
+    "id": 20,
+    "name": "Wat's Cabbages",
+    "description": "Wat Greening says his cabbages are bigger than his neighbor's, and wants it proved on the scale.",
+    "skill": "Farming",
+    "npc_name": "Wat Greening",
+    "location_id": 23,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": "[{\"itemName\":\"Cabbage Seeds\",\"qty\":30}]",
+    "reward_items": null,
+    "reward_xp": 2500,
+    "reward_gold": 400,
+    "start_choices": null,
+    "reward_skill_xp": null,
+    "is_tutorial": false,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": "farefield_cabbage"
+  },
+  {
+    "id": 21,
+    "name": "Ebba's Cabbages",
+    "description": "Ebba Furrow says her cabbages are bigger than her neighbor's, and wants it settled for good.",
+    "skill": "Farming",
+    "npc_name": "Ebba Furrow",
+    "location_id": 23,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": "[{\"itemName\":\"Cabbage Seeds\",\"qty\":30}]",
+    "reward_items": "[{\"itemName\":\"Beet Seeds\",\"qty\":15},{\"itemName\":\"Leek Seeds\",\"qty\":15}]",
+    "reward_xp": 2500,
+    "reward_gold": 0,
+    "start_choices": null,
+    "reward_skill_xp": null,
+    "is_tutorial": false,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": "farefield_cabbage"
+  },
+  {
+    "id": 22,
+    "name": "The Draugr's Bar Tab",
+    "description": "Odda Fenn keeps a tally book her great-grandmother started. One customer never paid: Hrolf, a Draugr, two hundred years ago.",
+    "skill": "Melee",
+    "npc_name": "Odda Fenn",
+    "location_id": 22,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "start_items": null,
+    "reward_items": "[{\"itemName\":\"Ale\",\"qty\":3}]",
+    "reward_xp": 1500,
+    "reward_gold": 300,
+    "start_choices": null,
+    "reward_skill_xp": "[{\"skill\":\"Defense\",\"xp\":1800},{\"skill\":\"Constitution\",\"xp\":900}]",
+    "is_tutorial": false,
+    "stage_prefix": null,
+    "requires_quest_id": null,
+    "exclusive_group": null
   }
 ]

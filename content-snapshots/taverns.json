@@ -4,6 +4,17 @@
     "location_id": 1,
     "name": "The Salty Sloth",
     "description": "A low room off the Talador docks, all pipe smoke and wet wool. The sloth carved over the door lost most of its nose to a gull years ago.",
-    "bard_npc_id": 15
+    "bard_npc_id": 15,
+    "ale_price": null,
+    "keeper_name": null
+  },
+  {
+    "id": 2,
+    "location_id": 22,
+    "name": "The Gaster's Gaze",
+    "description": "A low taproom on the Wendhaven quay with a painted eye over the door. The sailors touch it for luck on the way out. The ale is dear, and the keeper knows it.",
+    "bard_npc_id": null,
+    "ale_price": 30,
+    "keeper_name": "Odda Fenn"
   }
 ]

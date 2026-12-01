@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "key": "bronze_shore",
+    "name": "The Bronze Shore",
+    "description": "A white beach under a sun that never moves, and a sea the color of a bronze shield. Everything there that is alive is partly metal.",
+    "warning_line": "The air over {location} has begun to shimmer, like heat off a road at noon. It smells of hot metal and salt.",
+    "open_line": "A tear has opened over {location}. Through it is a white beach under a hard sun, and things of bronze are coming up off the sand.",
+    "held_line": "The tear over {location} has closed behind the last of the bronze. {count} fought there, and {top} brought down the most.",
+    "lost_line": "The tear over {location} has closed on its own, with the sound of a great door shutting. What was left of the horde went back through it.",
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "key": "annwn",
+    "name": "Annwn",
+    "description": "A hall where it is always evening, a hunt that never ends, and lakes that are not the depth they look.",
+    "warning_line": "Over {location} the light has gone the color of late evening, though it is nowhere near dark. Somewhere a long way off, hounds are giving tongue.",
+    "open_line": "A tear has opened over {location}. On the far side is a hall where it is always evening, and the hunt is coming out of it.",
+    "held_line": "The tear over {location} has closed, and the evening light has gone with it. {count} fought there, and {top} brought down the most.",
+    "lost_line": "The tear over {location} has closed on its own. The horn sounded once on the far side, and the hunt went home.",
+    "is_active": true
+  }
+]

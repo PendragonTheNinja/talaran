@@ -7,7 +7,8 @@
     "kind": "drawn",
     "description": "Warehouses along the quay, where the ships unload and the rats come ashore with the cargo.",
     "display_order": 1,
-    "is_active": true
+    "is_active": true,
+    "world_event_id": null
   },
   {
     "id": 2,
@@ -15,9 +16,10 @@
     "location_id": 6,
     "name": "The Stackyards",
     "kind": "drawn",
-    "description": "Barns, ricks and the stubble round them. Rats in the grain, jackalopes in the fields, dogs after the flocks.",
+    "description": "Barns, ricks, and the stubble round them. Rats in the grain, jackalopes in the fields, dogs after the flocks.",
     "display_order": 1,
-    "is_active": true
+    "is_active": true,
+    "world_event_id": null
   },
   {
     "id": 3,
@@ -27,7 +29,8 @@
     "kind": "chosen",
     "description": "Black rocks under the cliff. Crabs feed in the shallows, and the wreckers wait above them for a ship.",
     "display_order": 1,
-    "is_active": true
+    "is_active": true,
+    "world_event_id": null
   },
   {
     "id": 4,
@@ -37,7 +40,8 @@
     "kind": "drawn",
     "description": "Waste rock tipped down the hillside from the workings. Gougers graze the slope and jumpers watch the ore carts.",
     "display_order": 1,
-    "is_active": true
+    "is_active": true,
+    "world_event_id": null
   },
   {
     "id": 5,
@@ -47,7 +51,8 @@
     "kind": "drawn",
     "description": "Galleries the miners gave up long ago. Jumpers squat in the dry ones. Something knocks in the deep ones.",
     "display_order": 1,
-    "is_active": true
+    "is_active": true,
+    "world_event_id": null
   },
   {
     "id": 6,
@@ -57,6 +62,161 @@
     "kind": "drawn",
     "description": "Past the last felling, where the trees are old and the light comes down green. Wolves run here, and worse.",
     "display_order": 1,
-    "is_active": true
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 7,
+    "key": "trow_the_rocky_islet",
+    "location_id": 15,
+    "name": "The Trow's Hoard",
+    "kind": "guardian",
+    "description": "A cleft in the rock heaped with other people's things, and something squatting on top of the heap.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 8,
+    "key": "trow_the_drowned_quarry",
+    "location_id": 20,
+    "name": "The Trow's Hoard",
+    "kind": "guardian",
+    "description": "A cleft in the rock heaped with other people's things, and something squatting on top of the heap.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 9,
+    "key": "siren_the_sea_stack",
+    "location_id": 19,
+    "name": "The Siren's Rock",
+    "kind": "guardian",
+    "description": "A flat rock above the breaking water, with a chest wedged in a crack behind it and someone singing.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 10,
+    "key": "siren_the_reef",
+    "location_id": 17,
+    "name": "The Siren's Rock",
+    "kind": "guardian",
+    "description": "A flat rock above the breaking water, with a chest wedged in a crack behind it and someone singing.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 11,
+    "key": "draugr_the_ruin",
+    "location_id": 21,
+    "name": "The Drowned Watch",
+    "kind": "guardian",
+    "description": "Inside the ruined doorway a figure stands guard over a sea chest, dripping, as if it had walked up out of the sea this morning.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 12,
+    "key": "mettlefell_burners",
+    "location_id": 24,
+    "name": "The Burners' Yard",
+    "kind": "chosen",
+    "description": "Charcoal stacks smoking at the edge of the trees, and the sheds the burners keep locked. Something has clawed at every door.",
+    "display_order": 1,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 13,
+    "key": "farvick_shallows",
+    "location_id": 27,
+    "name": "The Haunted Shallows",
+    "kind": "chosen",
+    "description": "Slack water between the shoals, where a horse stands up to its knees and something on the shingle rattles like shells.",
+    "display_order": 1,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 14,
+    "key": "vergehorns_heights",
+    "location_id": 29,
+    "name": "The Horns",
+    "kind": "chosen",
+    "description": "Two headlands of bare rock in the wind, the raiders' boats drawn up in the cove below and the eyries above.",
+    "display_order": 1,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 15,
+    "key": "yondereach_passes",
+    "location_id": 28,
+    "name": "The High Passes",
+    "kind": "drawn",
+    "description": "A road of scree and broken stone below the caves, where the slopes have a way of coming down on people.",
+    "display_order": 1,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 16,
+    "key": "blue_man_the_granite_skerry",
+    "location_id": 31,
+    "name": "The Blue Man's Water",
+    "kind": "guardian",
+    "description": "A channel of dark water between the rocks, with a chest wedged at the bottom of it, and something long and blue lying in the channel with it.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 17,
+    "key": "blue_man_the_tide_cut_quarry",
+    "location_id": 36,
+    "name": "The Blue Man's Water",
+    "kind": "guardian",
+    "description": "A channel of dark water between the rocks, with a chest wedged at the bottom of it, and something long and blue lying in the channel with it.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 18,
+    "key": "each_uisge_the_bird_cliff",
+    "location_id": 35,
+    "name": "The Water Horse's Shallows",
+    "kind": "guardian",
+    "description": "Knee-deep water over sand, a chest half buried in it, and a black horse standing over the chest with its head down, as if grazing.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 19,
+    "key": "each_uisge_the_kelp_reef",
+    "location_id": 33,
+    "name": "The Water Horse's Shallows",
+    "kind": "guardian",
+    "description": "Knee-deep water over sand, a chest half buried in it, and a black horse standing over the chest with its head down, as if grazing.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
+  },
+  {
+    "id": 20,
+    "key": "nuckelavee_the_wreck",
+    "location_id": 37,
+    "name": "The Wreck's Hold",
+    "kind": "guardian",
+    "description": "The dark of the wreck's hold, where a sea chest sits lashed to a rib of the hull, and something stands over it that is both horse and rider.",
+    "display_order": 0,
+    "is_active": true,
+    "world_event_id": null
   }
 ]

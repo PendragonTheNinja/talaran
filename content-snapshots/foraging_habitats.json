@@ -71,6 +71,13 @@
         "weight": 2,
         "notable": true,
         "itemName": "Faelight Bloom"
+      },
+      {
+        "xp": 31,
+        "max": 2,
+        "min": 1,
+        "weight": 60,
+        "itemName": "Flax Seeds"
       }
     ],
     "display_order": 1,
@@ -298,5 +305,93 @@
     "created_at": "2026-07-25T16:11:23.176Z",
     "updated_at": "2026-07-25T16:11:23.176Z",
     "scene_text": "You pick your way through a bramble thicket, gathering what you can reach."
+  },
+  {
+    "id": 5,
+    "location_id": 23,
+    "name": "Seed Ground",
+    "description": "The ragged margins of the fields, where everything the farmers ever sowed has gone to seed and come back wild.",
+    "required_level": 13,
+    "base_timer": 65,
+    "min_timer": 36,
+    "drop_table": [
+      {
+        "xp": 48,
+        "max": 3,
+        "min": 1,
+        "weight": 60,
+        "itemName": "Barley Seeds"
+      },
+      {
+        "xp": 49,
+        "max": 2,
+        "min": 1,
+        "weight": 50,
+        "itemName": "Cabbage Seeds"
+      },
+      {
+        "xp": 50,
+        "max": 2,
+        "min": 1,
+        "weight": 45,
+        "itemName": "Leek Seeds"
+      },
+      {
+        "xp": 51,
+        "max": 2,
+        "min": 1,
+        "weight": 40,
+        "itemName": "Beet Seeds"
+      },
+      {
+        "xp": 52,
+        "max": 2,
+        "min": 1,
+        "weight": 35,
+        "itemName": "Broad Bean Seeds"
+      },
+      {
+        "xp": 53,
+        "max": 1,
+        "min": 1,
+        "weight": 20,
+        "itemName": "Gooseberry Cutting"
+      }
+    ],
+    "display_order": 1,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "scene_text": "You work along the field margins, shaking seed heads into your palm."
+  },
+  {
+    "id": 6,
+    "location_id": 27,
+    "name": "Tidal Shore",
+    "description": "Rock pools and salt marsh left by the ebb, crusted white where the sun has dried them.",
+    "required_level": 19,
+    "base_timer": 70,
+    "min_timer": 39,
+    "drop_table": [
+      {
+        "xp": 60,
+        "max": 3,
+        "min": 1,
+        "weight": 60,
+        "itemName": "Samphire"
+      },
+      {
+        "xp": 60,
+        "max": 2,
+        "min": 1,
+        "weight": 40,
+        "itemName": "Sea Salt"
+      }
+    ],
+    "display_order": 1,
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z",
+    "scene_text": "You pick your way along the tideline, scraping and cutting as you go."
   }
 ]

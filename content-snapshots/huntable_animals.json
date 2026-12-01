@@ -12,7 +12,9 @@
     "drop_table": "[{\"itemName\":\"Venison\",\"min\":1,\"max\":2,\"chance\":100},{\"itemName\":\"Bones\",\"min\":1,\"max\":1,\"chance\":55},{\"itemName\":\"Deerhide\",\"min\":1,\"max\":1,\"chance\":45},{\"itemName\":\"Antler\",\"min\":1,\"max\":1,\"chance\":0.33,\"notable\":true},{\"itemName\":\"Calf\",\"min\":1,\"max\":1,\"chance\":3,\"notable\":true},{\"itemName\":\"Rouncey Foal\",\"min\":1,\"max\":1,\"chance\":1,\"notable\":true}]",
     "is_active": true,
     "created_at": "2026-06-30T02:26:57.980Z",
-    "updated_at": "2026-06-30T02:26:57.980Z"
+    "updated_at": "2026-06-30T02:26:57.980Z",
+    "weak_arrow_text": null,
+    "weak_arrow_warning": null
   },
   {
     "id": 2,
@@ -27,7 +29,9 @@
     "drop_table": "[{\"itemName\":\"Boar Meat\",\"min\":1,\"max\":2,\"chance\":100},{\"itemName\":\"Bones\",\"min\":1,\"max\":2,\"chance\":55},{\"itemName\":\"Boarhide\",\"min\":1,\"max\":1,\"chance\":45},{\"itemName\":\"Boar Tusk\",\"min\":1,\"max\":1,\"chance\":0.33,\"notable\":true},{\"itemName\":\"Calf\",\"min\":1,\"max\":2,\"chance\":3,\"notable\":true},{\"itemName\":\"Rouncey Foal\",\"min\":1,\"max\":1,\"chance\":1,\"notable\":true},{\"itemName\":\"Palfrey Foal\",\"min\":1,\"max\":1,\"chance\":0.5,\"notable\":true}]",
     "is_active": true,
     "created_at": "2026-06-30T02:26:57.982Z",
-    "updated_at": "2026-06-30T02:26:57.982Z"
+    "updated_at": "2026-06-30T02:26:57.982Z",
+    "weak_arrow_text": null,
+    "weak_arrow_warning": null
   },
   {
     "id": 3,
@@ -42,6 +46,8 @@
     "drop_table": "[{\"itemName\":\"Sloth Meat\",\"min\":2,\"max\":3,\"chance\":100},{\"itemName\":\"Bones\",\"min\":2,\"max\":3,\"chance\":55},{\"itemName\":\"Slothhide\",\"min\":1,\"max\":1,\"chance\":50},{\"itemName\":\"Sloth Claw\",\"min\":1,\"max\":1,\"chance\":0.33,\"notable\":true},{\"itemName\":\"Calf\",\"min\":1,\"max\":2,\"chance\":3,\"notable\":true},{\"itemName\":\"Palfrey Foal\",\"min\":1,\"max\":2,\"chance\":0.5,\"notable\":true},{\"itemName\":\"Rouncey Foal\",\"min\":1,\"max\":2,\"chance\":1,\"notable\":true}]",
     "is_active": true,
     "created_at": "2026-06-30T02:26:57.984Z",
-    "updated_at": "2026-06-30T02:26:57.984Z"
+    "updated_at": "2026-06-30T02:26:57.984Z",
+    "weak_arrow_text": "The arrow skips off the sloth's matted hide. That old beast wants a harder point than Ambren.",
+    "weak_arrow_warning": "Your Ambren arrows will barely mark a hide like that."
   }
 ]

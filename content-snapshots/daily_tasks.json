@@ -1,0 +1,347 @@
+[
+  {
+    "id": 1,
+    "npc_name": "Geoffrey",
+    "item_name": "Ambren Nails",
+    "quantity": 40,
+    "ask": [
+      "I'm short of nails for a cart wheel. {qty} Ambren nails, if ye have them."
+    ],
+    "thanks": [
+      "Good nails. Straight, mostly."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 2,
+    "npc_name": "Geoffrey",
+    "item_name": "Ambren Ingot",
+    "quantity": 10,
+    "ask": [
+      "A merchant wants a run of hinges and I've not the ingots. {qty} Ambren ingots would see me through."
+    ],
+    "thanks": [
+      "That's the order filled. Ye smelt a clean ingot."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 3,
+    "npc_name": "Geoffrey",
+    "item_name": "Ambren Hook",
+    "quantity": 6,
+    "ask": [
+      "The fishers keep losing hooks to the big ones at Dawncrest. {qty} Ambren hooks for my shelf."
+    ],
+    "thanks": [
+      "They'll lose these too. That's good for business."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 4,
+    "npc_name": "Geossica",
+    "item_name": "Lanai Planks",
+    "quantity": 25,
+    "ask": [
+      "I'm laying a new floor in the bench shed. {qty} lanai planks would do it."
+    ],
+    "thanks": [
+      "Good, even boards. The floor will be glad of them."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 5,
+    "npc_name": "Geossica",
+    "item_name": "Lanai Arrow Shafts",
+    "quantity": 25,
+    "ask": [
+      "Geonsen's been on at me for shafts again. {qty} arrow shafts, and he can stop asking."
+    ],
+    "thanks": [
+      "There. That'll keep him quiet for a fortnight."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 6,
+    "npc_name": "Geossica",
+    "item_name": "Lanai Tool Rod",
+    "quantity": 10,
+    "ask": [
+      "Handles. Everybody breaks handles. {qty} tool rods for the rack."
+    ],
+    "thanks": [
+      "Straight grain on all of them. You've got the eye now."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 7,
+    "npc_name": "Geonsen",
+    "item_name": "Feathers",
+    "quantity": 25,
+    "ask": [
+      "I'm fletching for the winter and I'm short of feathers. {qty} feathers."
+    ],
+    "thanks": [
+      "Good, clean flights. These will fly true."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 8,
+    "npc_name": "Geonsen",
+    "item_name": "Buckskin",
+    "quantity": 3,
+    "ask": [
+      "The old jerkin's through at the elbows. {qty} buckskins, and I'll have it mended."
+    ],
+    "thanks": [
+      "Well taken. You're hunting it kindly, I can tell from the hide."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 9,
+    "npc_name": "Georgic",
+    "item_name": "Carrot",
+    "quantity": 30,
+    "ask": [
+      "I've promised the Novita kitchen carrots and my own row came up thin. {qty} carrots."
+    ],
+    "thanks": [
+      "Good roots. Sweet, by the look of them."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 10,
+    "npc_name": "Georgic",
+    "item_name": "Onion",
+    "quantity": 30,
+    "ask": [
+      "Pickling week. {qty} onions, if you've grown them."
+    ],
+    "thanks": [
+      "That's the jars filled. My eyes are watering just looking at them."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 11,
+    "npc_name": "Georgic",
+    "item_name": "Turnip",
+    "quantity": 20,
+    "ask": [
+      "Geothro wants turnips for the cattle over winter. {qty} turnips."
+    ],
+    "thanks": [
+      "He'll be pleased. He won't say so, but he will be."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 12,
+    "npc_name": "Geothro",
+    "item_name": "Egg",
+    "quantity": 15,
+    "ask": [
+      "The baker's short and my hens are sulking. {qty} eggs, if yours aren't."
+    ],
+    "thanks": [
+      "Brown and speckled, the good kind. Your hens are happy."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 13,
+    "npc_name": "Geothro",
+    "item_name": "Honeycomb",
+    "quantity": 3,
+    "ask": [
+      "The children at Novita were promised honey and the bees here have other ideas. {qty} honeycombs."
+    ],
+    "thanks": [
+      "Thank you. You've not been stung much, by the look of you. Well done."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 14,
+    "npc_name": "Georemy",
+    "item_name": "Whiting",
+    "quantity": 15,
+    "ask": [
+      "I am weighing fish for my records. {qty} whiting, if you would."
+    ],
+    "thanks": [
+      "Noted. Thank you. The records grow."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 15,
+    "npc_name": "Georemy",
+    "item_name": "Tiddle",
+    "quantity": 20,
+    "ask": [
+      "Small fish say a great deal about a water. {qty} tiddle for the study."
+    ],
+    "thanks": [
+      "Healthy, all of them. A good sign."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 16,
+    "npc_name": "Georemy",
+    "item_name": "Perch",
+    "quantity": 12,
+    "ask": [
+      "{qty} perch. Do not ask what for. I will tell you anyway, and it will take an hour."
+    ],
+    "thanks": [
+      "Excellent. The hour is yours, whenever you want it."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 17,
+    "npc_name": "Geomima",
+    "item_name": "Cooked Whiting",
+    "quantity": 10,
+    "ask": [
+      "The almshouse needs feeding and I have three pans on already. {qty} cooked whiting, cooked through."
+    ],
+    "thanks": [
+      "Not one burnt. I am almost impressed."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 18,
+    "npc_name": "Geomima",
+    "item_name": "Root Pottage",
+    "quantity": 6,
+    "ask": [
+      "A cold night coming. {qty} bowls of root pottage for the sick ward."
+    ],
+    "thanks": [
+      "Thick enough to stand a spoon in. Good."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 19,
+    "npc_name": "Geomima",
+    "item_name": "Flatbread",
+    "quantity": 10,
+    "ask": [
+      "Market day and I have no bread. {qty} flatbreads, quickly."
+    ],
+    "thanks": [
+      "Warm still. You walked fast."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 20,
+    "npc_name": "Georold",
+    "item_name": "Ratskin",
+    "quantity": 10,
+    "ask": [
+      "The harbor wants proof I am still keeping count. {qty} ratskins. They like proof."
+    ],
+    "thanks": [
+      "Counted. Filed. The harbor is satisfied, for once."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 21,
+    "npc_name": "Geosper",
+    "item_name": "Cut Quartz",
+    "quantity": 5,
+    "ask": [
+      "A Rift pilgrim wants a set of matched stones and I'm behind. {qty} cut quartz."
+    ],
+    "thanks": [
+      "Clean facets. You've been practicing."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 22,
+    "npc_name": "Geosper",
+    "item_name": "Halter & Lead",
+    "quantity": 2,
+    "ask": [
+      "Geothro keeps losing halters to his horses. {qty} halters."
+    ],
+    "thanks": [
+      "Good stitching. He'll lose them anyway."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  },
+  {
+    "id": 23,
+    "npc_name": "Georome",
+    "item_name": "Rough Quartz",
+    "quantity": 5,
+    "ask": [
+      "The altar stones are worn smooth. {qty} rough quartz, raw, for new ones."
+    ],
+    "thanks": [
+      "These will do. The light likes a stone with some fight left in it."
+    ],
+    "is_active": true,
+    "created_at": "2026-11-26T23:19:30.933Z",
+    "updated_at": "2026-11-26T23:19:30.933Z"
+  }
+]
