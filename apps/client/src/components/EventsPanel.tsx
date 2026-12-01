@@ -3,6 +3,7 @@ import './EventsPanel.css'
 import { useIsMobile } from '../lib/useIsMobile'
 import { useDockableWindow } from '../lib/useDockableWindow'
 import DockableWindow from './DockableWindow'
+import { getCreatureImage } from '../lib/items'
 import { useWorldEvents, timeLeft, dueIn, endedWords, isMerchant, isTear, type WorldEvent } from '../lib/worldEvents'
 
 interface EventsPanelProps {
@@ -115,6 +116,25 @@ function LiveEvent({ event: e, now }: { event: WorldEvent; now: number }) {
             <div className="ev-pool-label">
                 {e.poolLeft.toLocaleString()} of {e.poolTotal.toLocaleString()} {isMerchant(e) ? 'goods unsold' : isTear(e) ? 'of the horde still to drive back' : 'actions left'}
             </div>
+            {isTear(e) && e.creatures?.length ? (
+                <div className="ev-tear-creatures">
+                    <div className="ev-tear-creatures-title">Coming through</div>
+                    {e.creatures.map(c => (
+                        <div key={c.name} className="ev-tear-creature">
+                            <img
+                                className="ev-tear-creature-img"
+                                src={getCreatureImage(c.name)}
+                                alt=""
+                                onError={ev => { ev.currentTarget.style.visibility = 'hidden' }}
+                            />
+                            <div className="ev-tear-creature-text">
+                                <div className="ev-tear-creature-name">{c.name} <span className="ev-tear-creature-level">level {c.level}</span></div>
+                                {c.description && <div className="ev-tear-creature-desc">{c.description}</div>}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : null}
             {isTear(e) && e.minKills ? (
                 <div className="ev-pool-label">The three who bring down the most are paid when it closes, from {e.minKills} kills.</div>
             ) : null}

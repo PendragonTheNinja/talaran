@@ -23,6 +23,8 @@ export interface WorldEvent {
     /** A tear (kind 'invasion'): open yet, or only warned of; and the kills that place a player in its top three. */
     opened?: boolean
     minKills?: number | null
+    /** An open tear: what came through it, weakest first. */
+    creatures?: { name: string; level: number; description: string | null }[]
 }
 
 export interface WorldEvents {

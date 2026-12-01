@@ -518,10 +518,28 @@ export async function listEvents(): Promise<{ live: any[]; recent: any[]; mercha
         // and how many kills place a player in its top three.
         ...(r.kind === 'invasion' ? { opened: !!r.opened_at, minKills: r.min_kills ?? null } : {}),
     });
+    // What came through each open tear (Nathan, 2026-12-01): portrait, name,
+    // level, and what the thing is. Only once it has opened; drops and
+    // weaknesses stay the Bestiary's to tell.
+    const openTears = liveRows.filter((r: any) => r.kind === 'invasion' && r.opened_at).map((r: any) => r.id);
+    const throughTears = new Map<number, { name: string; level: number; description: string | null }[]>();
+    if (openTears.length) {
+        const rows = await db('fighting_spots as s')
+            .join('fighting_spot_creatures as fc', 'fc.spot_id', 's.id')
+            .join('creatures as c', 'c.id', 'fc.creature_id')
+            .whereIn('s.world_event_id', openTears)
+            .orderBy(['c.level', 'c.name'])
+            .select('s.world_event_id', 'c.name', 'c.level', 'c.description');
+        for (const c of rows) {
+            const list = throughTears.get(c.world_event_id) ?? [];
+            list.push({ name: c.name, level: Number(c.level), description: c.description ?? null });
+            throughTears.set(c.world_event_id, list);
+        }
+    }
     const settings = await db('world_event_settings').where({ id: 1 }).first();
     const merchantOut = liveRows.some((r: any) => r.kind === 'merchant');
     return {
-        live: liveRows.map(shape),
+        live: liveRows.map((r: any) => throughTears.has(r.id) ? { ...shape(r), creatures: throughTears.get(r.id) } : shape(r)),
         recent: recentRows.map(shape),
         merchantNextAt: settings?.merchant_enabled && !merchantOut ? settings.merchant_next_at ?? null : null,
     };
