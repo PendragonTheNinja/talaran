@@ -552,3 +552,20 @@
     line-height: 1;
     opacity: 0.85;
 }
+/* ── Goods on a counter (Nathan, 2026-12-01) ──────────────────────────────────
+   Poly Haven wood_table_worn (CC0; docs/art-list.md) under a thin wash of the
+   theme's deep color, each line of goods on a see-through plate over it. */
+.mkt-list {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-bg-deep) 30%, transparent), color-mix(in srgb, var(--color-bg-deep) 40%, transparent)),
+    url('/images/ui/market-table.webp') center / 420px;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.mkt-list .mkt-row { background: color-mix(in srgb, var(--color-bg-deep) 55%, transparent); }
+:root[data-theme='scriptorium'] .mkt-list {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-bg-deep) 18%, transparent), color-mix(in srgb, var(--color-bg-deep) 26%, transparent)),
+    url('/images/ui/market-table.webp') center / 420px;
+}
+:root[data-theme='scriptorium'] .mkt-list .mkt-row { background: color-mix(in srgb, var(--color-bg-raised) 78%, transparent); }

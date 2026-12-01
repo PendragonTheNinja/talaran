@@ -7,6 +7,7 @@ import AnimalsTab from './AnimalsTab'
 import ConfirmModal from './ConfirmModal'
 import HireSection from './HireSection'
 import { listWords } from '../lib/listWords'
+import { getItemIcon } from '../lib/items'
 import './FarmPanel.css'
 import ErrorLine from './ErrorLine'
 
@@ -26,7 +27,8 @@ interface Plot {
     id: number; slotIndex: number; state: string; soilState: string
     /** Percent of a crop's XP this field teaches, by its place (server lib/holdingShare.ts). */
     xpShare?: number
-    crop: { id: number; name: string; isPerennial: boolean } | null
+    /** seedItem and produceItem are the item names the card draws (server services/farming.ts). */
+    crop: { id: number; name: string; isPerennial: boolean; seedItem?: string; produceItem?: string } | null
     seedCount: number; readyAt: string | null; secondsRemaining: number | null
     yieldModifier?: number; restingSecondsToNextStep?: number | null; tended?: boolean
 }
@@ -35,6 +37,23 @@ interface TierOffer {
     cost: { itemName: string; qty: number }[]
     canAfford: boolean; missing: { itemName: string; need: number; have: number }[]
     seconds: number
+}
+
+/** What is in the ground, drawn: one seed for each sown while it grows, one of
+ *  the crop for each once it is ready (Nathan, 2026-12-01). */
+const FIELD_ICONS_MAX = 24
+function FieldContents({ item, count }: { item?: string; count: number }) {
+    if (!item || count < 1) return null
+    const shown = Math.min(count, FIELD_ICONS_MAX)
+    return (
+        <div className="farm-field-contents" aria-label={`${count} ${item}`}>
+            {Array.from({ length: shown }, (_, i) => (
+                <img key={i} src={getItemIcon(item)} alt="" draggable={false}
+                    onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
+            ))}
+            {count > shown && <span className="farm-field-more">+{count - shown}</span>}
+        </div>
+    )
 }
 
 /** What a build or upgrade needs, held against what is in the pack. */
@@ -394,6 +413,7 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
                                     {p.state === 'growing' && (
                                         <>
                                             <p className="farm-plot-desc">{p.crop?.name} · {p.seedCount} sown</p>
+                                            <FieldContents item={p.crop?.seedItem} count={p.seedCount} />
                                             <p className="farm-grow">
                                                 Growing, {fmtDuration(p.secondsRemaining ?? 0)}
                                                 {p.tended && <span className="farm-tended"> · tended</span>}
@@ -404,6 +424,7 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
                                     {p.state === 'ready' && (
                                         <>
                                             <p className="farm-plot-desc gold-text">{p.crop?.name} · ready!</p>
+                                            <FieldContents item={p.crop?.produceItem} count={p.seedCount} />
                                             <button className="farm-btn primary" disabled={busy}
                                                 onClick={() => act('/api/farming/harvest', { plotId: p.id })}>Harvest</button>
                                         </>

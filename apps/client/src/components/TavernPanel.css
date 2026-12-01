@@ -262,3 +262,31 @@ a.news-page-sidebar-item span {
     width: 64px;
     margin-right: 8px;
 }
+
+/* ── The page as a printed sheet (Nathan, 2026-12-01) ────────────────────────
+   Wenna's page is paper in every theme: an aged scan (ambientCG Paper001, CC0,
+   warmed; docs/art-list.md), darker toward the edges, with dark ink and red
+   section heads. The tavern's book and the public /chronicle share it. */
+.tavern-page {
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(80, 50, 15, 0.38)),
+    url('/images/ui/chronicle-paper.webp') center / 420px;
+  border: 1px solid #8a6a3a;
+  box-shadow: inset 0 0 50px rgba(110, 75, 25, 0.35), 0 4px 16px rgba(0, 0, 0, 0.5);
+  padding: 26px 32px;
+  text-shadow: none;
+}
+.tavern-page .tavern-line { color: #2a1d10; font-size: 17px; }
+.tavern-page .tavern-line a,
+.tavern-page .tavern-line button { color: #7a2a14; }
+.tavern-page .tavern-section {
+  color: #7a2a14;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(90, 55, 20, 0.35);
+  padding-bottom: 3px;
+}
+/* The headline, set larger, as a broadsheet's lead. */
+.tavern-page .tavern-section:first-child + .tavern-line { font-size: 21px; font-weight: 600; }
+@media (max-width: 640px) {
+  .tavern-page { padding: 18px 16px; }
+}

@@ -499,7 +499,9 @@ export async function getFarmState(playerId: number) {
             xpShare: Math.round(100 * holdingShare(rank)),
             state: isReady ? 'ready' : p.state,
             soilState: p.soil_state,
-            crop: crop ? { id: crop.id, name: crop.name, isPerennial: !!crop.is_perennial } : null,
+            // The seed and the crop by item name, so the field card can draw what
+            // is in the ground (Nathan, 2026-12-01).
+            crop: crop ? { id: crop.id, name: crop.name, isPerennial: !!crop.is_perennial, seedItem: crop.seed_item_name, produceItem: crop.produce_item_name } : null,
             seedCount: p.seed_count,
             readyAt: p.ready_at,
             secondsRemaining: readyAt ? Math.max(0, Math.round((readyAt - now) / 1000)) : null,

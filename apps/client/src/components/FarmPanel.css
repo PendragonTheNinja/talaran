@@ -506,3 +506,43 @@
 .farm-upgrade {
   margin-bottom: 12px;
 }
+
+/* ── Fields on soil (Nathan, 2026-12-01) ─────────────────────────────────────
+   Poly Haven farm_soil (CC0; docs/art-list.md) under a wash of the theme's
+   deep color: heavy on the dark themes, light on Scriptorium so the earth
+   still shows. */
+.farm-plot {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-bg-deep) 52%, transparent), color-mix(in srgb, var(--color-bg-deep) 62%, transparent)),
+    url('/images/ui/field-soil.webp') center / 300px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme='scriptorium'] .farm-plot {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-bg-deep) 56%, transparent), color-mix(in srgb, var(--color-bg-deep) 64%, transparent)),
+    url('/images/ui/field-soil.webp') center / 300px;
+  text-shadow: 0 1px 1px rgba(255, 250, 235, 0.7);
+  /* The faded grey was the line that went missing on the earth. */
+  --color-text-muted: var(--color-text-base);
+}
+
+/* What is in the ground: a seed for each sown, a crop for each when ready. */
+.farm-field-contents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 4px 0 8px;
+}
+.farm-field-contents img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+.farm-field-more {
+  margin-left: 4px;
+  font-family: var(--font-num, var(--font-heading));
+  font-size: 13px;
+  color: var(--color-text-base);
+}
