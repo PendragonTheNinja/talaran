@@ -165,6 +165,20 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 
 **Done (2026-12-01)**, painted by Nathan, cut from one sheet to 128×128 transparent PNGs: `travel-log` (the scene's log button), `bell`, `reset-afk` (the hourglass that resets the AFK timer), and the phone's tabs `tab-action`, `tab-items`, `tab-skills`, `tab-chat`, `tab-map`. They replaced emoji, which every device drew differently. Drawn through the `.ui-icon` class (`index.css`).
 
+**Wanted (2026-12-01):** seven more, same style and size. Until a file is there the game shows the emoji (`components/UiIcon.tsx`), so each is a file dropped in and no code.
+
+| File | Where | Idea |
+|---|---|---|
+| `tab-stats.png` | Desktop side tab Stats (📊) | a tally stick or a small ledger with marks |
+| `tab-quests.png` | Desktop side tab Quests (❗) | a wax-sealed letter or a pinned notice |
+| `tab-feats.png` | Desktop side tab Feats (✦) | a laurel wreath or a medal on a ribbon |
+| `settings.png` | Top bar Settings (⚙️) | an iron cog or a pair of crossed tools |
+| `drop.png` | Pack button Drop (🗑) | an open hand letting something fall, or a sack tipped out |
+| `sort.png` | Pack button Sort (⇅) | two small arrows up and down, or a set of scales |
+| `loadouts.png` | Pack button Loadouts (⚔) | a hanging rack of gear, or a small chest of armor |
+
+The desktop Skills tab already uses `tab-skills.png`.
+
 ## 10. Sounds: bell packs, 4
 
 Up to 3 seconds, under 200 KB, MP3 or OGG, mono: `sounds/bells/anvil.mp3`, `church-bell.mp3`, `gull.mp3`, `horn.mp3`. From Freesound (CC0 filter) or the Sonniss GDC bundles; trim and fade the ends in Audacity.

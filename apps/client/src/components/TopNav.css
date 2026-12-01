@@ -98,3 +98,5 @@
   font-size: 18px;
   line-height: 1;
 }
+/* The Settings cog, painted (components/UiIcon.tsx). */
+img.top-nav-icon { width: 20px; height: 20px; }

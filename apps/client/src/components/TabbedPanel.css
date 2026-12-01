@@ -36,6 +36,7 @@
   border-bottom-color: var(--color-gold);
 }
 .tab-icon { font-size: 16px; }
+img.tab-icon { width: 22px; height: 22px; margin: 0 auto; }
 .tab-content {
   flex: 1;
   overflow-y: auto;

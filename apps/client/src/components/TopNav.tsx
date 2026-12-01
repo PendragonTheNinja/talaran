@@ -1,6 +1,7 @@
 import { Player } from '../types'
 import './TopNav.css'
 import { useNavigate } from 'react-router-dom'
+import UiIcon from './UiIcon'
 
 const NAV_ITEMS = [
   'Messages', 'Forum', 'Guild', 'Journal',
@@ -56,7 +57,7 @@ export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJour
             style={{ position: 'relative' }}
             title={item === 'Settings' ? 'Settings' : undefined}
           >
-            {item === 'Settings' ? '⚙️' : item}
+            {item === 'Settings' ? <UiIcon className="top-nav-icon" name="settings" fallback="⚙️" /> : item}
             {item === 'Messages' && unreadMessages > 0 && (
               <span className="nav-unread-badge">{unreadMessages}</span>
             )}

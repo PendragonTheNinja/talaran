@@ -13,6 +13,7 @@ import FillingGem from './FillingGem'
 import LoadoutsModal from './LoadoutsModal'
 import { announceTalar, CHARGED_QUALITIES, type Talar } from '../lib/talar'
 import ErrorLine from './ErrorLine'
+import UiIcon from './UiIcon'
 
 interface InventoryItem {
   id: number
@@ -556,7 +557,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
           onClick={() => onToggleDropMode?.()}
           title={dropMode ? 'Drop Mode ON — tap items to drop' : 'Toggle Drop Mode'}
         >
-          {dropMode ? '🗑 ON' : '🗑 Drop'}
+          <UiIcon className="btn-icon" name="drop" fallback="🗑" /> {dropMode ? 'ON' : 'Drop'}
         </button>
         <div className="sort-control">
           <button
@@ -564,7 +565,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
             onClick={() => { if (sortOpen) closeSort(); else setSortOpen(true) }}
             title="Sort and filter your pack"
           >
-            ⇅ Sort{filterText ? ` (${realItems.length})` : ''}
+            <UiIcon className="btn-icon" name="sort" fallback="⇅" /> Sort{filterText ? ` (${realItems.length})` : ''}
           </button>
 
           {sortOpen && (
@@ -615,7 +616,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
 
         {/* Loadouts (Nathan, 2026-11-07): named sets to wear in one tap. */}
         <button className="drop-mode-btn" onClick={() => setShowLoadouts(true)} title="Save and wear sets of gear">
-          ⚔ Loadouts
+          <UiIcon className="btn-icon" name="loadouts" fallback="⚔" /> Loadouts
         </button>
         {showLoadouts && (
           <LoadoutsModal

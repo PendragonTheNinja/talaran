@@ -987,3 +987,5 @@ body {
   user-select: none;
   -webkit-user-drag: none;
 }
+/* An icon in front of a small button's word (Drop, Sort, Loadouts). */
+img.btn-icon { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; }

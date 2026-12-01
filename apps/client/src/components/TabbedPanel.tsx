@@ -5,6 +5,7 @@ import QuestsView from './QuestsView'
 import FeatsPanel from './FeatsPanel'
 import { apiFetch } from '../lib/api'
 import './TabbedPanel.css'
+import UiIcon from './UiIcon'
 
 type TabKey = 'skills' | 'stats' | 'quests' | 'feats'
 
@@ -34,11 +35,12 @@ interface TabbedPanelProps {
     gold?: number
 }
 
-const TABS: { key: TabKey; label: string; icon: string }[] = [
-    { key: 'skills', label: 'Skills', icon: '📜' },
-    { key: 'stats', label: 'Stats', icon: '📊' },
-    { key: 'quests', label: 'Quests', icon: '❗' },
-    { key: 'feats', label: 'Feats', icon: '✦' },
+// Painted icons (images/ui/icons), each with the emoji it shows until its file exists.
+const TABS: { key: TabKey; label: string; icon: string; fallback: string }[] = [
+    { key: 'skills', label: 'Skills', icon: 'tab-skills', fallback: '📜' },
+    { key: 'stats', label: 'Stats', icon: 'tab-stats', fallback: '📊' },
+    { key: 'quests', label: 'Quests', icon: 'tab-quests', fallback: '❗' },
+    { key: 'feats', label: 'Feats', icon: 'tab-feats', fallback: '✦' },
 ]
 
 export default function TabbedPanel({ playerId, skills, equipmentData, onEquipmentUpdate, onInventoryUpdate, playerName, totalLevel, totalXp, combatLevel, gold }: TabbedPanelProps) {
@@ -104,7 +106,7 @@ export default function TabbedPanel({ playerId, skills, equipmentData, onEquipme
                         className={`tab-btn ${active === t.key ? 'active' : ''}`}
                         onClick={() => setActive(t.key)}
                     >
-                        <span className="tab-icon">{t.icon}</span>
+                        <UiIcon className="tab-icon" name={t.icon} fallback={t.fallback} />
                         <span className="tab-label">{t.label}</span>
                     </button>
                 ))}
