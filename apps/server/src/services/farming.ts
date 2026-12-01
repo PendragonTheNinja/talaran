@@ -3,7 +3,7 @@ import { logger } from '../lib/logger';
 import { levelFromXp, levelTaper } from './xp';
 import { incrementStats } from './stats';
 import { updateQuestObjectiveProgress } from '../routes/quests';
-import { missingBuildTool, BUILD_MALLET, BUILD_SAW } from './construction';
+import { missingBuildTool, missingBuildTools, materialShortfall, buildShortfall, BUILD_MALLET, BUILD_SAW } from './construction';
 import { awardXp as awardSkillXp, type AwardXpOptions } from './xp';
 import { addItemToInventory, takeItemsWithin } from './inventory';
 import { jewelryAid, noteJewelry } from './jewelry';
@@ -562,16 +562,13 @@ export async function startEstablish(playerId: number, tierRaw: unknown = 1): Pr
 
     const carp = await skillLevel(playerId, 'Carpentry');
     const carpNeed = Math.max(CARPENTRY_REQ, t.carpentry);
-    if (carp < carpNeed) return { ok: false, error: `Requires Carpentry level ${carpNeed}.` };
-
-    const missingTool = await missingBuildTool(playerId);
-    if (missingTool) return { ok: false, error: missingTool.message };
-
-    const matCheck = await hasMaterials(playerId, t.build.cost);
-    if (!matCheck.ok) {
-        const m = matCheck.missing.map(x => `${x.need}x ${x.itemName} (have ${x.have})`).join(', ');
-        return { ok: false, error: `You need: ${m}.` };
-    }
+    // Everything missing at once: the level, the tools, and the materials.
+    const lacking = buildShortfall([
+        ...(carp < carpNeed ? [`Carpentry level ${carpNeed}`] : []),
+        ...(await missingBuildTools(playerId)),
+        ...materialShortfall((await hasMaterials(playerId, t.build.cost)).missing),
+    ]);
+    if (lacking) return { ok: false, error: lacking };
 
     const started = await startAction(playerId, 'farm_establish', t.build.seconds, String(t.tier), home.id);
     return { ok: true, timerSeconds: started };
@@ -588,16 +585,12 @@ export async function startUpgrade(playerId: number): Promise<{ ok: boolean; err
     if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
 
     const carp = await skillLevel(playerId, 'Carpentry');
-    if (carp < next.carpentry) return { ok: false, error: `Requires Carpentry level ${next.carpentry}.` };
-
-    const missingTool = await missingBuildTool(playerId);
-    if (missingTool) return { ok: false, error: missingTool.message };
-
-    const matCheck = await hasMaterials(playerId, next.upgrade.cost);
-    if (!matCheck.ok) {
-        const m = matCheck.missing.map(x => `${x.need}x ${x.itemName} (have ${x.have})`).join(', ');
-        return { ok: false, error: `You need: ${m}.` };
-    }
+    const lacking = buildShortfall([
+        ...(carp < next.carpentry ? [`Carpentry level ${next.carpentry}`] : []),
+        ...(await missingBuildTools(playerId)),
+        ...materialShortfall((await hasMaterials(playerId, next.upgrade.cost)).missing),
+    ]);
+    if (lacking) return { ok: false, error: lacking };
 
     const started = await startAction(playerId, 'farm_upgrade', next.upgrade.seconds, String(next.tier), home.id);
     return { ok: true, timerSeconds: started };
@@ -609,9 +602,6 @@ export async function startBuildPlot(playerId: number): Promise<{ ok: boolean; e
     const player = await db('players').where({ id: playerId }).select('current_location_id').first();
     if (!player || player.current_location_id !== home.id) return { ok: false, error: 'You must be at your farmstead to enclose a field.' };
     if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
-
-    const missingTool = await missingBuildTool(playerId);
-    if (missingTool) return { ok: false, error: missingTool.message };
 
     const plots = await db('farm_plots').where({ property_id: property.id });
     const farmingLvl = await skillLevel(playerId, 'Farming');
@@ -627,11 +617,11 @@ export async function startBuildPlot(playerId: number): Promise<{ ok: boolean; e
     }
 
     const cost = plotCost(plots.length + 1);
-    const matCheck = await hasMaterials(playerId, cost);
-    if (!matCheck.ok) {
-        const m = matCheck.missing.map(x => `${x.need}x ${x.itemName} (have ${x.have})`).join(', ');
-        return { ok: false, error: `You need: ${m}.` };
-    }
+    const lacking = buildShortfall([
+        ...(await missingBuildTools(playerId)),
+        ...materialShortfall((await hasMaterials(playerId, cost)).missing),
+    ]);
+    if (lacking) return { ok: false, error: lacking };
 
     const started = await startAction(playerId, 'farm_build_plot', BUILD_PLOT_SECONDS, null, home.id);
     return { ok: true, timerSeconds: started };

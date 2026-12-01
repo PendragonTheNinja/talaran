@@ -1,4 +1,5 @@
 import db from '../db';
+import { listWords } from '../lib/listWords';
 
 // The tool requirement for Carpentry construction, in ONE place.
 //
@@ -35,8 +36,31 @@ export async function equippedBuildTool(playerId: number, subtype: string, x: Ex
     return x('items').where({ id, subtype }).first();
 }
 
+/** Every build tool not in its hand, as words ("a Lanai Mallet in your main hand"). */
+export async function missingBuildTools(playerId: number, x: Ex = db): Promise<string[]> {
+    const out: string[] = [];
+    if (!(await equippedBuildTool(playerId, BUILD_MALLET.subtype, x))) out.push(`a ${BUILD_MALLET.itemName} in your main hand`);
+    if (!(await equippedBuildTool(playerId, BUILD_SAW.subtype, x))) out.push(`an ${BUILD_SAW.itemName} in your off hand`);
+    return out;
+}
+
+/** What a material check came up short of, as words ("12 more Lanai Planks (you have 8 of 20)"). */
+export function materialShortfall(missing: { itemName: string; need: number; have: number }[]): string[] {
+    return missing.map(m => `${m.need - m.have} more ${m.itemName} (you have ${m.have} of ${m.need})`);
+}
+
 /**
- * The first unmet build-tool requirement, or null when properly kitted.
+ * Everything a build still lacks, said once (forum, 2026-11-27: a player was
+ * told of the mallet, then the saw, then the planks, one refusal at a time).
+ * Null when nothing is missing.
+ */
+export function buildShortfall(parts: string[]): string | null {
+    return parts.length ? `To build this you still need ${listWords(parts)}.` : null;
+}
+
+/**
+ * The first unmet build-tool requirement, or null when properly kitted. The
+ * message names every tool missing, not only the first.
  *
  * `itemName` is kept alongside `message` because some panels show only the item
  * and others show the sentence.
@@ -45,17 +69,12 @@ export async function missingBuildTool(
     playerId: number,
     x: Ex = db,
 ): Promise<{ itemName: string; message: string } | null> {
-    if (!(await equippedBuildTool(playerId, BUILD_MALLET.subtype, x))) {
-        return {
-            itemName: BUILD_MALLET.itemName,
-            message: `You need a ${BUILD_MALLET.itemName} equipped to build.`,
-        };
-    }
-    if (!(await equippedBuildTool(playerId, BUILD_SAW.subtype, x))) {
-        return {
-            itemName: BUILD_SAW.itemName,
-            message: `You need a ${BUILD_SAW.itemName} equipped to build.`,
-        };
-    }
-    return null;
+    const mallet = await equippedBuildTool(playerId, BUILD_MALLET.subtype, x);
+    const saw = await equippedBuildTool(playerId, BUILD_SAW.subtype, x);
+    if (mallet && saw) return null;
+    const words = await missingBuildTools(playerId, x);
+    return {
+        itemName: !mallet ? BUILD_MALLET.itemName : BUILD_SAW.itemName,
+        message: `You need ${listWords(words)} to build.`,
+    };
 }

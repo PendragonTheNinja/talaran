@@ -5,7 +5,7 @@ import { logger } from '../lib/logger';
 import { levelFromXp } from './xp';
 import { incrementStats } from './stats';
 import { buildXpFor } from './farming';
-import { missingBuildTool } from './construction';
+import { missingBuildTool, missingBuildTools, materialShortfall, buildShortfall } from './construction';
 import { creditGoldWithin, debitGoldWithin, lockPlayersInOrder } from './gold';
 import { addItemToInventoryWithin, removeItemFromInventoryWithin, takeItemsWithin } from './inventory';
 import { awardXp as awardSkillXp } from './xp';
@@ -251,16 +251,12 @@ export async function startEstablishShop(playerId: number, tierRaw: unknown = 1)
     if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
 
     const carp = await skillLevel(playerId, 'Carpentry');
-    if (carp < t.carpentry) return { ok: false, error: `Requires Carpentry level ${t.carpentry}.` };
-
-    const missingTool = await missingBuildTool(playerId);
-    if (missingTool) return { ok: false, error: missingTool.message };
-
-    const matCheck = await hasMaterials(playerId, t.build.cost);
-    if (!matCheck.ok) {
-        const m = matCheck.missing.map((x) => `${x.need}x ${x.itemName} (have ${x.have})`).join(', ');
-        return { ok: false, error: `You need: ${m}.` };
-    }
+    const lacking = buildShortfall([
+        ...(carp < t.carpentry ? [`Carpentry level ${t.carpentry}`] : []),
+        ...(await missingBuildTools(playerId)),
+        ...materialShortfall((await hasMaterials(playerId, t.build.cost)).missing),
+    ]);
+    if (lacking) return { ok: false, error: lacking };
 
     const started = await startAction(playerId, 'shop_establish', t.build.seconds, town.id, String(Math.floor(Number(tierRaw ?? 1))));
     return { ok: true, timerSeconds: started, town: town.name };
@@ -283,14 +279,12 @@ export async function startUpgradeShop(playerId: number): Promise<{ ok: boolean;
     if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
 
     const carp = await skillLevel(playerId, 'Carpentry');
-    if (carp < next.t.carpentry) return { ok: false, error: `Requires Carpentry level ${next.t.carpentry}.` };
-    const missingTool = await missingBuildTool(playerId);
-    if (missingTool) return { ok: false, error: missingTool.message };
-    const matCheck = await hasMaterials(playerId, next.t.upgrade!.cost);
-    if (!matCheck.ok) {
-        const m = matCheck.missing.map((x) => `${x.need}x ${x.itemName} (have ${x.have})`).join(', ');
-        return { ok: false, error: `You need: ${m}.` };
-    }
+    const lacking = buildShortfall([
+        ...(carp < next.t.carpentry ? [`Carpentry level ${next.t.carpentry}`] : []),
+        ...(await missingBuildTools(playerId)),
+        ...materialShortfall((await hasMaterials(playerId, next.t.upgrade!.cost)).missing),
+    ]);
+    if (lacking) return { ok: false, error: lacking };
     const started = await startAction(playerId, 'shop_upgrade', next.t.upgrade!.seconds, found.property.location_id, String(next.tier));
     return { ok: true, timerSeconds: started };
 }

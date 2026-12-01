@@ -12,7 +12,7 @@ import { getSeason } from '../lib/gameTime';
 import { activeXpForSeconds } from './farming';
 import { updateQuestObjectiveProgress } from '../routes/quests';
 import { isLiquid, canFill, addLiquid, liquidState } from './liquids';
-import { missingBuildTool as sharedMissingBuildTool } from './construction';
+import { missingBuildTool as sharedMissingBuildTool, missingBuildTools, materialShortfall, buildShortfall } from './construction';
 import { awardXp as awardSkillXp, type AwardXpOptions } from './xp';
 import { SERVER_ERROR } from '../lib/serviceResult';
 import { afterCommit } from '../lib/afterCommit';
@@ -1221,15 +1221,13 @@ export async function startBuildPen(playerId: number, penType: string): Promise<
         return { ok: false, error: count >= PEN_MAX ? 'Your farmstead has no room for another pen.' : `Husbandry level ${(count) * 3} is needed for another pen.` };
     }
 
-    const toolProblem = await missingBuildTool(playerId);
-    if (toolProblem) return { ok: false, error: toolProblem };
-
+    // Everything missing at once, tools and materials (forum, 2026-11-27).
     const cost = penCost(penType, count + 1);
-    const matCheck = await hasMaterials(playerId, cost);
-    if (!matCheck.ok) {
-        const m = matCheck.missing[0];
-        return { ok: false, error: `You need ${m.need}x ${m.itemName} (you have ${m.have}).` };
-    }
+    const lacking = buildShortfall([
+        ...(await missingBuildTools(playerId)),
+        ...materialShortfall((await hasMaterials(playerId, cost)).missing),
+    ]);
+    if (lacking) return { ok: false, error: lacking };
     if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
 
     const started = await startAction(playerId, 'husbandry_build_pen', BUILD_PEN_SECONDS, penType, home?.id ?? null);
