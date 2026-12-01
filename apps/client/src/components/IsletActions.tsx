@@ -12,14 +12,18 @@ export interface IsletNaming {
     islet: string
     givenName: string | null
     namedBy: string | null
-    status: 'named' | 'pending' | 'yours' | 'held'
-    yourPending: string | null
+    /** named: chosen by vote. ballot: with every player. full: three stand before the council. proposed: yours stands. yours: you may put one. */
+    status: 'named' | 'ballot' | 'full' | 'proposed' | 'yours'
+    yourName: string | null
+    standing: number
+    namesPerBallot: number
+    ballotClosesAt: string | null
     nameMin: number
     nameMax: number
     noteMax: number
 }
 
-export interface NameNews { id: number; islet: string; name: string; status: 'approved' | 'rejected'; reason: string | null }
+export interface NameNews { id: number; islet: string; name: string; status: 'approved' | 'rejected' | 'chosen' | 'lost'; reason: string | null }
 
 export interface VoyageState {
     naming: IsletNaming | null
@@ -37,9 +41,13 @@ export function NameNewsLines({ news, onSeen }: { news: NameNews[]; onSeen: () =
         <div className="muted-text">
             {news.map(n => (
                 <p key={n.id}>
-                    {n.status === 'approved'
-                        ? `The Harbor Council chose your name: ${n.islet} is now ${n.name} on the charts.`
-                        : `The Harbor Council turned down "${n.name}" for ${n.islet}.${n.reason ? ` Their word: ${n.reason}` : ''} The next to land there may put a name.`}
+                    {n.status === 'chosen'
+                        ? `The vote went your way: ${n.islet} is now ${n.name} on the charts.`
+                        : n.status === 'lost'
+                            ? `The vote for ${n.islet} went to another name. "${n.name}" was a good try.`
+                            : n.status === 'approved'
+                                ? `The Harbor Council let "${n.name}" stand for ${n.islet}. When the other names are in, every player votes.`
+                                : `The Harbor Council turned down "${n.name}" for ${n.islet}.${n.reason ? ` Their word: ${n.reason}` : ''} The next to land there may put a name.`}
                 </p>
             ))}
             <button className="btn" onClick={() => { void apiFetch('/api/voyages/name-news/seen', { method: 'POST' }).then(onSeen).catch(() => {}) }}>
@@ -57,13 +65,16 @@ function NamingBox({ naming, onDone }: { naming: IsletNaming; onDone: () => void
     const [said, setSaid] = useState<string | null>(null)
 
     if (naming.status === 'named') return null
-    if (naming.status === 'pending') {
-        return <p className="muted-text">{naming.yourPending
-            ? `Your name, ${naming.yourPending}, is before the Harbor Council.`
-            : 'Someone has put a name for this islet to the Harbor Council.'}</p>
+    if (naming.status === 'ballot') {
+        return <p className="muted-text">The names for this islet are with the Town Crier, and every player may vote{naming.ballotClosesAt
+            ? ` until ${new Date(naming.ballotClosesAt).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}`
+            : ''}.{naming.yourName ? ` Yours, ${naming.yourName}, is one of them.` : ''}</p>
     }
-    if (naming.status === 'held') {
-        return <p className="muted-text">This islet has no name yet. Someone who landed before you may put one to the Harbor Council while they are here.</p>
+    if (naming.status === 'proposed') {
+        return <p className="muted-text">Your name, {naming.yourName}, is before the Harbor Council. When {naming.namesPerBallot} names stand, every player votes.</p>
+    }
+    if (naming.status === 'full') {
+        return <p className="muted-text">This islet has no name yet, and {naming.namesPerBallot} names for it are already before the Harbor Council. If one is turned down, the next to land may put another.</p>
     }
     const put = async () => {
         setBusy(true); setErr(null)
@@ -79,7 +90,9 @@ function NamingBox({ naming, onDone }: { naming: IsletNaming; onDone: () => void
     }
     return (
         <div className="islet-naming">
-            <p className="muted-text">This islet has no name. You landed first, so you may put one to the Harbor Council, but only while you are here.</p>
+            <p className="muted-text">This islet has no name. You may put one to the Harbor Council while you are here.{naming.standing > 0
+                ? ` ${naming.standing} ${naming.standing === 1 ? 'name is' : 'names are'} already before them; at ${naming.namesPerBallot}, every player votes.`
+                : ` Once ${naming.namesPerBallot} names stand, every player votes.`}</p>
             <input className="chat-input" placeholder={`A name, ${naming.nameMin} to ${naming.nameMax} letters`} maxLength={naming.nameMax}
                 value={name} onChange={e => setName(e.target.value)} />
             <input className="chat-input" placeholder="Why this name? (for the council, optional)" maxLength={naming.noteMax}

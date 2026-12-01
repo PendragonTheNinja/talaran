@@ -2957,9 +2957,9 @@ const SCENARIOS: Scenario[] = [
     {
         id: 'islet-name', name: 'five players on an unnamed islet putting names at once, and one putting five', rounds: 10,
         run: async (ctx) => {
-            // services/isletNames.ts: the right to name is claimed by one
-            // conditional statement, and one name waits per islet (the partial
-            // unique index), so five players get one name before the council.
+            // services/isletNames.ts: the islet's row is locked while a name is
+            // put, so five players at once put three names before the council,
+            // never more; and one name a player an islet (the partial unique index).
             const w = await world(ctx);
             const islet = await ctx.seed.row('locations', { name: 'Racecheck Islet', region: 'Racecheck Isle', islet_kind: 'common' });
             const islet2 = await ctx.seed.row('locations', { name: 'Racecheck Skerry', region: 'Racecheck Isle', islet_kind: 'common' });
@@ -2978,25 +2978,33 @@ const SCENARIOS: Scenario[] = [
             const st2 = await ctx.burst(solo, 5, (i) => ctx.post(solo, '/voyages/name', { name: `Racecheck Shoal ${'abcde'[i]}` }));
             const one = Number((await ctx.db('islet_name_proposals').where({ location_id: islet2.id }).count('id as n').first())?.n ?? 0);
             return noServerErrors([...st, ...st2])
-                ?? changed('names put for the first islet', 1, many)
+                ?? changed('names put for the first islet', 3, many)
                 ?? changed('names put for the second islet', 1, one);
         },
     },
     {
-        id: 'islet-decide', name: 'a waiting islet name chosen five times at once', rounds: 10,
+        id: 'islet-decide', name: 'three islet names approved at once, five times each', rounds: 10,
         run: async (ctx) => {
-            // services/isletNames.ts decideName: only a waiting name flips, once.
+            // services/isletNames.ts decideName: only a waiting name flips, once,
+            // and the islet's row is locked first, so the third approval opens
+            // exactly one ballot (and one announcement) however they land.
             const w = await world(ctx);
             await ctx.db('players').where({ id: w.player.id }).update({ is_admin: true });
             const islet = await ctx.seed.row('locations', { name: 'Racecheck Islet', region: 'Racecheck Isle', islet_kind: 'common' });
-            const sailor = await ctx.seed.row('players', { username: 'Sailor', email: 'sailor@racecheck.test', current_location_id: islet.id });
-            const prop = await ctx.seed.row('islet_name_proposals', { location_id: islet.id, player_id: sailor.id, name: 'Racecheck Rock', status: 'pending' });
+            const props: number[] = [];
+            for (let i = 0; i < 3; i++) {
+                const sailor = await ctx.seed.row('players', { username: `Sailor${i}`, email: `sailor${i}@racecheck.test`, current_location_id: islet.id });
+                const prop = await ctx.seed.row('islet_name_proposals', { location_id: islet.id, player_id: sailor.id, name: `Racecheck Rock ${'abc'[i]}`, status: 'pending' });
+                props.push(prop.id);
+            }
             const before = Number((await ctx.db('chat_messages').whereNull('player_id').count('id as n').first())?.n ?? 0);
-            const st = await ctx.burst(w.player.id, 5, () => ctx.post(w.player.id, `/admin/islet-names/${prop.id}/decide`, { approve: true }));
+            const st = (await Promise.all(props.map((id) => ctx.burst(w.player.id, 5, () => ctx.post(w.player.id, `/admin/islet-names/${id}/decide`, { approve: true }))))).flat();
             await new Promise((r) => setTimeout(r, 300));
             const after = Number((await ctx.db('chat_messages').whereNull('player_id').count('id as n').first())?.n ?? 0);
+            const ballots = Number((await ctx.db('crier_polls').where({ islet_location_id: islet.id }).count('id as n').first())?.n ?? 0);
             return noServerErrors(st)
-                ?? changed('decisions accepted', 1, st.filter((x) => x === 200).length)
+                ?? changed('decisions accepted', 3, st.filter((x) => x === 200).length)
+                ?? changed('ballots opened', 1, ballots)
                 ?? changed('announcements', 1, after - before);
         },
     },

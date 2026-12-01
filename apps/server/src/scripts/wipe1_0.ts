@@ -229,6 +229,12 @@ async function wipeSpecial(trx: Knex.Transaction): Promise<string[]> {
     // Pets: supporter pets stay (holiday pets are store unlocks, untouched).
     const pets = await trx('player_pets').whereNot({ source: 'supporter' }).delete();
     out.push(`Pets found in play removed: ${pets} (supporter pets kept).`);
+    // Islet ballots: alpha polls are kept as polls, but no longer stand for an
+    // islet, or a closed one would name it again (services/isletNames.ts).
+    if (await trx.schema.hasColumn('crier_polls', 'islet_location_id')) {
+        const ballots = await trx('crier_polls').whereNotNull('islet_location_id').update({ islet_location_id: null });
+        out.push(`Islet ballots set loose from their islets: ${ballots}.`);
+    }
     // Name changes: the alpha's free ones stop counting, so everyone has one again.
     const names = await trx('player_name_changes').where({ paid_with: 'free' }).update({ paid_with: 'free_alpha' });
     out.push(`Free name changes given back: ${names} (history kept for staff).`);

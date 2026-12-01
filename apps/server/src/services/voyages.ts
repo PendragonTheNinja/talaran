@@ -10,7 +10,7 @@ import { endFightIfAny } from './combatFights';
 import { dropIsletFind, rollIsletFindWithin } from './isletFinds';
 import { seaSpeedFactor, wearSailingPieceWithin } from './sailorSet';
 import { closeVoyageLogWithin, landLegWithin, logLegWithin } from './shipLog';
-import { claimWithin, givenIsletNames, nameNews, namingState } from './isletNames';
+import { mayNameWithin, givenIsletNames, nameNews, namingState } from './isletNames';
 
 // ── Voyages: putting to sea, islets, and coming home ─────────────────────────
 // (docs/sailing-spec.md §6, docs/islets-plan.md; Nathan, 2026-11-15 to 17)
@@ -361,8 +361,8 @@ export async function arriveBySea(playerId: number, locationId: number, leg: Sea
             const said = await findLine(`find_${find.kind}`);
             if (said) events.push({ message: find.words ? said.replace('{find}', find.words) : said, itemName: null, quantity: 0 });
         }
-        // An unnamed islet: the first here may put a name to the council (services/isletNames.ts).
-        if (await claimWithin(trx, playerId, place.id)) {
+        // An unnamed islet with room for another name: this player may put one to the council (services/isletNames.ts).
+        if (await mayNameWithin(trx, playerId, place.id)) {
             const said = (await line(island, 'unnamed', null, trx)) ?? 'Nobody has put a name to this islet yet. The Harbor Council will hear one from you, if you put it forward before you leave.';
             events.push({ message: said, itemName: null, quantity: 0 });
         }

@@ -401,12 +401,46 @@ export async function pollResults(pollId: number, admin: boolean): Promise<PollR
  * database so a restart misses nothing (CLAUDE.md §4 rule 15). Players are not
  * kept in step by this alone: every client asks for its state on load.
  */
+/**
+ * Work to do when a poll closes, for polls that stand for something (an islet's
+ * naming ballot, services/isletNames.ts). Registered by the owner at load, so
+ * this file never imports it. Each must be idempotent: the sweep retries any
+ * closed poll a hook still claims.
+ */
+type ClosedHook = { owns: (poll: any) => boolean; settle: (pollId: number) => Promise<void>; pending: () => Promise<number[]> }
+const closedHooks: ClosedHook[] = []
+export function onPollClosed(hook: ClosedHook): void {
+    closedHooks.push(hook)
+}
+
+/**
+ * Open a poll the game itself puts (an islet's ballot), inside the caller's
+ * transaction: the same questions, checks, and window as an admin's, opening
+ * now. The sweep announces it.
+ */
+export async function openGamePollWithin(trx: Knex.Transaction, input: unknown, extra: Record<string, unknown> = {}): Promise<number> {
+    const def = readPollDef(input)
+    const window = readWindow(input)
+    await itemNamesExist(def, trx)
+    const [row] = await trx('crier_polls').insert({ ...pollColumns(def), ...window, created_by: null, ...extra }).returning('id')
+    await writeQuestions(trx, row.id, def)
+    afterCommit(trx, () => { sweep().catch(() => {}) })
+    return Number(row.id)
+}
+
 async function sweep(): Promise<void> {
     const opened = await db('crier_polls').whereNull('announced_open_at').whereNotNull('opens_at')
         .where('opens_at', '<=', db.fn.now()).update({ announced_open_at: db.fn.now() }).returning('id')
     const closed = await db('crier_polls').whereNull('announced_close_at').whereNotNull('opens_at')
         .where(q => q.whereNotNull('closed_at').orWhere('closes_at', '<=', db.fn.now()))
         .update({ announced_close_at: db.fn.now() }).returning('id')
+    // Polls that stand for something settle once closed; a hook lists any it
+    // still owes (a crash between the close and the settle), so none is missed.
+    for (const hook of closedHooks) {
+        for (const id of await hook.pending()) {
+            await hook.settle(id).catch((err) => logger.error(`[crier] settling poll ${id} failed: ${err}`))
+        }
+    }
     if (opened.length || closed.length) {
         pushToAll('crier_polls_changed', {})
         logger.info(`[crier] opened ${opened.map((r: any) => r.id).join(',') || '-'}; closed ${closed.map((r: any) => r.id).join(',') || '-'}`)
