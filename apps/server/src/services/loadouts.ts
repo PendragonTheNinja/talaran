@@ -17,7 +17,7 @@ import { addItemToInventoryWithin } from './inventory'
 // takes the horse off), except the trophy, which is shown off, not worn for
 // work. A slot whose saved piece could not go on keeps what is worn there.
 
-export const LOADOUTS_MAX = 5
+export const LOADOUTS_MAX = 10
 export const LOADOUT_NAME_MAX = 30
 
 class LoadoutRefusal extends Error {}

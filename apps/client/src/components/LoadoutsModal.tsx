@@ -16,7 +16,7 @@ interface Piece { slot: string; itemId: number; name: string }
 interface Loadout { id: number; name: string; pieces: Piece[] }
 interface WearReport { worn: string[]; alreadyOn: string[]; removed?: string[]; missing: string[]; refused: { name: string; reason: string }[] }
 
-const MAX = 5
+const MAX = 10
 
 export default function LoadoutsModal({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
     const [loadouts, setLoadouts] = useState<Loadout[] | null>(null)

@@ -154,7 +154,7 @@ Talaran is a live browser-based medieval skilling MMO in alpha (~30 players), bu
 - **Pets roll once per skill an action paid**, after it commits (`rollPets` in `emitActionComplete`), at `pets.chance_one_in` (about 2,920 hours of the skill on average); `player_pets`' unique pair is the gate, so only one announcement is ever made. Supporter pets follow `syncSupporter`; holiday pets are store unlocks `pet:<key>` (`ownedPetKeys` merges both). Bragging only: a pet never does anything.
 
 ### Loadouts (`services/loadouts.ts`)
-- Up to 5 named snapshots of every worn slot (`player_loadouts.slots`, slot to item id). Wearing goes through `wearFromPackWithin`, the equip button's own locked swap, main hand first; a piece not in the pack or above the player's level is named and skipped, the rest go on; a slot empty when saved is EMPTIED into the pack, except the trophy (Nathan, 2026-11-08), and a slot whose saved piece could not go on keeps what is worn (race:check `loadout`, `loadout-strip`).
+- Up to 10 named snapshots (`LOADOUTS_MAX`, raised from 5 on 2026-12-01) of every worn slot (`player_loadouts.slots`, slot to item id). Wearing goes through `wearFromPackWithin`, the equip button's own locked swap, main hand first; a piece not in the pack or above the player's level is named and skipped, the rest go on; a slot empty when saved is EMPTIED into the pack, except the trophy (Nathan, 2026-11-08), and a slot whose saved piece could not go on keeps what is worn (race:check `loadout`, `loadout-strip`).
 
 ### Materials & the circularity rule (locked)
 - **Leather** (Husbandry, cattle) is the mainline, five tiers. **Buckskin** (Hunting) is one item, yield-scaled by animal size, and cuts into tier-1 strips only.
