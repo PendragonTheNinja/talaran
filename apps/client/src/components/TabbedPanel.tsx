@@ -6,6 +6,7 @@ import FeatsPanel from './FeatsPanel'
 import { apiFetch } from '../lib/api'
 import './TabbedPanel.css'
 import UiIcon from './UiIcon'
+import HoverTip from './HoverTip'
 
 type TabKey = 'skills' | 'stats' | 'quests' | 'feats'
 
@@ -101,14 +102,18 @@ export default function TabbedPanel({ playerId, skills, equipmentData, onEquipme
         <div className="tabbed-panel panel">
             <div className="tab-bar">
                 {TABS.map(t => (
-                    <button
-                        key={t.key}
-                        className={`tab-btn ${active === t.key ? 'active' : ''}`}
-                        onClick={() => setActive(t.key)}
-                    >
-                        <UiIcon className="tab-icon" name={t.icon} fallback={t.fallback} />
-                        <span className="tab-label">{t.label}</span>
-                    </button>
+                    // The icon alone, its name in the game's tooltip box and for
+                    // screen readers (Nathan, 2026-12-01).
+                    <HoverTip key={t.key} tip={<span className="tab-tip">{t.label}</span>} width={110}>
+                        <button
+                            className={`tab-btn ${active === t.key ? 'active' : ''}`}
+                            onClick={() => setActive(t.key)}
+                            aria-label={t.label}
+                            aria-pressed={active === t.key}
+                        >
+                            <UiIcon className="tab-icon" name={t.icon} fallback={t.fallback} />
+                        </button>
+                    </HoverTip>
                 ))}
             </div>
             <div className="tab-content">

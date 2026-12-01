@@ -974,3 +974,9 @@
   -webkit-user-drag: none;
   pointer-events: none;
 }
+
+/* On a touch screen the menu has a fixed width, so the item's tooltip can sit
+   beside it (LeftPanel handleContextMenu). */
+@media (pointer: coarse) {
+  .context-menu { width: 170px; min-width: 0; }
+}

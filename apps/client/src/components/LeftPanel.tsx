@@ -216,7 +216,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   const INVENTORY_SLOTS = Math.max(16, realItems.length)
 
   // The tooltip itself is shared with every other surface that shows an item.
-  const { hoverProps, tooltipEl, hideTooltip } = useItemTooltip()
+  const { hoverProps, tooltipEl, hideTooltip, placeBeside } = useItemTooltip()
 
   const handleEquip = async (item: InventoryItem, toTrophy = false) => {
     if (!toTrophy && !item.slot) {
@@ -420,7 +420,19 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
    */
   const handleContextMenu = (e: React.MouseEvent, item: InventoryItem) => {
     e.preventDefault()
-    setContextMenu({ x: e.clientX, y: e.clientY, item })
+    // A long press on a phone opens the menu and the item's tooltip together.
+    // Laid out as a pair, menu then tooltip, centred on the press and kept on
+    // screen, so neither covers the other (Nathan, 2026-12-01). With a mouse
+    // the tooltip closes as the pointer leaves the item, so this changes
+    // nothing there but where the menu opens.
+    const MENU_W = 170, GAP = 6, EDGE = 8
+    const tipW = Math.min(240, window.innerWidth - MENU_W - GAP - 2 * EDGE)
+    const pairW = MENU_W + GAP + tipW
+    const left = Math.max(EDGE, Math.min(e.clientX - pairW / 2, window.innerWidth - pairW - EDGE))
+    const top = Math.max(EDGE, Math.min(e.clientY, window.innerHeight - 320))
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches
+    if (coarse) placeBeside({ left: left + MENU_W + GAP, top }, tipW)
+    setContextMenu(coarse ? { x: left, y: top, item } : { x: e.clientX, y: e.clientY, item })
     setDropQuantity(1)
     setShowDropQuantity(false)
   }
