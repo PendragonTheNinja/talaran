@@ -1887,7 +1887,6 @@ export default function GameView({
       setActiveNodeId(vein.id)
       setTimerMax(res.timerSeconds)
       startCountdown(res.timerSeconds, res.completesAt)
-      addLog(`You begin mining the ${vein.ore_name} vein. (${vein.remaining_quantity} ore remaining)`, 'info')
     } catch (err: any) {
       if (err.status === 423) { rememberPendingAction(() => startMiningVein(vein)); return }
       addLog(err.message || 'Could not start mining vein.', 'error')
