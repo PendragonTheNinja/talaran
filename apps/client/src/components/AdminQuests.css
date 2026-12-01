@@ -14,7 +14,11 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-height: 75vh;
+    /* Stays in view while a long editor scrolls beside it, and scrolls on its
+       own inside the panel's height. */
+    position: sticky;
+    top: 0;
+    max-height: calc(100vh - 150px);
     overflow-y: auto;
 }
 

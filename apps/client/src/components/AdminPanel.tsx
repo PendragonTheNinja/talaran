@@ -534,8 +534,8 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
             mainTab === 'tears' ? <div className="admin-events"><AdminTears /></div> :
             mainTab === 'chronicle' ? <AdminChronicle /> :
             mainTab === 'polls' ? <AdminCrier /> :
-            mainTab === 'quests' ? <AdminQuests /> :
-            mainTab === 'islets' ? <AdminIsletNames /> :
+            mainTab === 'quests' ? <div className="admin-tab-scroll"><AdminQuests /></div> :
+            mainTab === 'islets' ? <div className="admin-tab-scroll"><AdminIsletNames /></div> :
             mainTab === 'watch' ? <AdminAntiCheat onOpenPlayer={(id) => { setMainTab('players'); loadPlayer(id) }} /> :
             mainTab === 'staff' ? <AdminStaff isAdmin={isAdmin} onOpenPlayer={(id) => { setMainTab('players'); loadPlayer(id) }} /> : (
             <div className={`admin-body admin-view-${view}`}>

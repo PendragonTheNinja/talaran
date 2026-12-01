@@ -49,6 +49,17 @@
     overflow-y: auto;
 }
 
+/* A tab whose own component does not scroll (Quests, Islet Names): the panel is
+   a fixed column that hides overflow, so a tab must take the space left
+   (flex: 1, min-height: 0) and scroll inside it, or whatever runs past the
+   bottom edge cannot be reached (the Quests editor, 2026-12-01). */
+.admin-tab-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-lg) var(--space-xl);
+}
+
 .admin-section-title {
     font-family: var(--font-heading);
     font-size: 13px;
