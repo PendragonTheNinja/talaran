@@ -41,7 +41,9 @@ interface TierOffer {
 
 /** What is in the ground, drawn: one seed for each sown while it grows, one of
  *  the crop for each once it is ready (Nathan, 2026-12-01). */
-const FIELD_ICONS_MAX = 24
+// A field holds at most 10 seeds (server PLOT_CAPACITY), drawn as two rows of
+// five so a count reads at a glance; anything past that shows as +N.
+const FIELD_ICONS_MAX = 10
 function FieldContents({ item, count }: { item?: string; count: number }) {
     if (!item || count < 1) return null
     const shown = Math.min(count, FIELD_ICONS_MAX)
