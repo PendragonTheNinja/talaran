@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { avatarSrc } from '../lib/avatar'
 import Badge from './Badge'
-import { PetMark } from './Cosmetics'
+import { FramedAvatar, PetMark, ProfileBackdrop } from './Cosmetics'
 import { formatGameDate, formatGameDateTime } from '../lib/time'
 import { apiFetch } from '../lib/api'
 import { onSocket } from '../lib/socket'
@@ -57,6 +57,9 @@ interface ForumPost {
     author_id: number
     author_name: string
     avatar_url: string | null
+    /** Worn cosmetics (server services/cosmetics.ts): the avatar's frame and the backdrop behind the card. */
+    avatar_frame?: string | null
+    profile_backdrop?: string | null
     forum_signature: string | null
     forum_post_count: number
     guild_tag: string | null
@@ -682,7 +685,7 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                                 {threads.map(thread => (
                                     <div key={thread.id} className="forum-thread-row" onClick={() => loadThread(thread.id)}>
                                         <div className="forum-thread-icons">
-                                            {thread.is_pinned && <span title="Pinned">📌</span>}
+                                            {thread.is_pinned && <span className="forum-seal" role="img" aria-label="Pinned" />}
                                             {thread.is_locked && <span title="Locked">🔒</span>}
                                         </div>
                                         <div className="forum-thread-info">
@@ -780,17 +783,23 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                         {/* Posts */}
                         <div className="forum-posts-list">
                             {posts.map(post => (
-                                <div key={post.id} className="forum-post">
+                                <div key={post.id} className={`forum-post${post.is_admin || post.is_mod ? ' forum-post-staff' : ''}`}>
+                                    {(post.is_admin || post.is_mod) && <span className="forum-staff-ribbon">Staff</span>}
                                     <div className="forum-post-sidebar">
-                                        <div className="forum-post-avatar">
-                                            {post.avatar_url ? (
-                                                <img src={avatarSrc(post.avatar_url)!} alt={post.author_name} />
-                                            ) : (
-                                                <div className="forum-post-avatar-placeholder">
-                                                    {post.author_name.charAt(0).toUpperCase()}
-                                                </div>
-                                            )}
-                                        </div>
+                                        {/* The author's worn backdrop behind the card, and their
+                                            avatar in its frame, as their profile shows them. */}
+                                        <ProfileBackdrop backdrop={post.profile_backdrop} />
+                                        <FramedAvatar frame={post.avatar_frame} size={128}>
+                                            <div className="forum-post-avatar">
+                                                {post.avatar_url ? (
+                                                    <img src={avatarSrc(post.avatar_url)!} alt={post.author_name} />
+                                                ) : (
+                                                    <div className="forum-post-avatar-placeholder">
+                                                        {post.author_name.charAt(0).toUpperCase()}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </FramedAvatar>
                                         <span
                                             className="forum-post-author gold-text"
                                             style={{ cursor: 'pointer' }}

@@ -284,6 +284,10 @@ router.get('/threads/:id', requireAuth, async (req: AuthRequest, res: Response) 
                 'forum_posts.*',
                 'players.username as author_name',
                 'players.avatar_url',
+                // The author card shows the avatar in its frame, with the
+                // profile backdrop behind it (services/cosmetics.ts), as a profile does.
+                'players.avatar_frame',
+                'players.profile_backdrop',
                 'players.forum_signature',
                 'players.forum_post_count',
                 'players.guild_tag',
