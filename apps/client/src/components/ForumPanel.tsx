@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { Fragment, useState, useEffect, useRef } from 'react'
 import { avatarSrc } from '../lib/avatar'
 import Badge from './Badge'
 import { FramedAvatar, PetMark, ProfileBackdrop } from './Cosmetics'
@@ -832,8 +832,9 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
 
                         {/* Posts */}
                         <div className="forum-posts-list">
-                            {posts.map(post => (
-                                <div key={post.id} className={`forum-post${post.is_admin || post.is_mod ? ' forum-post-staff' : ''}`}>
+                            {posts.map((post, i) => (<Fragment key={post.id}>
+                                {i > 0 && <div className="forum-letter-divider" aria-hidden>❦</div>}
+                                <div className={`forum-post forum-letter${post.is_first_post ? ' first' : ''}${post.is_admin || post.is_mod ? ' forum-post-staff' : ''}`}>
                                     {(post.is_admin || post.is_mod) && <span className="forum-staff-ribbon">Staff</span>}
                                     <div className="forum-post-sidebar">
                                         {/* The author's worn backdrop behind the card, and their
@@ -938,7 +939,7 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                            </Fragment>))}
                         </div>
 
                         {totalPages > 1 && (
