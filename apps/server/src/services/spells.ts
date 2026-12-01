@@ -58,10 +58,14 @@ export class SpellAbort extends Error {}
  * ones). A spell with no clock to its cooldown (Tether) takes the floor.
  */
 export function castMinutes(spell: Pick<SpellRow, 'cooldown_kind' | 'cooldown_seconds'>): number {
-    const cooldownMinutes = spell.cooldown_kind === 'daily' ? 24 * 60
-        : spell.cooldown_kind === 'timer' ? Number(spell.cooldown_seconds ?? 0) / 60
-        : 0
-    return Math.min(30, Math.max(2, cooldownMinutes / 10))
+    // A spell with no clock to its cooldown (Tether) takes the floor.
+    if (spell.cooldown_kind !== 'daily' && spell.cooldown_kind !== 'timer') return 2
+    const cooldownMinutes = spell.cooldown_kind === 'daily' ? 24 * 60 : Number(spell.cooldown_seconds ?? 0) / 60
+    // The 2-minute floor never pays more than a fifth of the cooldown, so a
+    // short-cooldown spell (Wearsight, every minute since 2026-12-01) recast
+    // the moment it is ready teaches at most a fifth of its band: lighting
+    // gems stays the way to train. A cooldown of 10 minutes or more is as before.
+    return Math.min(30, Math.max(cooldownMinutes / 10, Math.min(2, cooldownMinutes / 5)))
 }
 
 export function castXp(spell: Pick<SpellRow, 'talar_level' | 'cooldown_kind' | 'cooldown_seconds'>): number {
