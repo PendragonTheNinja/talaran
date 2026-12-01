@@ -174,3 +174,49 @@
     color: var(--color-gold-bright);
     white-space: nowrap;
 }
+
+/* ── Geoffrey's chests (Nathan, 2026-12-01) ─────────────────────────────────
+   Each kind of locked chest carried, how many to open, and the total. */
+.npc-chests { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.npc-chest-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-dark);
+    border-radius: var(--radius-sm);
+}
+.npc-chest-icon { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+.npc-chest-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.npc-chest-name { color: var(--color-text-bright); font-size: 16px; }
+.npc-chest-sub { color: var(--color-text-muted); font-size: 13px; }
+.npc-chest-qty { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.npc-chest-qty .btn { min-width: 30px; padding: 4px 8px; }
+.npc-chest-qty input {
+    width: 52px;
+    text-align: center;
+    padding: 4px;
+    background: var(--color-bg-dark);
+    color: var(--color-text-bright);
+    border: 1px solid var(--color-border-mid);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+}
+.npc-chest-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 10px;
+    border-top: 1px solid var(--color-border-gold);
+    font-family: var(--font-heading);
+    font-size: 16px;
+    color: var(--color-text-bright);
+}
+.npc-chest-purse { color: var(--color-text-muted); font-size: 13px; }
+.npc-chest-short { color: var(--color-red-glow); }
+.npc-chest-error { color: var(--color-red-glow); font-size: 14px; margin: 4px 0; }
+@media (max-width: 640px) {
+    .npc-chest-row { flex-wrap: wrap; }
+    .npc-chest-qty { width: 100%; justify-content: flex-end; }
+}

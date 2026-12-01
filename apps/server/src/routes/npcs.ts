@@ -5,7 +5,7 @@ import { logger } from '../lib/logger';
 import { pushToPlayer } from '../lib/realtime';
 import { crierHasWordFor, CRIER_ROAMS_WITH } from '../services/crierPolls';
 import { checkQuestCompletion, questStartChoices, questXpAwards, objectiveMet, missingGift, questStartRefusal } from './quests';
-import { unlockChests } from '../services/chests';
+import { chestOffer, unlockChests } from '../services/chests';
 import { acceptErrand, deliverErrand, dropErrand, errandActions, errandTalk } from '../services/errands';
 import { dailyActions, dailyTalk, handInDaily, rareLine } from '../services/dailies';
 
@@ -151,6 +151,26 @@ router.get('/:id/dialogue', requireAuth, async (req: AuthRequest, res: Response)
 });
 
 // Interact — process a dialogue option
+// Geoffrey's chest list: what the player carries that he opens, at his fee,
+// and their purse, so they choose how many and see the total first (Nathan,
+// 2026-12-01). Asked only where the chest option itself would be accepted.
+router.get('/:id/chests', requireAuth, async (req: AuthRequest, res: Response) => {
+    const playerId = req.player!.playerId;
+    const npcId = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+    try {
+        const npc = await db('npcs').where({ id: npcId, is_active: true }).first();
+        const player = await db('players').where({ id: playerId }).first('current_location_id');
+        if (!npc || !player || player.current_location_id !== npc.location_id || !(await offeredActions(playerId, npc)).has('unlock_chests')) {
+            res.status(403).json({ error: 'Nobody here opens locks.' });
+            return;
+        }
+        res.json(await chestOffer(playerId));
+    } catch (err) {
+        logger.error(`Chest list error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 router.post('/:id/interact', requireAuth, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
     const npcId = parseInt(req.params.id as string);
@@ -213,7 +233,7 @@ router.post('/:id/interact', requireAuth, async (req: AuthRequest, res: Response
         }
 
         if (action === 'unlock_chests') {
-            const done = await unlockChests(playerId);
+            const done = await unlockChests(playerId, req.body?.counts);
             if (!done.ok) { res.status(done.status).json({ error: done.error }); return; }
             res.json({ success: true, action, message: done.message });
             return;

@@ -2131,7 +2131,7 @@ const SCENARIOS: Scenario[] = [
         },
     },
     {
-        id: 'chest', name: 'Geoffrey asked five times at once to unlock three chests, with gold for two', rounds: 20,
+        id: 'chest', name: 'Geoffrey asked five times at once to unlock one of three chests, with gold for two', rounds: 20,
         run: async (ctx) => {
             // services/chests.ts: every chest is either still locked or swapped
             // for its unlocked twin, never both and never neither; only as many
@@ -2143,7 +2143,7 @@ const SCENARIOS: Scenario[] = [
             await inPack(ctx, w.player.id, locked.id, 3);
             await fund(ctx, w.player.id, 50);
             const { unlockChests } = await import('../services/chests');
-            const results = await Promise.allSettled(Array.from({ length: 5 }, () => unlockChests(w.player.id)));
+            const results = await Promise.allSettled(Array.from({ length: 5 }, () => unlockChests(w.player.id, { 'Locked Rusty Chest': 1 })));
             const crashed = results.filter(r => r.status === 'rejected' || (r.status === 'fulfilled' && !r.value.ok && r.value.error === 'Server error')).length;
             const stillLocked = await ctx.itemTotal(locked.id);
             const unlocked = await ctx.itemTotal(open.id);

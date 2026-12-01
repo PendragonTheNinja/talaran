@@ -2,6 +2,10 @@ import { useState, useEffect } from 'react'
 import { apiFetch } from '../lib/api'
 import './NPCDialogue.css'
 import { backdropClose } from '../lib/backdrop'
+import { getItemIcon } from '../lib/items'
+
+/** A kind of locked chest the player carries, at Geoffrey's fee (server services/chests.ts chestOffer). */
+interface ChestKind { lockedItem: string; unlockedItem: string; fee: number; held: number }
 
 interface DialogueOption {
     label: string
@@ -61,6 +65,17 @@ export default function NPCDialogue({ npcId, onClose, onInteraction, onOpen }: N
     const [transitioning, setTransitioning] = useState(false)
     // What the NPC said back to an action (Geoffrey unlocking chests).
     const [said, setSaid] = useState<string | null>(null)
+    // Geoffrey's chest view (Nathan, 2026-12-01): what the player carries, how
+    // many of each to open, and the total before anything is paid. While it is
+    // open, the rest of his talk is put away.
+    const [chests, setChests] = useState<{ gold: number; chests: ChestKind[] } | null>(null)
+    const [pick, setPick] = useState<Record<string, number>>({})
+
+    const loadChests = async () => {
+        const offer = await apiFetch<{ gold: number; chests: ChestKind[] }>(`/api/npcs/${npcId}/chests`)
+        setChests(offer)
+        setPick(Object.fromEntries(offer.chests.map(c => [c.lockedItem, 0])))
+    }
 
     const loadDialogue = async () => {
         try {
@@ -94,6 +109,12 @@ export default function NPCDialogue({ npcId, onClose, onInteraction, onOpen }: N
         setTransitioning(true)
 
         try {
+            if (option.action === 'unlock_chests') {
+                setSaid(null)
+                setError(null)
+                await loadChests()
+                return
+            }
             if (option.action) {
                 // Server action — interact then reload
                 const result = await apiFetch<{ rewards?: QuestRewards | null; message?: string; end?: boolean; options?: DialogueOption[] | null }>(
@@ -148,6 +169,87 @@ export default function NPCDialogue({ npcId, onClose, onInteraction, onOpen }: N
         }
     }
 
+    const chestTotal = chests ? chests.chests.reduce((sum, c) => sum + (pick[c.lockedItem] ?? 0) * c.fee, 0) : 0
+    const chestCount = chests ? chests.chests.reduce((sum, c) => sum + (pick[c.lockedItem] ?? 0), 0) : 0
+    const setCount = (c: ChestKind, n: number) =>
+        setPick(p => ({ ...p, [c.lockedItem]: Math.max(0, Math.min(c.held, Math.floor(Number.isFinite(n) ? n : 0))) }))
+
+    const openChests = async () => {
+        if (!chests || chestCount < 1) return
+        setTransitioning(true)
+        setError(null)
+        try {
+            const counts = Object.fromEntries(Object.entries(pick).filter(([, n]) => n > 0))
+            const result = await apiFetch<{ message?: string }>(`/api/npcs/${npcId}/interact`, {
+                method: 'POST', body: JSON.stringify({ action: 'unlock_chests', counts }),
+            })
+            setSaid(result?.message ?? null)
+            onInteraction?.()
+            await loadChests()
+        } catch (err) {
+            setError(err instanceof Error ? err.message : String(err))
+        } finally {
+            setTransitioning(false)
+        }
+    }
+
+    const backFromChests = async () => {
+        setChests(null)
+        setSaid(null)
+        setError(null)
+        await loadDialogue()
+    }
+
+    const chestView = chests && (
+        <div className="npc-body">
+            {error && <p className="npc-chest-error">{error}</p>}
+            {said
+                ? <p className="npc-text">{said}</p>
+                : <p className="npc-text">{chests.chests.length ? '"Let\'s see what you\'ve got. Each lock has its price."' : '"Bring me something locked and I will open it. You have nothing of the sort."'}</p>}
+            {chests.chests.length > 0 && (
+                <>
+                    <div className="npc-chests">
+                        {chests.chests.map(c => {
+                            const n = pick[c.lockedItem] ?? 0
+                            return (
+                                <div key={c.lockedItem} className="npc-chest-row">
+                                    <img className="npc-chest-icon" src={getItemIcon(c.lockedItem)} alt="" />
+                                    <div className="npc-chest-main">
+                                        <span className="npc-chest-name">{c.lockedItem}</span>
+                                        <span className="npc-chest-sub">You have {c.held.toLocaleString()} · {c.fee.toLocaleString()}g each</span>
+                                    </div>
+                                    <div className="npc-chest-qty">
+                                        <button className="btn" disabled={transitioning || n < 1} onClick={() => setCount(c, n - 1)} aria-label="One fewer">−</button>
+                                        <input type="number" min={0} max={c.held} value={n}
+                                            onChange={e => setCount(c, Number(e.target.value))} aria-label={`How many ${c.lockedItem}`} />
+                                        <button className="btn" disabled={transitioning || n >= c.held} onClick={() => setCount(c, n + 1)} aria-label="One more">+</button>
+                                        <button className="btn" disabled={transitioning || n >= c.held} onClick={() => setCount(c, c.held)}>All</button>
+                                    </div>
+                                </div>
+                            )
+                        })}
+                    </div>
+                    <div className="npc-chest-total">
+                        <span>{chestCount.toLocaleString()} chest{chestCount === 1 ? '' : 's'}</span>
+                        <span className={chestTotal > chests.gold ? 'npc-chest-short' : 'gold-text'}>
+                            {chestTotal.toLocaleString()}g
+                            <span className="npc-chest-purse"> of {chests.gold.toLocaleString()}g</span>
+                        </span>
+                    </div>
+                    {chestTotal > chests.gold && <p className="npc-chest-error">You cannot pay for that many.</p>}
+                </>
+            )}
+            <div className="npc-options">
+                {chests.chests.length > 0 && (
+                    <button className="npc-option-btn btn-gold btn" disabled={transitioning || chestCount < 1 || chestTotal > chests.gold} onClick={openChests}>
+                        {chestCount > 0 ? `Open ${chestCount.toLocaleString()} for ${chestTotal.toLocaleString()}g` : 'Choose how many to open'}
+                    </button>
+                )}
+                <button className="npc-option-btn btn" disabled={transitioning} onClick={backFromChests}>Back</button>
+            </div>
+        </div>
+    )
+
     return (
         <div className="npc-overlay" {...backdropClose(onClose)}>
             <div className="npc-dialogue" onClick={e => e.stopPropagation()}>
@@ -174,7 +276,7 @@ export default function NPCDialogue({ npcId, onClose, onInteraction, onOpen }: N
                             <button className="modal-close-btn" onClick={onClose}>✕</button>
                         </div>
 
-                        <div className="npc-body">
+                        {chestView || <div className="npc-body">
                             {error && (
                                 <p style={{ color: 'var(--color-red-glow)', fontSize: '13px', marginBottom: '8px' }}>
                                     {error}
@@ -257,7 +359,7 @@ export default function NPCDialogue({ npcId, onClose, onInteraction, onOpen }: N
                                     </button>
                                 ))}
                             </div>
-                        </div>
+                        </div>}
                     </>
                 )}
             </div>

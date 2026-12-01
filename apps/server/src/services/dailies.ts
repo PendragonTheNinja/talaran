@@ -118,7 +118,11 @@ export async function dailyTalk(playerId: number, npc: any): Promise<DailyTalk |
         lines: [...aside, ...fill(task.ask, task),
             `(Today: ${task.item_name} ×${task.quantity.toLocaleString('en-US')}. You have ${have.toLocaleString('en-US')}. Pays ${npc.daily_skill} experience, gold${tool ? `, and ${withArticle(tool)}` : ''}.)`],
         options: [
-            ...(have >= task.quantity ? [{ label: `Hand over ${task.item_name} ×${task.quantity.toLocaleString('en-US')}`, next_stage: null, action: 'daily_hand_in' }] : []),
+            // An answer to today's task either way (Nathan, 2026-12-01): hand it
+            // over, or say it is coming.
+            have >= task.quantity
+                ? { label: `Hand over ${task.item_name} ×${task.quantity.toLocaleString('en-US')}`, next_stage: null, action: 'daily_hand_in' }
+                : { label: '"I\'ll be back with them."', next_stage: null, action: 'close' },
             { label: 'Leave', next_stage: null, action: 'close' },
         ],
     };
