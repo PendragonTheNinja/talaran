@@ -59,7 +59,7 @@ Invaders drop no trophies (Nathan, 2026-12-01; migration `20261201260000_no_inva
 
 ## 4. Badges: 6 now, 64×64, `images/badges/`
 
-**Done (2026-11-30):** the five supporter badges. Still wanted: `the-mender.png`, and `alpha-pioneer.png` (Alpha Pioneer, the alpha testers' badge, given by the 1.0 wipe; BADGE + a small banner planted on a hill, or your own idea).
+**Done:** the five supporter badges (2026-11-30); `the-mender.png` and `alpha-pioneer.png` (Alpha Pioneer, the alpha testers' badge, given by the 1.0 wipe) on 2026-12-01.
 
 Each is BADGE + the emblem. Until a file is there, the game shows the emoji.
 
