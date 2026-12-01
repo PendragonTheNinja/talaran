@@ -20,7 +20,7 @@ interface Realm {
     warning_line: string
     open_line: string
     is_active: boolean
-    creatures: { id: number; name: string; level: number; tier: number }[]
+    creatures: { id: number; name: string; level: number; tier: number; warningLine: string | null; openLine: string | null }[]
 }
 
 interface Tear {
@@ -113,7 +113,7 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
     const [minutes, setMinutes] = useState('')
     const [mult, setMult] = useState('')
     const [minKills, setMinKills] = useState('')
-    const [warnMinutes, setWarnMinutes] = useState('15')
+    const [warnMinutes, setWarnMinutes] = useState('')
     const [opensIn, setOpensIn] = useState('')
     const [cap, setCap] = useState('')
     const [warningLine, setWarningLine] = useState('')
@@ -123,8 +123,14 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
     const place = data.locations.find(l => String(l.id) === locationId)
     const allCreatures = data.realms.flatMap(r => r.creatures.map(c => ({ ...c, realm: r })))
     const chosen = picked.map(id => allCreatures.find(c => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c)
-    // The first creature's realm speaks for the tear (its warning and opening lines), as the server does.
-    const first = chosen[0]?.realm
+    // The first creature picked speaks for the tear, with its own lines or its
+    // realm's, as the server does.
+    const lead = chosen[0]
+    const first = lead?.realm
+    const leadWarning = lead?.warningLine ?? first?.warning_line ?? ''
+    const leadOpen = lead?.openLine ?? first?.open_line ?? ''
+    // A tear that opens now has no warning: the server drops one.
+    const opensLater = Number(opensIn) > 0
     const toggle = (id: number) => setPicked(ps => ps.includes(id) ? ps.filter(p => p !== id) : [...ps, id])
     const setMany = (ids: number[], on: boolean) => setPicked(ps => on ? [...ps, ...ids.filter(id => !ps.includes(id))] : ps.filter(p => !ids.includes(p)))
     // Picked creatures whose levels are not the island's: allowed, only said.
@@ -133,7 +139,7 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
     const send = async () => {
         setConfirm(false)
         const ok = await post('/tears/send', {
-            creatures: picked, locationId, horde, minutes, multiplier: mult, minKills, warnMinutes, opensInMinutes: opensIn,
+            creatures: picked, locationId, horde, minutes, multiplier: mult, minKills, warnMinutes: opensLater ? warnMinutes : '', opensInMinutes: opensIn,
             perPlayerCap: cap, warningLine: warningLine || undefined, openLine: openLine || undefined,
         }, `Tear sent to ${place?.name ?? 'that place'}.`)
         if (ok) { setWarningLine(''); setOpenLine('') }
@@ -193,16 +199,18 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
                 <label>Multiplier<input className="chat-input" type="number" step={0.05} min={1} value={mult} placeholder="1.25" onChange={e => setMult(e.target.value)} /></label>
                 <label>Kills to place<input className="chat-input" type="number" min={1} value={minKills} placeholder="5" onChange={e => setMinKills(e.target.value)} /></label>
                 <label>Opens in (minutes)<input className="chat-input" type="number" min={0} value={opensIn} placeholder="now" onChange={e => setOpensIn(e.target.value)} /></label>
-                <label>Warning (minutes before)<input className="chat-input" type="number" min={0} value={warnMinutes} placeholder="none" onChange={e => setWarnMinutes(e.target.value)} /></label>
+                <label>Warning (minutes before)<input className="chat-input" type="number" min={0} value={opensLater ? warnMinutes : ''} disabled={!opensLater} placeholder={opensLater ? 'none' : 'opens now'} onChange={e => setWarnMinutes(e.target.value)} /></label>
                 <label>Kills a player may count<input className="chat-input" type="number" min={1} value={cap} placeholder="no limit" onChange={e => setCap(e.target.value)} /></label>
             </div>
+            {opensLater && Number(warnMinutes) > 0 && (
+                <label className="ev-admin-wide">
+                    Warning line (blank uses {lead ? `the ${lead.name}'s` : 'the first creature\'s'}); {'{location}'} is filled in
+                    <textarea className="chat-input" rows={2} value={warningLine} onChange={e => setWarningLine(e.target.value)} placeholder={leadWarning} />
+                </label>
+            )}
             <label className="ev-admin-wide">
-                Warning line (blank uses the realm's); {'{location}'} is filled in
-                <textarea className="chat-input" rows={2} value={warningLine} onChange={e => setWarningLine(e.target.value)} placeholder={first?.warning_line ?? ''} />
-            </label>
-            <label className="ev-admin-wide">
-                Opening line (blank uses the realm's)
-                <textarea className="chat-input" rows={2} value={openLine} onChange={e => setOpenLine(e.target.value)} placeholder={first?.open_line ?? ''} />
+                Opening line (blank uses {lead ? `the ${lead.name}'s` : 'the first creature\'s'})
+                <textarea className="chat-input" rows={2} value={openLine} onChange={e => setOpenLine(e.target.value)} placeholder={leadOpen} />
             </label>
             <div className="ev-admin-actions">
                 <button className="btn btn-gold" disabled={!picked.length || !locationId} onClick={() => setConfirm(true)}>Send</button>

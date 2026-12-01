@@ -122,7 +122,7 @@ export async function sendTear(staffId: number, req: SendTearRequest): Promise<S
             : []
         if (picked.length) {
             const rows = await db('creatures').whereIn('id', picked).whereNotNull('realm_id').where({ is_active: true })
-                .select('id', 'name', 'level', 'realm_id')
+                .select('id', 'name', 'level', 'realm_id', 'tear_warning_line', 'tear_open_line')
             if (rows.length !== picked.length) throw new Refusal('One of those creatures cannot come through a tear.')
             roster = picked.map(id => rows.find((c: any) => c.id === id)!)
             const realmIds = [...new Set(roster.map((c: any) => c.realm_id as number))]
@@ -141,8 +141,13 @@ export async function sendTear(staffId: number, req: SendTearRequest): Promise<S
         const minutes = req.minutes == null || req.minutes === '' ? TEAR_DEFAULTS.minutes : whole(req.minutes, LIMITS.minutes, 'The length')
         const horde = req.horde == null || req.horde === '' ? (TEAR_DEFAULTS.hordeByTier[tier] ?? 250) : whole(req.horde, LIMITS.horde, 'The horde')
         const minKills = req.minKills == null || req.minKills === '' ? TEAR_DEFAULTS.minKills : whole(req.minKills, LIMITS.minKills, 'The minimum kills')
-        const warnMinutes = req.warnMinutes == null || req.warnMinutes === '' ? 0 : whole(req.warnMinutes, LIMITS.warnMinutes, 'The warning')
         const opensIn = req.opensInMinutes == null || req.opensInMinutes === '' ? 0 : whole(req.opensInMinutes, LIMITS.opensInMinutes, 'The opening time')
+        // A warning only for a tear that opens later (Nathan, 2026-12-01): one
+        // opening now went out as the warning and the opening line together.
+        // It can come no earlier than now, so a warning longer than the wait
+        // is said at once.
+        const warnMinutes = opensIn === 0 || req.warnMinutes == null || req.warnMinutes === ''
+            ? 0 : Math.min(opensIn, whole(req.warnMinutes, LIMITS.warnMinutes, 'The warning'))
         const multiplier = req.multiplier == null || req.multiplier === '' ? TEAR_DEFAULTS.multiplier : Number(req.multiplier)
         if (!Number.isFinite(multiplier) || multiplier < LIMITS.multiplier[0] || multiplier > LIMITS.multiplier[1]) {
             throw new Refusal(`The XP bonus must be from ${LIMITS.multiplier[0]} to ${LIMITS.multiplier[1]}.`)
@@ -150,8 +155,11 @@ export async function sendTear(staffId: number, req: SendTearRequest): Promise<S
         const cap = req.perPlayerCap == null || req.perPlayerCap === '' ? null : whole(req.perPlayerCap, [1, LIMITS.horde[1]], 'The cap')
 
         const first = realms.find((r: any) => r.key === keys[0])
-        const warningLine = fill(String(req.warningLine || first.warning_line), { location: location.name })
-        const openLine = fill(String(req.openLine || first.open_line), { location: location.name })
+        // The first creature picked speaks for the tear with lines of its own
+        // (migration 20261202100000), its realm's where it has none.
+        const lead = picked.length ? roster[0] : null
+        const warningLine = fill(String(req.warningLine || lead?.tear_warning_line || first.warning_line), { location: location.name })
+        const openLine = fill(String(req.openLine || lead?.tear_open_line || first.open_line), { location: location.name })
         const name = realms.length === 1 ? `A tear onto ${first.name}` : `A tear onto ${realms.map((r: any) => r.name).join(' and ')}`
 
         const opensAt = new Date(Date.now() + opensIn * 60_000)
@@ -429,10 +437,10 @@ export async function takeFromHordeWithin(
 export async function realmsForStaff(): Promise<any[]> {
     const realms = await db('realms').orderBy('id').select('id', 'key', 'name', 'description', 'warning_line', 'open_line', 'is_active')
     const creatures = await db('creatures').whereNotNull('realm_id').where({ is_active: true })
-        .orderBy(['level', 'name']).select('id', 'realm_id', 'name', 'level')
+        .orderBy(['level', 'name']).select('id', 'realm_id', 'name', 'level', 'tear_warning_line', 'tear_open_line')
     return realms.map((r: any) => ({
         ...r,
-        creatures: creatures.filter((c: any) => c.realm_id === r.id).map((c: any) => ({ id: c.id, name: c.name, level: Number(c.level), tier: tierOfLevel(Number(c.level)) })),
+        creatures: creatures.filter((c: any) => c.realm_id === r.id).map((c: any) => ({ id: c.id, name: c.name, level: Number(c.level), tier: tierOfLevel(Number(c.level)), warningLine: c.tear_warning_line ?? null, openLine: c.tear_open_line ?? null })),
     }))
 }
 

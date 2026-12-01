@@ -41,3 +41,21 @@
 .chat-emoji-cell .chat-emote { height: 24px; width: 24px; margin: 0; vertical-align: middle; }
 .chat-emoji-note { font-size: 13px; color: var(--color-text-muted); margin: 6px; }
 .chat-emoji-cell .chat-emote-text { font-size: 10px; word-break: break-all; color: var(--color-text-muted); }
+
+/* On the phone the picker spans the chat box's row, above it. The phone
+   stylesheet caps every element at max-width: 100% of its container
+   (MobileShell.css), and the picker's own container is the 39px button, so
+   it was squeezed into a one-emoji column. Anchoring it to the row gives it
+   the row's width; the cells grow for a finger. */
+.mobile-shell .chat-input-row { position: relative; }
+.mobile-shell .chat-emoji { position: static; }
+.mobile-shell .chat-emoji-pop {
+    left: var(--space-sm);
+    right: var(--space-sm);
+    bottom: 100%;
+    width: auto;
+}
+.mobile-shell .chat-emoji-tab { padding: 8px; font-size: 14px; }
+.mobile-shell .chat-emoji-grid { max-height: 40vh; }
+.mobile-shell .chat-emoji-cell { font-size: 24px; padding: 8px 0; }
+.mobile-shell .chat-emoji-cell .chat-emote { height: 30px; width: 30px; }

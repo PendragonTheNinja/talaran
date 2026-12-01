@@ -540,7 +540,10 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           const piece = (before && !before.endsWith(' ') ? ' ' : '') + text + (after.startsWith(' ') ? '' : ' ')
           const next = (before + piece + after).slice(0, 500)
           setInput(next)
-          requestAnimationFrame(() => { el?.focus(); const pos = Math.min(next.length, before.length + piece.length); el?.setSelectionRange(pos, pos) })
+          // Focus only with a mouse: on a phone it raises the keyboard after
+          // every emoji and pushes the picker off the screen.
+          const touch = window.matchMedia('(pointer: coarse)').matches
+          requestAnimationFrame(() => { if (!touch) el?.focus(); const pos = Math.min(next.length, before.length + piece.length); el?.setSelectionRange(pos, pos) })
         }} />
         <button className="btn chat-send-btn" onClick={handleSend}>Send</button>
       </div>
