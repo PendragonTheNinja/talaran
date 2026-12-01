@@ -137,6 +137,7 @@ Shown about 20 pixels tall, so each must read as one shape. Prompt: `Simple bold
 **Use free textures, don't generate** (see below). Proposal:
 
 - **Signs**, 4 styles, 384×96, `images/shops/sign-<key>.png`: carved oak, painted board, iron-bound plank, gilt-edged. **Done (2026-11-30)**, built from CC0 textures (Poly Haven `wood_planks`, `green_rough_planks`, `dark_wooden_planks`, `black_painted_planks`, `rusty_metal_04`; ambientCG `Metal042B`). Each is a blank board drawn as a CSS border image: the frame lives in the outer 18 px top and bottom and 40 px at each end, and only the middle stretches to fit the name. A new sign keeps to that layout.
+- **The tally board** (2026-12-01): `images/ui/tally-planks.webp`, Poly Haven `weathered_brown_planks` (CC0), cut to a 768 px tile; drawn under a wash of the theme's deep color in `TallyBoard.css`.
 - **Awnings**: no art needed. Striped awnings in six colors can be drawn by CSS, which keeps them sharp at every size and lets us add colors for free.
 
 ## 9. Profile backdrops (now wanted: a new perk to build)

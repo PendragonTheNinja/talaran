@@ -326,6 +326,7 @@ function Report({ report }: { report: TallyReport }) {
             {idle.length > 0 && (
                 <>
                     <p className="tally-subhead">Standing idle</p>
+                    <div className="tally-group tally-idle">
                     {idle.map((e, i) => (
                         <div key={`i${i}`} className={`tally-row idle kind-${e.kind}`}>
                             <span className="tally-mark">{KIND_MARK[e.kind]}</span>
@@ -337,6 +338,7 @@ function Report({ report }: { report: TallyReport }) {
                             <span className="tally-when idle">—</span>
                         </div>
                     ))}
+                    </div>
                 </>
             )}
 
