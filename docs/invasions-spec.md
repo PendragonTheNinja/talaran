@@ -180,6 +180,8 @@ None repeats a creature already in Talaran.
 
 Rates set against Taiar's live drop tables (`content-snapshots`, 2026-11-23) and Antura's migrations. **Goods** are items with a main source of their own (ore, logs, feathers, seeds, gems), so their price never moves with a drop rate. **Trophies** and **rare gear** are combat's own and are priced by `values:derive` at the creature's XP a kill ÷ 5 per kill, the rule every combat-only item follows; the rare gear's price goes in `OVERRIDES` (its subtypes are not combat's).
 
+> **No trophies (Nathan, 2026-12-01).** Invaders drop no trophies; migration `20261201260000_no_invader_trophies` removes the twelve items, their drops, and their names on Spoils of the Fight. The trophy figures below are kept as the record of what was tried.
+
 | Creature | Goods (1 in N, how many) | Coin | Trophy, 1 in 150 | Rare gear, 1 in 150 |
 |---|---|---|---|---|
 | Myrmex | Ambren Ore 2 (1 to 3), Rough Quartz 60 | | Ant-gold Nugget | **Myrmex Mandible Pick** |
@@ -284,7 +286,7 @@ Each step ships and is proven on its own.
 - **Chronicle and feats** (migration `20261127150000_invasion_chronicle_feats`): deed kinds `invasion_held` (the top killer, `{n}` their kills) and `invasion_lost` (nobody), ten verses each and three of Wenna's apiece, a `{realm}` slot in the composer; feats Held the Line, Ten Tears Mended, The Mender (title, badge), Top of the Tally, and Between Worlds (`tears_held`, `tears_first`, `invaders_all` in `services/feats.ts`), checked for everyone who placed when a tear is paid.
 - **Manual:** Systems > Invasions (`systems/invasions.md`; renamed from Tears, Nathan 2026-11-27).
 
-**Art wanted** (`pnpm images:audit`): the twelve creatures in `images/bestiary/` (`Cŵn_Annwn.png` keeps the ŵ), and in `images/items/` the twelve trophies and the seven pieces of gear.
+**Art** (`pnpm images:audit`): the twelve creatures in `images/bestiary/` (`Cŵn_Annwn.png` keeps the ŵ), eleven in since 2026-12-01 (the Afanc still wanted), and the seven pieces of gear in `images/items/`, all in.
 
 **Still to build:** patch notes, when Nathan says.
 

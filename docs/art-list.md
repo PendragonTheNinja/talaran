@@ -6,7 +6,7 @@
 
 - **Transparency.** Nano Banana does not reliably give a transparent background. Every prompt below asks for a plain white background; cut it out afterwards (Photopea's "Remove BG", remove.bg, or Canva) and save as PNG.
 - **Sizes.** Generate square at whatever size Flow gives, then scale down to the size listed. Scaling down sharpens; never scale up.
-- **Names.** Item and creature files are the name with spaces as underscores and apostrophes dropped (`Pwca's Lantern` is `Pwcas_Lantern.png`). Badges are `images/badges/<badge_key>.png`.
+- **Names.** Item and creature files are the name with spaces as underscores and apostrophes dropped (`Huntsman's Bow` is `Huntsmans_Bow.png`). Badges are `images/badges/<badge_key>.png`.
 - **Matching the art already in the game.** The prompts carry one style line per kind, taken from what is there now: the Bestiary is painterly, semi-realistic, three-quarter view (the Hodag); items are painterly single objects (the Agropelter Knuckle); badges are a gold emblem on a dark round medallion with a gold rim (the master badges).
 
 ### Style lines (paste in front of each subject)
@@ -19,6 +19,8 @@
 ---
 
 ## 1. Invasion creatures: 12, 128×128, `images/bestiary/`
+
+**Done (2026-12-01):** eleven. Still wanted: `Afanc.png`.
 
 Every creature portrait is 128×128 (Nathan, 2026-11-30; the largest place one is drawn is the fight view, at 104 px). Make or export at 128, or larger and let it be scaled down.
 
@@ -37,22 +39,9 @@ Every creature portrait is 128×128 (Nathan, 2026-11-30; the largest place one i
 | `Crommyonian_Sow.png` | A wild sow the size of a cart, bristling black hide, huge yellow tusks, muddy and furious. |
 | `Huntsman_of_Annwn.png` | A cloaked Otherworld rider on foot, gray-green hooded cloak, pale face half hidden, a curved hunting horn at his belt, spear in hand, evening-light colors. |
 
-## 2. Invasion trophies: 12, 128×128, `images/items/`
+## 2. Invasion trophies: none
 
-| File | Prompt (after ITEM) |
-|---|---|
-| `Ant-gold_Nugget.png` | A rough nugget of bright gold with tiny ant tunnel marks in it. |
-| `Pwcas_Lantern.png` | A small crooked horn lantern with a dim greenish glow inside. |
-| `Sown_Dragons_Tooth.png` | A long curved dragon's tooth, ivory with dark soil still clinging to its root. |
-| `Gwyllgis_Eye.png` | A glowing red eye set in a lump of black smoky glass. |
-| `Bronze_Feather.png` | A single sharp feather made of polished bronze, edge like a blade. |
-| `Afanc_Skull.png` | The skull of a giant beaver-like beast with long orange-yellow incisors. |
-| `Bronze_Hoof.png` | A heavy bull's hoof cast in bronze, faint heat glow in the cracks. |
-| `Red_Ear_of_Annwn.png` | A white hound's ear tipped deep red, soft fur, faintly glowing. |
-| `Teumessian_Brush.png` | A full russet fox tail, thick and bright. |
-| `Gwiber_Fang.png` | A long curved serpent fang with a drop of green venom at the tip. |
-| `Sows_Tusk.png` | A huge curved yellowed boar tusk, chipped. |
-| `Horn_of_Annwn.png` | A curved hunting horn of pale bone bound in dark silver, Celtic knotwork on the band. |
+Invaders drop no trophies (Nathan, 2026-12-01; migration `20261201260000_no_invader_trophies`).
 
 ## 3. Invasion rare gear: 7, 128×128, `images/items/`
 
@@ -209,7 +198,6 @@ A photo of a painting can carry its own claim even when the painting is old. The
 | Kind | How many |
 |---|---|
 | Invasion creatures | 12 |
-| Invasion trophies | 12 |
 | Invasion rare gear | 7 |
 | Badges (feat and supporter) | 6 |
 | Pets (sprite and badge each; emote made from the sprite) | 22 × 2 = 44 |
@@ -218,4 +206,4 @@ A photo of a painting can carry its own claim even when the painting is old. The
 | Shop signs (from textures) | 4 |
 | Profile backdrops (public domain) | 8 |
 | Bell sounds | 4 |
-| **To generate in Flow** | **99** |
+| **To generate in Flow** | **87** |
