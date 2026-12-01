@@ -161,7 +161,7 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 
 1200×400, `images/backdrops/<key>.jpg` (JPG, under 300 KB; no transparency needed). Shown behind the top of a profile and cropped to the middle on phones, so keep the interest in the center third. A first set of 8 from public-domain art (below): a harbor at dusk, a forest edge, a castle on a hill, a market square, a tapestry hunt scene, an old sea chart, a winter village, a starry night over hills.
 
-## 9b. UI icons: 8, `images/ui/icons/`
+## 9b. UI icons: 9, `images/ui/icons/`
 
 **Done (2026-12-01)**, painted by Nathan, cut from one sheet to 128×128 transparent PNGs: `travel-log` (the scene's log button), `bell`, `reset-afk` (the hourglass that resets the AFK timer), and the phone's tabs `tab-action`, `tab-items`, `tab-skills`, `tab-chat`, `tab-map`. They replaced emoji, which every device drew differently. Drawn through the `.ui-icon` class (`index.css`).
 
@@ -176,6 +176,12 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 | `drop.png` | Pack button Drop (🗑) | an open hand letting something fall, or a sack tipped out |
 | `sort.png` | Pack button Sort (⇅) | two small arrows up and down, or a set of scales |
 | `loadouts.png` | Pack button Loadouts (⚔) | a hanging rack of gear, or a small chest of armor |
+
+**To do:** one more for the same sheet.
+
+| File | Where | Idea |
+|---|---|---|
+| `loot.png` | A loot log shared to chat, on its chip (🎒 until it exists; drawn at 14px) | a small drawstring pouch, or a sack tied at the neck |
 
 The desktop Skills tab already uses `tab-skills.png`.
 
