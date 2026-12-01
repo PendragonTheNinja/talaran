@@ -204,23 +204,37 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
         )
     }
 
-    // A new checklist line at the cursor (or at the end), and focus back.
+    // The checklist button works on the line the cursor is in: a plain line
+    // becomes a checklist item; on a checklist item, a new one opens below it.
+    // The textarea keeps its scroll and the cursor stays put: rewriting its
+    // text sent both to the bottom of a long note (forum, 2026-11-30).
     const bodyRef = useRef<HTMLTextAreaElement | null>(null)
     const addChecklistLine = () => {
         if (!note) return
         const el = bodyRef.current
         const body = note.body
         const at = el ? el.selectionStart : body.length
-        const before = body.slice(0, at)
-        const prefix = before.length && !before.endsWith('\n') ? '\n' : ''
-        const insert = `${prefix}- [ ] `
-        const next = (before + insert + body.slice(at)).slice(0, BODY_MAX)
+        const scrollTop = el ? el.scrollTop : 0
+        const lineStart = body.lastIndexOf('\n', at - 1) + 1
+        const lineEndRaw = body.indexOf('\n', at)
+        const lineEnd = lineEndRaw === -1 ? body.length : lineEndRaw
+        const line = body.slice(lineStart, lineEnd)
+        let next: string
+        let pos: number
+        if (/^\s*[-*] \[[ xX]\]/.test(line)) {
+            next = `${body.slice(0, lineEnd)}\n- [ ] ${body.slice(lineEnd)}`
+            pos = lineEnd + '\n- [ ] '.length
+        } else {
+            next = `${body.slice(0, lineStart)}- [ ] ${body.slice(lineStart)}`
+            pos = at + '- [ ] '.length
+        }
+        next = next.slice(0, BODY_MAX)
         edit(note.id, { body: next })
         requestAnimationFrame(() => {
             if (!el) return
-            el.focus()
-            const pos = Math.min(next.length, at + insert.length)
-            el.setSelectionRange(pos, pos)
+            el.focus({ preventScroll: true })
+            el.setSelectionRange(Math.min(pos, next.length), Math.min(pos, next.length))
+            el.scrollTop = scrollTop
         })
     }
 
