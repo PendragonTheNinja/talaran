@@ -56,7 +56,10 @@ if (!/racecheck/i.test(dbName(TARGET_URL))) {
 // The app's db module reads DATABASE_URL when it is first imported, so point it
 // at the throwaway database now, before the dynamic imports below.
 process.env.DATABASE_URL = TARGET_URL;
-delete process.env.RESEND_API_KEY;
+// Emptied, never deleted: a later dotenv load (db/index.ts) refills a key that
+// is missing, which on live put the mail key back, switched email verification
+// on, and sent the scratch players' trusted-only requests back as 403s.
+process.env.RESEND_API_KEY = '';
 
 // ── Schema: copy the structure of the real database ─────────────────────────
 
@@ -136,6 +139,11 @@ class Seeder {
         const cols = this.columns.get(table);
         if (!cols) throw new Error(`race:check seed: no table "${table}" in the copied schema`);
         const values: Record<string, unknown> = { ...given };
+        // A confirmed email, as every real account has once verification is
+        // enforced (it is wherever RESEND_API_KEY is set, live included), or
+        // the trusted-only routes (drop, shops, trades, gifts, the Crier) answer
+        // 403 and those scenarios fail without ever racing.
+        if (table === 'players' && !('email_verified_at' in values)) values.email_verified_at = new Date();
         for (const c of cols) {
             if (!c.required || c.name in values) continue;
             if (this.foreignKeys.get(table)?.has(c.name)) {
