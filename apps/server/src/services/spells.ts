@@ -584,8 +584,10 @@ const larderWard: SpellEffect = {
         }
         await trx('larder_wards').insert(record).onConflict('player_id').merge(record)
         const fed = r.toppedUp ? ` ${r.toppedUp === 1 ? 'One empty trough fills' : `${r.toppedUp} empty troughs fill`} from your store.` : ''
+        // The pens' chosen feeds may not last the ward (services/husbandry.ts wardFeedWarning).
+        const warn = r.warning ? ` ${r.warning}` : ''
         return {
-            message: `You walk the pens and set the ward. ${r.pens === 1 ? 'The pen is' : `All ${r.pens} pens are`} looked after for the next ${hours} hours.${fed} What it teaches you comes as it holds.`,
+            message: `You walk the pens and set the ward. ${r.pens === 1 ? 'The pen is' : `All ${r.pens} pens are`} looked after for the next ${hours} hours.${fed} What it teaches you comes as it holds.${warn}`,
             detail: r,
         }
     },

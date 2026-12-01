@@ -37,6 +37,8 @@ interface Pen {
     feedItem: string | null; feedCost: number
     /** Everything this pen eats: what a feeding takes, and how many are carried (server animal_feeds). */
     feeds?: { itemName: string; qty: number; held: number }[]
+    /** The feed this pen is set to, kept on the pen; null for the cheapest. Feed All and the Larder Ward use it first. */
+    feedChoice?: string | null
     animals: AnimalCard[]
 }
 interface SpeciesDef {
@@ -459,22 +461,32 @@ export default function AnimalsTab({ onActionStarted }: AnimalsTabProps) {
                             <div className="animal-pen-actions">
                                 {/* Hidden, not greyed out: a disabled Feed on
                                     something that does not eat reads as broken. */}
-                                {pen.hasUpkeep !== false && pen.canFeed && (pen.feeds?.length ?? 0) > 1 && (
+                                {/* What this pen eats, kept on the pen and shown whether
+                                    or not it is hungry: Feed All and the Larder Ward give
+                                    it first (forum, 2026-11-28). "Cheapest" is no choice. */}
+                                {pen.hasUpkeep !== false && (pen.feeds?.length ?? 0) > 1 && (
                                     <select
                                         className="pen-feed-choice"
-                                        value={feedChoice[pen.id] ?? pen.feedItem ?? ''}
-                                        onChange={e => setFeedChoice(f => ({ ...f, [pen.id]: e.target.value }))}
-                                        title="What to feed them"
+                                        value={feedChoice[pen.id] ?? pen.feedChoice ?? ''}
+                                        onChange={e => {
+                                            const feed = e.target.value
+                                            setFeedChoice(f => ({ ...f, [pen.id]: feed }))
+                                            apiFetch('/api/husbandry/pen-feed', { method: 'POST', body: JSON.stringify({ penId: pen.id, feed: feed || null }) })
+                                                // Refused (a feed they no longer eat): show what is saved.
+                                                .catch(() => setFeedChoice(f => ({ ...f, [pen.id]: pen.feedChoice ?? '' })))
+                                        }}
+                                        title="What this pen is fed, by hand, by Feed All, and by a Larder Ward"
                                     >
+                                        <option value="">Cheapest feed on hand</option>
                                         {pen.feeds!.map(f => (
-                                            <option key={f.itemName} value={f.itemName} disabled={f.held < f.qty}>
-                                                {f.qty} {f.itemName} (you have {f.held})
+                                            <option key={f.itemName} value={f.itemName}>
+                                                {f.qty} {f.itemName} (you carry {f.held})
                                             </option>
                                         ))}
                                     </select>
                                 )}
                                 {pen.hasUpkeep !== false && (() => {
-                                    const chosen = pen.feeds?.find(f => f.itemName === (feedChoice[pen.id] ?? pen.feedItem))
+                                    const chosen = pen.feeds?.find(f => f.itemName === ((feedChoice[pen.id] ?? pen.feedChoice) || pen.feedItem))
                                     const feedName = chosen?.itemName ?? pen.feedItem
                                     const feedQty = chosen?.qty ?? pen.feedCost
                                     return (

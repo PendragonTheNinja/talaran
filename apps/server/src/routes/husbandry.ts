@@ -18,8 +18,9 @@ import {
     startTame,
     placeAnimal,
     renameAnimal,
+    setPenFeed,
 } from '../services/husbandry';
-import { failureStatus } from '../lib/serviceResult';
+import { failureStatus, SERVER_ERROR } from '../lib/serviceResult';
 
 const router = Router();
 
@@ -95,6 +96,18 @@ router.post('/feed', requireAuth, botCheckGate,
 router.post('/demolish-pen', requireAuth, botCheckGate,
     // disposition is only read when an apiary still has bees in it.
     startHandler(startDemolishPen, 'Pulling it down', (req) => [req.body.penId, req.body.disposition]));
+
+// The feed a pen is given first (player_pens.feed_choice); no bot check, as it starts no work.
+router.post('/pen-feed', requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+        const r = await setPenFeed(req.player!.playerId, req.body?.penId, req.body?.feed);
+        if (!r.ok) { res.status(400).json({ error: r.error }); return; }
+        res.json(r);
+    } catch (err) {
+        logger.error(`pen feed: ${err}`);
+        res.status(500).json({ error: SERVER_ERROR });
+    }
+});
 
 router.post('/feed-all', requireAuth, botCheckGate,
     startHandler(startFeedAll, 'Feeding'));

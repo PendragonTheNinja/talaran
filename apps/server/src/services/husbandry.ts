@@ -231,11 +231,16 @@ export async function feedsFor(x: Ex, species: any): Promise<FeedOption[]> {
  */
 async function pickFeed(
     options: FeedOption[], head: number, held: (itemName: string) => Promise<number>, wanted?: string | null,
+    preferred?: string | null,
 ): Promise<{ feed: FeedOption | null; short?: { itemName: string; need: number; have: number }; refused?: string }> {
     if (!options.length) return { feed: null };
     const chosen = wanted ? options.find(o => o.itemName.toLowerCase() === wanted.toLowerCase()) : null;
     if (wanted && !chosen) return { feed: null, refused: `They will not eat ${wanted}.` };
-    for (const o of chosen ? [chosen] : options) {
+    // The pen's own feed choice goes first, then the rest, cheapest first
+    // (player_pens.feed_choice; forum, 2026-11-28).
+    const pref = !chosen && preferred ? options.find(o => o.itemName.toLowerCase() === preferred.toLowerCase()) : null;
+    const order = chosen ? [chosen] : pref ? [pref, ...options.filter(o => o !== pref)] : options;
+    for (const o of order) {
         const have = await held(o.itemName);
         if (have >= o.qty * head) return { feed: o };
         if (chosen) return { feed: null, short: { itemName: o.itemName, need: o.qty * head, have } };
@@ -877,7 +882,7 @@ export async function settleWardsWithin(trx: Knex.Transaction, playerId: number,
             // Up to the moment it ran dry, under the old trough.
             const animals = await accrueAllInPen(current, trx, at);
             if (!animals.length) break;
-            const { feed: choice } = await pickFeed(options, animals.length, stored);
+            const { feed: choice } = await pickFeed(options, animals.length, stored, null, pen.feed_choice);
             const feed = choice ? await itemByName(choice.itemName, trx) : null;
             if (!choice || !feed || !(await takeFromStorage(trx, property.id, feed.id, choice.qty * animals.length))) {
                 await trx('player_pens').where({ id: pen.id }).update({ warded_from: now });
@@ -970,7 +975,7 @@ export async function wardableHead(playerId: number, x: Ex = db): Promise<{ erro
  */
 export async function wardFarmsteadWithin(
     trx: Knex.Transaction, playerId: number, hours: number, nowMs = Date.now(),
-): Promise<{ error: string } | { head: number; pens: number; toppedUp: number }> {
+): Promise<{ error: string } | { head: number; pens: number; toppedUp: number; warning: string | null }> {
     const { property } = await playerProperty(playerId, trx);
     if (!property) return { error: 'You have no farmstead.' };
     const pens = await trx('player_pens').where({ property_id: property.id }).orderBy('id').forUpdate();
@@ -988,8 +993,63 @@ export async function wardFarmsteadWithin(
         warded++;
     }
     if (!head) return { error: 'There is nothing in your pens to ward.' };
+    // Counted before the first troughs fill, so a store too small for even those is said.
+    const warning = await wardFeedWarning(trx, property.id, nowMs, until.getTime());
     const toppedUp = await settleWardsWithin(trx, playerId, nowMs);
-    return { head, pens: warded, toppedUp };
+    return { head, pens: warded, toppedUp, warning };
+}
+
+/**
+ * Said at the cast when the storehouse cannot keep every pen on the feed it is
+ * set to for the whole ward (forum, 2026-11-28): each pen then takes the
+ * cheapest other feed it eats from the store, and goes unfed with none. Null
+ * when the store will last. Counts the troughs each pen will need filled.
+ */
+async function wardFeedWarning(trx: Knex.Transaction, propertyId: number, nowMs: number, untilMs: number): Promise<string | null> {
+    const pens = await trx('player_pens').where({ property_id: propertyId }).whereNotNull('feed_choice').whereNotNull('species_id');
+    const need = new Map<string, number>();
+    for (const pen of pens) {
+        if (isApiary(pen.pen_type)) continue;
+        const head = Number((await trx('player_animals').where({ pen_id: pen.id }).count({ c: '*' }).first())?.c ?? 0);
+        if (!head) continue;
+        const species = await trx('animal_species').where({ id: pen.species_id }).first();
+        const option = (await feedsFor(trx, species)).find(o => o.itemName.toLowerCase() === String(pen.feed_choice).toLowerCase());
+        if (!option) continue;
+        let fills = 0;
+        for (let t = Math.max(pen.fed_until ? new Date(pen.fed_until).getTime() : 0, nowMs); t < untilMs; t += FED_SECONDS * 1000) fills++;
+        if (fills) need.set(option.itemName, (need.get(option.itemName) ?? 0) + fills * option.qty * head);
+    }
+    const short: string[] = [];
+    for (const [itemName, qty] of need) {
+        const it = await itemByName(itemName, trx);
+        const row = it ? await trx('property_storage').where({ property_id: propertyId, item_id: it.id }).first('quantity') : null;
+        const have = Number(row?.quantity ?? 0);
+        if (have < qty) short.push(`${itemName} (${have} stored, up to ${qty} wanted)`);
+    }
+    if (!short.length) return null;
+    return `Your storehouse may run short of ${short.join(' and ')} before the ward ends. When it does, each pen takes the cheapest other feed it eats from the store, and goes unfed if there is none.`;
+}
+
+/**
+ * Set the feed a pen is given first, or null for the cheapest (the pen's
+ * picker; Feed All and the Larder Ward read it). Only a feed its species eats.
+ */
+export async function setPenFeed(playerId: number, penIdRaw: unknown, feedRaw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+    const penId = Math.floor(Number(penIdRaw));
+    if (!Number.isFinite(penId) || penId < 1) return { ok: false, error: 'No such pen.' };
+    const pen = await ownedPen(playerId, penId);
+    if (!pen) return { ok: false, error: 'That is not your pen.' };
+    const feed = typeof feedRaw === 'string' && feedRaw.trim() ? feedRaw.trim() : null;
+    if (feed) {
+        if (!pen.species_id) return { ok: false, error: 'Nothing lives in that pen yet.' };
+        const species = await db('animal_species').where({ id: pen.species_id }).first();
+        const option = (await feedsFor(db, species)).find(o => o.itemName.toLowerCase() === feed.toLowerCase());
+        if (!option) return { ok: false, error: `They will not eat ${feed}.` };
+        await db('player_pens').where({ id: pen.id }).update({ feed_choice: option.itemName });
+    } else {
+        await db('player_pens').where({ id: pen.id }).update({ feed_choice: null });
+    }
+    return { ok: true };
 }
 
 // ── state ───────────────────────────────────────────────────────────────────
@@ -1173,11 +1233,13 @@ export async function getHusbandryState(playerId: number, opts: { settleMaturity
             ...(await (async () => {
                 const options = await feedsFor(db, species);
                 const head = animals.length;
-                const { feed } = await pickFeed(options, head, (n) => inventoryQty(playerId, n));
+                const { feed } = await pickFeed(options, head, (n) => inventoryQty(playerId, n), null, pen.feed_choice);
                 const fallback = feed ?? options[0] ?? null;
                 return {
                     feedItem: fallback?.itemName ?? null,
                     feedCost: fallback ? fallback.qty * head : 0,
+                    // The feed this pen is set to, kept across visits; null for the cheapest.
+                    feedChoice: pen.feed_choice ?? null,
                     feeds: await Promise.all(options.map(async o => ({ itemName: o.itemName, qty: o.qty * head, held: await inventoryQty(playerId, o.itemName) }))),
                 };
             })()),
@@ -1774,7 +1836,7 @@ async function planFeedRound(playerId: number, pens: any[], x: Ex = db): Promise
         const species = await x('animal_species').where({ id: pen.species_id }).first();
         const options = await feedsFor(x, species);
         if (!options.length) continue;
-        const pick = await pickFeed(options, n, left);
+        const pick = await pickFeed(options, n, left, null, pen.feed_choice);
         if (!pick.feed) {
             const m = pick.short!;
             return {
@@ -1843,7 +1905,7 @@ export async function resolveFeedAll(playerId: number): Promise<HusbandryActionR
 
                 const species = await trx('animal_species').where({ id: pen.species_id }).first();
                 // The cheapest feed the pack still holds enough of, pen by pen.
-                const pick = await pickFeed(await feedsFor(trx, species), animals.length, (n) => inventoryQty(playerId, n, trx));
+                const pick = await pickFeed(await feedsFor(trx, species), animals.length, (n) => inventoryQty(playerId, n, trx), null, pen.feed_choice);
                 if (!pick.feed) {
                     // Out of feed: stop here and keep what has been done.
                     ranShort = true;
@@ -2748,6 +2810,6 @@ async function clearPenIfEmpty(pen: any, x: Ex = db): Promise<void> {
     if (!pen) return;
     const left = await x('player_animals').where({ pen_id: pen.id }).count({ c: '*' }).first();
     if (Number(left?.c ?? 0) === 0) {
-        await x('player_pens').where({ id: pen.id }).update({ species_id: null, muck_due_at: null });
+        await x('player_pens').where({ id: pen.id }).update({ species_id: null, muck_due_at: null, feed_choice: null });
     }
 }
