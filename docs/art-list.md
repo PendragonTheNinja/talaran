@@ -165,7 +165,7 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 
 **Done (2026-12-01)**, painted by Nathan, cut from one sheet to 128×128 transparent PNGs: `travel-log` (the scene's log button), `bell`, `reset-afk` (the hourglass that resets the AFK timer), and the phone's tabs `tab-action`, `tab-items`, `tab-skills`, `tab-chat`, `tab-map`. They replaced emoji, which every device drew differently. Drawn through the `.ui-icon` class (`index.css`).
 
-**Wanted (2026-12-01):** seven more, same style and size. Until a file is there the game shows the emoji (`components/UiIcon.tsx`), so each is a file dropped in and no code.
+**Done (2026-12-01), a second sheet:** seven more, same style and size. A new UI icon goes through `components/UiIcon.tsx`, which shows the emoji until its file exists, so each is a file dropped in and no code.
 
 | File | Where | Idea |
 |---|---|---|
