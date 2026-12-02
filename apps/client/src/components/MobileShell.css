@@ -522,6 +522,7 @@
 .mobile-modals .forum-post-sidebar > .framed-avatar {
     width: 36px !important;
     height: 36px !important;
+    --frame-size: 36px !important;
 }
 .mobile-modals .forum-post-author { font-size: 17px !important; }
 .mobile-modals .forum-post-sidebar > span:not(.forum-post-author) {

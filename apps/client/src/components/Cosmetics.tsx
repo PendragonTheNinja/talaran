@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
 import { usePetInfo, petOrigin } from '../lib/pets'
 import HoverTip from './HoverTip'
 import './Cosmetics.css'
@@ -140,12 +140,34 @@ export function PetBadge({ petKey, emoji, size = 40, dim = false }: { petKey: st
 export function FramedAvatar({ frame, children, size }: { frame: string | null | undefined; children: ReactNode; size: number }) {
     const s = useProbe(frame ? frameSrc(frame) : null)
     if (!frame) return <>{children}</>
+    // The frame sits ON the picture's edge, its band half over the picture and
+    // half beyond it (Nathan, 2026-12-02): drawn larger by its band's depth, and
+    // the avatar given that much room so the overhang never clips or crowds.
+    // Both are CSS variables (Cosmetics.css), so a stylesheet that resizes the
+    // avatar (the phone's forum, MobileShell.css) carries the frame with it.
+    const style = { width: size, height: size, '--frame-size': `${size}px`, '--frame-out': s?.ok ? frameOverhang(frame) : 0 } as CSSProperties
     return (
-        <span className={`framed-avatar${s?.ok ? '' : ` frame-fallback frame-${frame}`}`} style={{ width: size, height: size }}>
+        <span className={`framed-avatar${s?.ok ? ' frame-art' : ` frame-fallback frame-${frame}`}`} style={style}>
             {children}
             {s?.ok && <img className="framed-avatar-frame" src={frameSrc(frame)} alt="" />}
         </span>
     )
+}
+
+/**
+ * How far a frame reaches past the picture, as a share of the picture's size:
+ * the middle of its band, measured on the 256px art (public/images/frames),
+ * c of the art's width, comes to c / (1 - 2c) of the picture's. A frame not
+ * listed takes the usual depth, so new art needs no code unless its band sits
+ * deeper or shallower than most.
+ */
+const FRAME_BAND_CENTER: Record<string, number> = {
+    holly: 16.5 / 256, gilt: 14 / 256, knotwork: 19 / 256,
+    driftwood: 24 / 256, iron: 13 / 256, annwn: 15.5 / 256,
+}
+function frameOverhang(frame: string): number {
+    const c = FRAME_BAND_CENTER[frame] ?? 16 / 256
+    return c / (1 - 2 * c)
 }
 
 /** The picture behind the top of a profile, or a gradient until it exists. */

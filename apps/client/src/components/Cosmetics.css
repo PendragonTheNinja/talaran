@@ -43,11 +43,18 @@
 }
 .framed-avatar > img:first-child,
 .framed-avatar > :first-child { width: 100%; height: 100%; }
+/* The frame sits ON the picture's edge, half over it and half beyond
+   (Cosmetics.tsx frameOverhang): drawn larger by --frame-out of the picture's
+   size on every side, with that much margin so it never clips or crowds. */
+.framed-avatar.frame-art { margin: calc(var(--frame-size) * var(--frame-out)); }
 .framed-avatar-frame {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: calc(var(--frame-out, 0) * -100%);
+    left: calc(var(--frame-out, 0) * -100%);
+    /* An image keeps its own size between insets, so the size is spelled out. */
+    width: calc(100% * (1 + 2 * var(--frame-out, 0)));
+    height: calc(100% * (1 + 2 * var(--frame-out, 0)));
+    max-width: none;
     pointer-events: none;
 }
 .frame-fallback { border-radius: 6px; box-shadow: 0 0 0 3px var(--frame-color, var(--color-gold)), 0 0 0 5px var(--color-bg-deep); }
