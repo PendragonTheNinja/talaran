@@ -4,8 +4,16 @@
 .report-reason { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 15px; }
 .report-note { width: 100%; box-sizing: border-box; resize: vertical; font-size: 14px; }
 .report-error { color: #e66; font-size: 13px; }
+/* The profile's foot (PlayerProfile.tsx): a quiet line under everything else. */
+.profile-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-md);
+    padding: var(--space-sm) var(--space-md) 0;
+    border-top: 1px solid var(--color-border-dark);
+}
 .profile-report-btn {
     background: none; border: none; color: var(--color-text-muted); cursor: pointer;
-    font-size: 13px; text-decoration: underline; padding: 4px 0; align-self: flex-start;
+    font-family: var(--font-body); font-size: 13px; padding: 2px 0; opacity: 0.75;
 }
-.profile-report-btn:hover { color: var(--color-text-base); }
+.profile-report-btn:hover { color: var(--color-red-glow); opacity: 1; text-decoration: underline; }

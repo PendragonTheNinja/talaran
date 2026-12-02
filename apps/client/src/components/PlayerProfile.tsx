@@ -274,9 +274,6 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                 )}
                             </div>
                         )}
-                        {selfName && profile.player.username !== selfName && (
-                            <button className="profile-report-btn" onClick={() => setReporting(true)}>Report this player</button>
-                        )}
                         {reporting && (
                             <ReportPlayer targetId={profile.player.id} username={profile.player.username} onClose={() => setReporting(false)} />
                         )}
@@ -401,6 +398,14 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                             hasPerk={hasPalettePerk}
                             compact
                         />
+
+                        {/* At the foot, out of the way of the things a player
+                            means to press (Nathan, 2026-12-02). */}
+                        {selfName && profile.player.username !== selfName && (
+                            <div className="profile-footer">
+                                <button className="profile-report-btn" onClick={() => setReporting(true)}>Report this player</button>
+                            </div>
+                        )}
                     </>
                 )}
             </div>
