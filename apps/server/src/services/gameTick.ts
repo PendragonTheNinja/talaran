@@ -243,6 +243,8 @@ async function emitActionComplete(io: Server | null, action: any, payload: any):
     xpAwarded: result.xpAwarded,
     itemName: result.itemName,
     quantity: result.quantity,
+    // A result may name its own source (opening things: services/containers.ts).
+    label: typeof result.lootLabel === 'string' ? result.lootLabel : undefined,
   });
 }
 
@@ -825,6 +827,8 @@ async function processCompletedAction(io: Server, action: any): Promise<void> {
             // XP-only cards render through the message branch (§5 item 9).
             message: opened.left ? `${opened.message} ${opened.left} left to open.` : opened.message,
             drops: opened.drops ?? [],
+            // One loot log source per kind of container, not the skill's.
+            lootLabel: opened.lootLabel,
           },
           xpInfo: {
             totalXp: openXpTotal,

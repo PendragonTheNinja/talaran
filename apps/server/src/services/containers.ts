@@ -17,6 +17,17 @@ import { rollSailorPieceWithin } from './sailorSet'
 // (atomic upserts) and a credit, and nothing can be taken twice because the
 // container was taken first.
 
+/**
+ * The loot log's heading for a kind of container (Nathan, 2026-12-02): one
+ * source per kind, wherever it was opened, so a hundred chests add up in one
+ * place. Without it opening fell back to the container's skill and place and
+ * landed in "Fishing at Talador" with the fish.
+ */
+export function openingLootLabel(itemName: string): string {
+    const plural = /(s|x|z|ch|sh)$/i.test(itemName) ? `${itemName}es` : `${itemName}s`
+    return `Opening ${plural}`
+}
+
 /** What a container holds this rarely or rarer sparkles and is told (1 in 50: Rough Quartz in a nest). */
 const NOTABLE_ONE_IN = 50
 
@@ -102,6 +113,8 @@ export interface OpenResult {
     left?: number
     timerSeconds?: number
     kind?: string
+    /** The loot log's heading for this kind (openingLootLabel). */
+    lootLabel?: string
 }
 
 /** Open one. Never throws: a fault is a SERVER_ERROR result. */
@@ -155,6 +168,7 @@ export async function resolveOpen(playerId: number, itemIdRaw: string | null): P
         return {
             success: true, xp: c.xp, skillName: c.skill, message, drops,
             left: await held(playerId, itemId), timerSeconds: c.timer_seconds, kind: c.key,
+            lootLabel: openingLootLabel(c.item_name),
         }
     } catch (err) {
         logger.error(`resolveOpen error (player ${playerId}, ${itemIdRaw}): ${err}`)
