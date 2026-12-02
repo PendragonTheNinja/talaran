@@ -11,6 +11,8 @@ interface HuntableAnimal {
     required_level: number
     /** Said when the best arrow carried is too weak for this animal (server routes/hunting.ts). */
     arrowWarning?: string | null
+    /** On an islet: hunts left on the game trail that brought it (server routes/hunting.ts). */
+    islet_remaining?: number
 }
 
 interface PlayerTrap {
@@ -473,6 +475,9 @@ export default function HuntingMenu({ onClose, onStartHunt, playerHuntingLevel, 
                                             />
                                         </div>
                                         <span className="hunting-animal-name">{animal.name}</span>
+                                        {animal.islet_remaining ? (
+                                            <div className="hunting-trail-left">{animal.islet_remaining} {animal.islet_remaining === 1 ? 'hunt' : 'hunts'} left on the trail</div>
+                                        ) : null}
                                         {locked && (
                                             <div className="hunting-locked-label">Level {animal.required_level}</div>
                                         )}

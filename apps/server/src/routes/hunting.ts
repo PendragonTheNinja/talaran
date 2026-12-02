@@ -1,4 +1,5 @@
 import { Router, Response } from 'express'
+import { liveIsletFind } from '../services/isletFinds'
 import db from '../db'
 import { requireAuth, AuthRequest } from '../middleware/auth'
 import { botCheckGate } from '../services/botCheck'
@@ -13,9 +14,18 @@ router.get('/animals', requireAuth, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId
     try {
         const player = await db('players').where({ id: playerId }).first()
-        const rows = await db('huntable_animals')
+        const rows: any[] = await db('huntable_animals')
             .where({ location_id: player.current_location_id, is_active: true })
             .orderBy('required_level')
+        // On an islet, a game trail brings its animal here while it has hunts
+        // left, as the location payload says (routes/location.ts). Without
+        // this the Hunting Grounds opened on an empty list (forum, 2026-12-02);
+        // starting the hunt already accepted the trail (canHunt).
+        const trail = await liveIsletFind(playerId)
+        if (trail?.kind === 'trail' && trail.target_id && !rows.some((a: any) => a.id === trail.target_id)) {
+            const animal = await db('huntable_animals').where({ id: trail.target_id, is_active: true }).first()
+            if (animal) rows.push({ ...animal, islet_remaining: trail.remaining })
+        }
         // A warning where the best arrow carried is too weak (services/hunting.ts).
         const arrow = await bestArrow(db, playerId)
         const animals = rows.map((a: any) => ({
