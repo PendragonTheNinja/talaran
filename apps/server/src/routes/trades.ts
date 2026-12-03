@@ -12,6 +12,13 @@ import { isIgnoring, IGNORED_REFUSAL } from '../services/ignores';
 
 const router = Router();
 
+/** A trade id from the body: a whole number above zero, or null (a missing one used to reach the query and answer 500). */
+function tradeIdFrom(body: any): number | null {
+    const n = Number(body?.tradeId);
+    return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+
 
 /** How long a trade request waits for an answer before it lapses. */
 const TRADE_REQUEST_SECONDS = 120;
@@ -177,7 +184,9 @@ router.post('/request', requireAuth, requireTrusted, async (req: AuthRequest, re
 // Accept/decline trade request
 router.post('/respond', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
-    const { tradeId, accept } = req.body;
+    const tradeId = tradeIdFrom(req.body);
+    const { accept } = req.body;
+    if (tradeId === null) { res.status(400).json({ error: 'Which trade?' }); return; }
 
     try {
         const trade = await db('trades').where({ id: tradeId, player2_id: playerId, status: 'pending' }).first();
@@ -292,7 +301,8 @@ function refuse(res: Response, err: unknown, label: string) {
 // Add item to trade offer
 router.post('/offer/item', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
-    const tradeId = Number(req.body.tradeId);
+    const tradeId = tradeIdFrom(req.body);
+    if (tradeId === null) { res.status(400).json({ error: 'Which trade?' }); return; }
     const itemId = Number(req.body.itemId);
 
     // A whole number above zero, or nothing (audit H4).
@@ -339,7 +349,8 @@ router.post('/offer/item', requireAuth, requireTrusted, async (req: AuthRequest,
 // Remove item from trade offer
 router.post('/offer/item/remove', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
-    const tradeId = Number(req.body.tradeId);
+    const tradeId = tradeIdFrom(req.body);
+    if (tradeId === null) { res.status(400).json({ error: 'Which trade?' }); return; }
     const itemId = Number(req.body.itemId);
 
     try {
@@ -360,7 +371,8 @@ router.post('/offer/item/remove', requireAuth, requireTrusted, async (req: AuthR
 // Update gold offer
 router.post('/offer/gold', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
-    const tradeId = Number(req.body.tradeId);
+    const tradeId = tradeIdFrom(req.body);
+    if (tradeId === null) { res.status(400).json({ error: 'Which trade?' }); return; }
 
     // Sanitise before it ever reaches the column: the old code passed the raw
     // body value through Math.max, so a float or a numeric string went straight
@@ -401,7 +413,8 @@ class TradeAbort extends Error {
 
 router.post('/accept', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
-    const { tradeId } = req.body;
+    const tradeId = tradeIdFrom(req.body);
+    if (tradeId === null) { res.status(400).json({ error: 'Which trade?' }); return; }
     // The offer the player was LOOKING AT when they clicked Accept.
     const seenVersion = Number(req.body.offerVersion);
 
@@ -612,7 +625,8 @@ router.post('/accept', requireAuth, requireTrusted, async (req: AuthRequest, res
 // Cancel trade
 router.post('/cancel', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
-    const { tradeId } = req.body;
+    const tradeId = tradeIdFrom(req.body);
+    if (tradeId === null) { res.status(400).json({ error: 'Which trade?' }); return; }
 
     try {
         const trade = await db('trades').where({ id: tradeId }).whereIn('status', ['pending', 'active']).first();
@@ -624,6 +638,7 @@ router.post('/cancel', requireAuth, requireTrusted, async (req: AuthRequest, res
         await cancelTrade(tradeId, 'Trade cancelled by a player.');
         res.json({ success: true });
     } catch (err) {
+        logger.error(`Trade cancel error: ${err}`);
         res.status(500).json({ error: 'Server error' });
     }
 });
