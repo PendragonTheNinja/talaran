@@ -213,8 +213,12 @@ router.get('/routes', requireAuth, async (req: AuthRequest, res: Response) => {
     if (!from) { res.json({ places: [] }); return; }
     const routes = routesFrom(await landGraph(db), from);
     const ids = [...routes.keys()];
-    const names = new Map<number, string>((await db('locations').whereIn('id', [from, ...ids]).select('id', 'name'))
-      .map((l: any) => [Number(l.id), l.name]));
+    const rows = await db('locations').whereIn('id', [from, ...ids]).select('id', 'name', 'map_pin_x', 'map_pin_y');
+    const names = new Map<number, string>(rows.map((l: any) => [Number(l.id), l.name]));
+    // Where each place stands on the island's painted map, for its pin (client IslandMap.tsx).
+    const pins = new Map<number, { x: number; y: number }>(rows
+      .filter((l: any) => l.map_pin_x !== null && l.map_pin_y !== null)
+      .map((l: any) => [Number(l.id), { x: Number(l.map_pin_x), y: Number(l.map_pin_y) }]));
     const allowance = await routeAllowance(playerId);
     const timeOf = await routeTimer(playerId);
     const places = ids.map((id) => {
@@ -227,13 +231,14 @@ router.get('/routes', requireAuth, async (req: AuthRequest, res: Response) => {
         roads,
         via: r.path.slice(0, -1).map((p) => names.get(p) ?? '?'),
         seconds: timeOf(r.legs),
+        pin: pins.get(id) ?? null,
         allowed,
         reason: allowed ? null
           : `On foot you can take ${allowance.maxRoads} road${allowance.maxRoads === 1 ? '' : 's'} at a stretch; this is ${roads}.`
             + (allowance.nextRung ? ` Wayfaring ${allowance.nextRung} adds another. A mount goes anywhere.` : ' A mount goes anywhere.'),
       };
     }).sort((a, b) => a.seconds - b.seconds || a.name.localeCompare(b.name));
-    res.json({ from: names.get(from) ?? null, mounted: allowance.mounted, maxRoads: allowance.maxRoads, places });
+    res.json({ from: names.get(from) ?? null, here: pins.get(from) ?? null, mounted: allowance.mounted, maxRoads: allowance.maxRoads, places });
   } catch (err) {
     logger.error(`Routes error: ${err}`);
     res.status(500).json({ error: 'Server error' });

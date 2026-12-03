@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
  * An island's full map, zoomed and panned in its frame (Nathan, 2026-11-26).
@@ -15,7 +15,11 @@ const DOUBLE_ZOOM = 2.5
 
 interface View { s: number; x: number; y: number }
 
-export default function ZoomableMap({ src, alt }: { src: string; alt: string }) {
+/**
+ * `pins` draws on the picture and moves with it, given the scale so a pin can
+ * keep its size (IslandMap.tsx); `children` sit over the frame and stay put.
+ */
+export default function ZoomableMap({ src, alt, pins, children }: { src: string; alt: string; pins?: (scale: number) => ReactNode; children?: ReactNode }) {
     const frame = useRef<HTMLDivElement>(null)
     const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 })
     const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -131,6 +135,12 @@ export default function ZoomableMap({ src, alt }: { src: string; alt: string }) 
                 draggable={false}
                 style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
             />
+            {pins && (
+                <div className="map-pin-layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}>
+                    {pins(view.s)}
+                </div>
+            )}
+            {children}
             <div className="map-zoom-controls" onPointerDown={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
                 <button type="button" aria-label="Zoom in" title="Zoom in" disabled={view.s >= MAX}
                     onClick={() => { const c = centre(); zoomAt(view.s * STEP, c.x, c.y) }}>+</button>

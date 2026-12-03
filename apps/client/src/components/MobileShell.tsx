@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import ZoomableMap from './ZoomableMap'
+import IslandMap from './IslandMap'
 import GameClock from './GameClock'
 import './MobileShell.css'
 import { CHAT_UNSEEN_EVENT, CHAT_SHOWN_EVENT, CHAT_OPEN_EVENT } from './ChatPanel'
@@ -19,6 +19,10 @@ interface MobileShellProps {
     miniMap: React.ReactNode
     /** The full map for where the player stands (lib/islandMap.ts). */
     mapSrc: string
+    /** A journey of several roads, from a pin on the map (IslandMap.tsx). */
+    onRoute?: (toLocationId: number) => void
+    /** Where the player stands, so the map's pins are read again on arrival. */
+    locationId?: number | null
     /** Increments when something starts that the player should be watching. */
     focusAction?: number
 }
@@ -31,7 +35,7 @@ const NAV: { key: MobileView; label: string; icon: string }[] = [
     { key: 'map', label: 'Map', icon: '/images/ui/icons/tab-map.png' },
 ]
 
-export default function MobileShell({ menuItems, actionScene, locationPanel, inventoryPanel, equipmentPanel, skillsPanel, chatPanel, miniMap, mapSrc, focusAction = 0 }: MobileShellProps) {
+export default function MobileShell({ menuItems, actionScene, locationPanel, inventoryPanel, equipmentPanel, skillsPanel, chatPanel, miniMap, mapSrc, onRoute, locationId, focusAction = 0 }: MobileShellProps) {
     const menuWaiting = menuItems.reduce((n, item) => n + (item.badge ?? 0), 0)
     const [view, setView] = useState<MobileView>('action')
     const [showFullMap, setShowFullMap] = useState(false)
@@ -159,7 +163,8 @@ export default function MobileShell({ menuItems, actionScene, locationPanel, inv
                     <div className="map-popup" onClick={e => e.stopPropagation()}>
                         <button className="modal-close-btn map-close" onClick={() => setShowFullMap(false)}>✕</button>
                         <GameClock />
-                        <ZoomableMap src={mapSrc} alt="Island Map" />
+                        <IslandMap src={mapSrc} alt="Island Map" locationId={locationId}
+                            onRoute={onRoute ? (id) => { setShowFullMap(false); onRoute(id) } : undefined} />
                     </div>
                 </div>
             )}

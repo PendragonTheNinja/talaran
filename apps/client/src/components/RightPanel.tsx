@@ -1,5 +1,4 @@
 import { Player } from '../types'
-import ZoomableMap from './ZoomableMap'
 import { islandMapSrc } from '../lib/islandMap'
 import GameClock from './GameClock'
 import './RightPanel.css'
@@ -9,6 +8,7 @@ import PlayerStats from './PlayerStats'
 import SkillsPanel from './SkillsPanel'
 import TabbedPanel from './TabbedPanel'
 import { backdropClose } from '../lib/backdrop'
+import IslandMap from './IslandMap'
 
 interface Location {
   id: number
@@ -115,7 +115,12 @@ export default function RightPanel({ player, playerData, currentLocationId, loca
           <div className="map-popup" onClick={e => e.stopPropagation()}>
             <button className="modal-close-btn map-close" onClick={() => setShowMap(false)}>✕</button>
             <GameClock />
-            <ZoomableMap src={islandMapSrc(locationData?.location?.region, !!locationData?.location?.islet_kind)} alt="Island Map" />
+            <IslandMap
+              src={islandMapSrc(locationData?.location?.region, !!locationData?.location?.islet_kind)}
+              alt="Island Map"
+              locationId={currentLocationId}
+              onRoute={onRoute ? (id) => { setShowMap(false); onRoute(id) } : undefined}
+            />
           </div>
         </div>
       )}

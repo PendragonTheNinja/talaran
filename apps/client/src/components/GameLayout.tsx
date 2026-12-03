@@ -1728,6 +1728,8 @@ export default function GameLayout({
           chatPanel={guard('chat', chatPanelEl)}
           miniMap={guard('map', miniMapEl)}
           mapSrc={mapSrc}
+          onRoute={handleRoute}
+          locationId={locationData?.location?.id ?? null}
           focusAction={focusAction}
         />
         <div className="mobile-modals">{sharedModals}</div>

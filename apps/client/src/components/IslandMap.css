@@ -1,0 +1,82 @@
+/* The island map's pins (IslandMap.tsx). The layer moves and scales with the
+   picture (ZoomableMap); each pin scales back so it stays the same size. */
+.map-pin-layer {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+    transition: transform 0.06s linear;
+    pointer-events: none;
+}
+
+.map-pin {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #fff6d8;
+    background: var(--color-gold);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 8px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    pointer-events: auto;
+    transform-origin: center;
+}
+
+.map-pin:hover,
+.map-pin.picked {
+    background: #fff1b8;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 12px var(--color-gold);
+}
+
+.map-pin.out-of-reach {
+    background: #8a8170;
+    border-color: #cfc7b4;
+}
+
+/* Where the player stands: a ring, not a button. */
+.map-pin.here {
+    background: transparent;
+    border: 3px solid #e74c3c;
+    width: 24px;
+    height: 24px;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* The journey to the picked pin, over the frame's foot; it does not zoom. */
+.map-pin-card {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    width: min(320px, calc(100% - 24px));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    line-height: 1.35;
+    text-align: center;
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border-gold);
+    border-radius: var(--radius-md);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    font-family: var(--font-body);
+    cursor: default;
+}
+
+.map-pin-card-x {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.map-pin-card-name { font-size: 15px; color: var(--color-gold); }
+.map-pin-card-way { font-size: 13px; color: var(--color-text-base); }
+.map-pin-card-reason { font-size: 12px; color: var(--color-text-muted); font-style: italic; }
+.map-pin-go { align-self: center; margin-top: 4px; }
