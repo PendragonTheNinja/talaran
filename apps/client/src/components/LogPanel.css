@@ -31,9 +31,10 @@
     bottom: 12px;
     left: 12px;
     z-index: 25;
-    width: 360px;
+    /* Roomier (Nathan, 2026-12-02): wider, and nearly the scene's full height. */
+    width: 420px;
     max-width: calc(100% - 24px);
-    max-height: 65%;
+    max-height: calc(100% - 24px);
     display: flex;
     flex-direction: column;
     background: var(--color-bg-dark);
@@ -114,6 +115,17 @@
     padding: 8px 10px;
     margin-bottom: 8px;
 }
+
+.loot-summary-toggle {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 2px;
+}
+.loot-summary-toggle:hover { color: var(--color-gold); }
 
 .loot-summary-line {
     display: flex;

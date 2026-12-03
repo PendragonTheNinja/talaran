@@ -40,6 +40,7 @@ interface LootLogProps {
 }
 
 const REFETCH_THROTTLE_MS = 2000
+const SUMMARY_KEY = 'talaran-loot-summary-shut'
 
 
 function fmtSince(iso: string | null): string {
@@ -127,6 +128,14 @@ export default function LootLog({ refreshKey }: LootLogProps) {
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
     const [sort, setSort] = useState<'recent' | 'largest'>('recent')
     const [confirmClear, setConfirmClear] = useState(false)
+    // The totals at the top fold down to their first line, remembered on this device.
+    const [summaryShut, setSummaryShut] = useState(() => {
+        try { return localStorage.getItem(SUMMARY_KEY) === '1' } catch { return false }
+    })
+    const toggleSummary = () => setSummaryShut(s => {
+        try { localStorage.setItem(SUMMARY_KEY, s ? '0' : '1') } catch { /* this visit only */ }
+        return !s
+    })
     // What the Share button last said for each source: shared, or why not.
     const [shareNote, setShareNote] = useState<Record<string, { ok: boolean; text: string }>>({})
     const lastFetch = useRef(0)
@@ -206,8 +215,12 @@ export default function LootLog({ refreshKey }: LootLogProps) {
                         <span className="loot-value">{data.totals.value.toLocaleString()}g worth</span>
                     )}
                     {data.since && <span className="loot-since">since {fmtSince(data.since)}</span>}
+                    <button className="loot-summary-toggle" onClick={toggleSummary}
+                        aria-expanded={!summaryShut} title={summaryShut ? 'Show the totals' : 'Fold the totals away'}>
+                        {summaryShut ? '▾' : '▴'}
+                    </button>
                 </div>
-                {data.totals.xp.length > 0 && (
+                {!summaryShut && data.totals.xp.length > 0 && (
                     <div className="loot-xp-row">
                         {data.totals.xp.map(x => (
                             <span key={x.skill} className="loot-xp-chip">
@@ -216,7 +229,7 @@ export default function LootLog({ refreshKey }: LootLogProps) {
                         ))}
                     </div>
                 )}
-                <div className="loot-controls">
+                {!summaryShut && <div className="loot-controls">
                     <button
                         className="loot-btn"
                         onClick={() => setSort(s => (s === 'recent' ? 'largest' : 'recent'))}
@@ -232,7 +245,7 @@ export default function LootLog({ refreshKey }: LootLogProps) {
                     ) : (
                         <button className="loot-btn" onClick={() => setConfirmClear(true)}>Clear all</button>
                     )}
-                </div>
+                </div>}
             </div>
 
             {sources.map(s => {
