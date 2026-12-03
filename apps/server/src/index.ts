@@ -15,6 +15,8 @@ import { startGroundItemSweep } from './services/groundItems';
 import { startCrierSweep } from './services/crierPolls';
 import { startInventoryNotices } from './lib/inventoryNotify';
 import { startPushNotifications } from './services/pushNotify';
+import { startAwayTally, noteReturn } from './services/away';
+import awayRoutes from './routes/away';
 import pushRoutes from './routes/push';
 import guildHallRoutes from './routes/guildHall';
 import boatRoutes from './routes/boats';
@@ -293,6 +295,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/client-errors', clientErrorRoutes);
 app.use('/api/ignores', ignoreRoutes);
 app.use('/api/friends', friendRoutes);
+app.use('/api/away', awayRoutes);
 app.use('/api/admin/staff', logMutations('staff'), adminStaffRoutes);
 app.use('/api/crier', crierRoutes);
 app.use('/api/journal', journalRoutes);
@@ -453,6 +456,8 @@ io.on('connection', (socket) => {
       .then((p) => { if (p?.is_admin || p?.is_mod) socket.join('staff'); })
       .catch(() => { /* alerts still wait in the admin panel */ });
     noteInput(playerId);    // opening the game is input (services/idleLogout.ts)
+    // Back: what the work brought in while away is shown now, and the next absence starts afresh (services/away.ts).
+    noteReturn(playerId).catch(() => { /* the note waits; it is shown on the next return */ });
     // Away on an islet past the grace: home to port before last_seen is
     // stamped (services/voyages.ts; nobody is stranded).
     await bringHomeIfAway(playerId, OFFLINE_GRACE_MS);
@@ -627,6 +632,7 @@ if (require.main === module) {
   // Every committed pack change refreshes that player's pack (migration 20261102130000).
   startInventoryNotices();
   startPushNotifications();
+  startAwayTally();
 
   startItemCensus();
   startBackupWatch();

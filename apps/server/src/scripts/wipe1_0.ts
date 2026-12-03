@@ -53,6 +53,7 @@ const CLEAR = [
     'player_actions', 'combat_fights', 'player_inventory', 'player_equipment', 'player_loadouts', 'death_loadouts',
     'player_liquids', 'player_bait', 'player_item_wear', 'player_buffs', 'player_round_buffs', 'larder_wards',
     'player_skills', 'player_stats', 'player_talar', 'player_talar_open_gem', 'player_spells',
+    'player_away', 'player_away_gains',
     'player_quests', 'player_quest_objectives', 'player_errands', 'errand_log', 'player_daily_tasks', 'player_daily_accepts', 'player_item_locks',
     'player_creature_kills', 'player_drop_luck', 'player_sea_chest_luck', 'player_hints',
     'player_exploration', 'player_fishing_discoveries', 'player_fishing_records', 'player_foraging_discoveries',

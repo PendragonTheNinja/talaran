@@ -519,3 +519,9 @@
     top: auto;
     bottom: 14px;
 }
+
+/* While you were away (AwayNote.tsx): the Crier's card, with the loot log's tiles. */
+.away-note-line { margin: 4px 0 8px; font-size: 14px; line-height: 1.4; }
+.away-note-actions { flex: none; display: flex; justify-content: flex-end; margin-top: 8px; }
+/* One card at a time in that spot: the Crier's and Wenna's come first. */
+.crier-notice:not(.away-note) ~ .away-note { display: none; }

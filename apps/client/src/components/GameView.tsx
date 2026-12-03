@@ -14,6 +14,7 @@ import { scenePicturesOn, scenePictureSrc, SCENE_PICTURES_EVENT } from '../lib/s
 import BotCheckFab from './BotCheckFab'
 import BellButton from './BellButton'
 import CrierNotice from './CrierNotice'
+import AwayNote from './AwayNote'
 import ChronicleNotice from './ChronicleNotice'
 import FillingGem from './FillingGem'
 import EventStandings, { type Standings } from './EventStandings'
@@ -2665,6 +2666,8 @@ export default function GameView({
           <BellButton />
           <CrierNotice />
           <ChronicleNotice />
+          {/* Last: it waits behind the Crier's and Wenna's cards, which share its place. */}
+          <AwayNote />
 
         </div>
       </div>
