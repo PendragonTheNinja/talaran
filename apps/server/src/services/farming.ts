@@ -390,6 +390,9 @@ export async function getFarmState(playerId: number) {
 
     const farmingLvl = await skillLevel(playerId, 'Farming');
     const hoe = await equippedTool(playerId, 'hoe');
+    // The harvest's tool beside the hoe (forum, 2026-12-02): the hoe tills, sows,
+    // and uproots; a scythe only quickens and fattens a grain or flax harvest.
+    const scythe = await equippedTool(playerId, 'scythe');
 
     // Crops this homestead's soil takes (its island's, or any that grow anywhere:
     // the sow check in startSow), with how many seeds the player is holding.
@@ -454,6 +457,7 @@ export async function getFarmState(playerId: number) {
             builds,
             farmingLevel: farmingLvl,
             hasHoe: !!hoe,
+            hasScythe: !!scythe,
             build: {
                 carpentryReq: CARPENTRY_REQ,
                 cost: FARM_ESTABLISH_COST,
@@ -501,7 +505,7 @@ export async function getFarmState(playerId: number) {
             soilState: p.soil_state,
             // The seed and the crop by item name, so the field card can draw what
             // is in the ground (Nathan, 2026-12-01).
-            crop: crop ? { id: crop.id, name: crop.name, isPerennial: !!crop.is_perennial, seedItem: crop.seed_item_name, produceItem: crop.produce_item_name } : null,
+            crop: crop ? { id: crop.id, name: crop.name, isPerennial: !!crop.is_perennial, seedItem: crop.seed_item_name, produceItem: crop.produce_item_name, scythed: SCYTHE_CROP_TYPES.includes(crop.crop_type) } : null,
             seedCount: p.seed_count,
             readyAt: p.ready_at,
             secondsRemaining: readyAt ? Math.max(0, Math.round((readyAt - now) / 1000)) : null,
@@ -525,6 +529,7 @@ export async function getFarmState(playerId: number) {
         fieldOrder,
         farmingLevel: farmingLvl,
         hasHoe: !!hoe,
+        hasScythe: !!scythe,
         homeName: home?.name ?? null,
         property: { id: property.id, tier: tierNow, plotSlots: property.plot_slots, storageSlots: Number(property.storage_slots ?? 50) },
         upgrade,

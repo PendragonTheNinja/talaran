@@ -28,7 +28,9 @@ interface Plot {
     /** Percent of a crop's XP this field teaches, by its place (server lib/holdingShare.ts). */
     xpShare?: number
     /** seedItem and produceItem are the item names the card draws (server services/farming.ts). */
-    crop: { id: number; name: string; isPerennial: boolean; seedItem?: string; produceItem?: string } | null
+    crop: { id: number; name: string; isPerennial: boolean; seedItem?: string; produceItem?: string
+        /** Grain or flax: a scythe brings it in quicker and larger. */
+        scythed?: boolean } | null
     seedCount: number; readyAt: string | null; secondsRemaining: number | null
     yieldModifier?: number; restingSecondsToNextStep?: number | null; tended?: boolean
 }
@@ -91,6 +93,8 @@ const fieldCount = (list: { fields: number }[]) => list.reduce((n, g) => n + g.f
 
 interface FarmState {
     hasFarmstead: boolean; atNovita: boolean; farmingLevel: number; hasHoe: boolean
+    /** A scythe in hand: a grain or flax harvest comes in quicker and larger (server services/farming.ts). */
+    hasScythe?: boolean
     /** Fields count highest-tier island first for the experience share, across every homestead. */
     fieldOrder?: FieldOrder
     build?: {
@@ -295,7 +299,18 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
                     <>
                         <div className="farm-status">
                             <span>Farming Lv {data.farmingLevel}</span>
-                            <span className={data.hasHoe ? 'tool-on' : 'tool-off'}>🪏 {data.hasHoe ? 'Hoe' : 'No hoe'}</span>
+                            {/* Which tool does what (forum, 2026-12-02): the hoe tills, sows,
+                                and uproots; the scythe is for the harvest, and only helps. */}
+                            <span className={`farm-tool ${data.hasHoe ? 'tool-on' : 'tool-off'}`}
+                                title="A hoe tills, sows, and uproots. Harvesting needs no hoe.">
+                                <img src={getItemIcon('Ambren Hoe')} alt="" draggable={false} />
+                                {data.hasHoe ? 'Hoe' : 'No hoe'}<span className="farm-tool-use">to till and sow</span>
+                            </span>
+                            <span className={`farm-tool ${data.hasScythe ? 'tool-on' : 'tool-off'}`}
+                                title="A scythe brings in grain and flax quicker, with more to show for it. Any crop can be harvested by hand.">
+                                <img src={getItemIcon('Ambren Scythe')} alt="" draggable={false} />
+                                {data.hasScythe ? 'Scythe' : 'No scythe'}<span className="farm-tool-use">to harvest grain and flax</span>
+                            </span>
                             <span>Fields {data.plots?.length ?? 0} / {data.plotCap ?? 1}</span>
                         </div>
                         {(data.fieldOrder?.ahead.length ?? 0) > 0 && (
@@ -429,6 +444,9 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
                                             <FieldContents item={p.crop?.produceItem} count={p.seedCount} />
                                             <button className="farm-btn primary" disabled={busy}
                                                 onClick={() => act('/api/farming/harvest', { plotId: p.id })}>Harvest</button>
+                                            {p.crop?.scythed && !data.hasScythe && (
+                                                <p className="farm-scythe-hint">A scythe would bring in more, and quicker.</p>
+                                            )}
                                         </>
                                     )}
 
