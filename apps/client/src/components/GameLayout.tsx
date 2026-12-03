@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, cloneElement, lazy, Suspense } from 'react'
+import { useState, useCallback, useEffect, useRef, cloneElement, lazy, Suspense, type ReactElement } from 'react'
 import { islandMapSrc } from '../lib/islandMap'
 import TopNav from './TopNav'
 import LeftPanel from './LeftPanel'
@@ -44,6 +44,7 @@ import SupportPanel from './SupportPanel'
 import JournalPanel from './JournalPanel'
 import type { SupportTab } from '../lib/talerStore'
 import { backdropClose } from '../lib/backdrop'
+import ErrorBoundary from './ErrorBoundary'
 
 // Opened now and then, so fetched when first opened (audit 2026-11-09, D2).
 const ForumPanel = lazy(() => import('./ForumPanel'))
@@ -846,6 +847,26 @@ export default function GameLayout({
     if (showJournal) setShowJournal(false)
   }
 
+  // After a window faults (ErrorBoundary, variant 'window'): shut every pop-up
+  // at once, with no closing animation, so the faulty one is not drawn again.
+  const closeEveryWindow = () => {
+    setBestiary(null)
+    setChronicleDay(null)
+    setFightSpotId(null)
+    setOpenWorkstation(null)
+    setProfilePlayerId(null)
+    for (const close of [setShowAdmin, setShowCarpentryMenu, setShowCookingMenu, setShowCraftingMenu, setShowEvents,
+      setShowFarmPanel, setShowFeatsModal, setShowFishingMenu, setShowForagingMenu, setShowForgeMenu, setShowForum,
+      setShowGuildPanel, setShowHighscores, setShowHuntingMenu, setShowJournal, setShowKilnModal, setShowLapidaryMenu,
+      setShowManual, setShowMessages, setShowNews, setShowQuestsModal, setShowSettings, setShowSmeltModal,
+      setShowStatsModal, setShowSupport, setShowTalarFill, setShowTanningModal, setShowTextileMenu]) close(false)
+  }
+
+  // One fault in a part of the game screen blanks that part, not the game.
+  const guard = (where: string, el: ReactElement) => (
+    <ErrorBoundary where={where} variant="area" resetKey={locationData?.location?.id}>{el}</ErrorBoundary>
+  )
+
   const [showHighscores, setShowHighscores] = useState(false)
   const [highscoresClosing, setHighscoresClosing] = useState(false)
   const [showEvents, setShowEvents] = useState(false)
@@ -1026,7 +1047,7 @@ export default function GameLayout({
   ]
 
   const sharedModals = (
-    <>
+    <ErrorBoundary where="windows" variant="window" onClose={closeEveryWindow}>
       {chronicleDay && (
         <TavernPanel
           key={chronicleDay}
@@ -1614,7 +1635,7 @@ export default function GameLayout({
           </div>
         </div>
       )}
-    </>
+    </ErrorBoundary>
   )
 
   const rightPanelEl = (
@@ -1638,13 +1659,13 @@ export default function GameLayout({
       <>
         <MobileShell
           menuItems={mobileMenuItems}
-          actionScene={gameViewEl}
-          locationPanel={cloneElement(locationPanelEl, { layout: 'columns' })}
-          inventoryPanel={leftPanelEl}
-          equipmentPanel={equipmentPanelEl}
-          skillsPanel={skillsPanelEl}
-          chatPanel={chatPanelEl}
-          miniMap={miniMapEl}
+          actionScene={guard('scene', gameViewEl)}
+          locationPanel={guard('location', cloneElement(locationPanelEl, { layout: 'columns' }))}
+          inventoryPanel={guard('pack', leftPanelEl)}
+          equipmentPanel={guard('equipment', equipmentPanelEl)}
+          skillsPanel={guard('skills', skillsPanelEl)}
+          chatPanel={guard('chat', chatPanelEl)}
+          miniMap={guard('map', miniMapEl)}
           mapSrc={mapSrc}
           focusAction={focusAction}
         />
@@ -1705,17 +1726,17 @@ export default function GameLayout({
         }}
       />
       <div className={`game-body${sideStack ? ' side-stacked' : ''}`}>
-        {leftPanelEl}
+        {guard('pack', leftPanelEl)}
         <div className="game-center">
           <div className="game-scene-wrapper">
-            {gameViewEl}
-            {!sideStack && locationPanelEl}
+            {guard('scene', gameViewEl)}
+            {!sideStack && guard('location', locationPanelEl)}
           </div>
-          {chatPanelEl}
+          {guard('chat', chatPanelEl)}
         </div>
         {sideStack
-          ? <div className="side-stack">{locationPanelEl}{rightPanelEl}</div>
-          : rightPanelEl}
+          ? <div className="side-stack">{guard('location', locationPanelEl)}{guard('side', rightPanelEl)}</div>
+          : guard('side', rightPanelEl)}
       </div>
 
       {sharedModals}

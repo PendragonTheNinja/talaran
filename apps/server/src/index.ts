@@ -105,6 +105,7 @@ import tanningRoutes from './routes/tanning';
 import trappingRoutes from './routes/trapping';
 import fishingRoutes from './routes/fishing';
 import lootLogRoutes from './routes/lootLog';
+import clientErrorRoutes from './routes/clientErrors';
 import { AVATAR_DIR, AVATAR_URL_PREFIX } from './services/avatars';
 import { fillMissingCases } from './services/museum';
 import { caseSilhouette, SILHOUETTE_URL_PREFIX } from './services/museumSilhouettes';
@@ -287,6 +288,7 @@ app.use('/api/admin/islet-names', logMutations('islet_names'), adminIsletNamesRo
 app.use('/api/admin/anticheat', logMutations('anticheat'), adminAntiCheatRoutes);
 app.use('/api/countdown', logMutations('countdown'), countdownRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/client-errors', clientErrorRoutes);
 app.use('/api/admin/staff', logMutations('staff'), adminStaffRoutes);
 app.use('/api/crier', crierRoutes);
 app.use('/api/journal', journalRoutes);

@@ -1,0 +1,29 @@
+.error-boundary-page {
+    /* Its own layout, not .modal-overlay's (GameLayout.css): a fault on the
+       sign-in screen happens before that file is loaded. */
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-dark);
+}
+
+.error-boundary-page .confirm-modal {
+    max-width: 440px;
+}
+
+.error-boundary-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    min-height: 120px;
+    text-align: center;
+    border: 1px dashed var(--color-border-mid);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+}

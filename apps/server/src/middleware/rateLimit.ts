@@ -157,3 +157,15 @@ export const avatarLimit = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
 });
+
+// Crash reports from the browser (routes/clientErrors.ts): 20 an hour per
+// player. A page that crashes in a loop sends one report a load at most
+// (lib/clientErrors.ts), so this only stops a script filling the log.
+export const clientErrorLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 20,
+    keyGenerator: playerKey,
+    message: { error: 'Too many reports.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
