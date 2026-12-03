@@ -17,6 +17,27 @@ export const SOCKET_RESYNC_EVENT = 'talaran:socket-resync'
  */
 export const IDLE_SIGNED_OUT_EVENT = 'talaran:idle-signed-out'
 
+/** Fired on the window when the player is back from an idle sign-out (resumeFromIdle). */
+export const IDLE_RESUMED_EVENT = 'talaran:idle-resumed'
+
+/**
+ * Whether the bot check is on screen (GameView keeps this). An idle sign-out
+ * that finds it there says so inside the check, and answering it is coming
+ * back: one window, not two (forum, AirWrecka, 2026-12-03). IdleReturn hears
+ * BOT_CHECK_SHOWN_EVENT and shows "Welcome back" itself if the check goes
+ * away while the player is still signed out.
+ */
+export const BOT_CHECK_SHOWN_EVENT = 'talaran:bot-check-shown'
+let botCheckShown = false
+export function setBotCheckShown(shown: boolean): void {
+  if (shown === botCheckShown) return
+  botCheckShown = shown
+  window.dispatchEvent(new Event(BOT_CHECK_SHOWN_EVENT))
+}
+export function isBotCheckShown(): boolean {
+  return botCheckShown
+}
+
 /**
  * Signed out for being idle: the socket stays closed until the player says
  * they are back (resumeFromIdle), so coming back on screen must not reopen it.
@@ -128,9 +149,15 @@ if (typeof document !== 'undefined') {
 
 /** Back from an idle sign-out: open the socket again (it rejoins and resyncs). */
 export function resumeFromIdle(): void {
+  if (!idleSignedOut) return
   idleSignedOut = false
   lastActivitySent = 0
   socket?.connect()
+  window.dispatchEvent(new Event(IDLE_RESUMED_EVENT))
+}
+
+export function isIdleSignedOut(): boolean {
+  return idleSignedOut
 }
 
 export function getSocket(): Socket | null {

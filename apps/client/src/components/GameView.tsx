@@ -6,7 +6,7 @@ import FireIndicator from './FireIndicator'
 import { apiFetch } from '../lib/api'
 import { serverNow } from '../lib/serverClock'
 import { flyItemToPack, setItemAnimationEnabled } from '../lib/itemFly'
-import { getSocket } from '../lib/socket'
+import { getSocket, setBotCheckShown, isIdleSignedOut, resumeFromIdle, IDLE_SIGNED_OUT_EVENT, IDLE_RESUMED_EVENT } from '../lib/socket'
 import './GameView.css'
 import LogPanel from './LogPanel'
 import './TravelLog.css'
@@ -251,6 +251,23 @@ export default function GameView({
   const [botCheckAnswer, setBotCheckAnswer] = useState('')
   // The question, drawn by the server (lib/botCheckImage.ts there) as a PNG data URL.
   const [botCheckImage, setBotCheckImage] = useState('')
+  // Signed out for being idle while the check waited: the check says so, and a
+  // right answer is coming back (lib/socket.ts; IdleReturn stays out of the way).
+  const [idleAway, setIdleAway] = useState(isIdleSignedOut)
+  useEffect(() => {
+    setBotCheckShown(botCheckPending)
+  }, [botCheckPending])
+  useEffect(() => () => setBotCheckShown(false), [])
+  useEffect(() => {
+    const away = () => setIdleAway(true)
+    const back = () => setIdleAway(false)
+    window.addEventListener(IDLE_SIGNED_OUT_EVENT, away)
+    window.addEventListener(IDLE_RESUMED_EVENT, back)
+    return () => {
+      window.removeEventListener(IDLE_SIGNED_OUT_EVENT, away)
+      window.removeEventListener(IDLE_RESUMED_EVENT, back)
+    }
+  }, [])
   const [veinNotification, setVeinNotification] = useState<string | null>(null)
   const [farmKind, setFarmKind] = useState<string>('till')
   const [husbandryKind, setHusbandryKind] = useState<string>('feed')
@@ -1898,6 +1915,9 @@ export default function GameView({
           body: JSON.stringify({ answer: parseInt(botCheckAnswer) })
         }
       )
+      // Signed out meanwhile: the right answer is coming back. Before the
+      // prompt closes, so IdleReturn never sees a closed check while still out.
+      resumeFromIdle()
       setBotCheckPending(false)
       setBotCheckAnswer('')
       if (res.resumed) {
@@ -2724,6 +2744,7 @@ export default function GameView({
                 (forum, 2026-12-02); still plain about what to do. */}
             <p className="bot-check-question gold-text">The Hourglass Stops</p>
             <p className="bot-check-lore">The sand will not run again until one of flesh and blood answers. What does the sum come to?</p>
+            {idleAway && <p className="bot-check-away">You were idle for 30 minutes, so you were signed out of the world. Answer, and you are back. Nothing was lost.</p>}
             {botCheckImage && <img className="bot-check-image" src={botCheckImage} alt="A sum to work out" draggable={false} />}
             <button className="bot-check-redraw" onClick={async () => {
               // Hard to read? A fresh picture (server routes/actions.ts, bot-check/new).
