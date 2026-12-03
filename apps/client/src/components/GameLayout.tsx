@@ -185,7 +185,8 @@ export default function GameLayout({
   activeTrade,
   onNotify,
 }: GameLayoutProps) {
-  const [travelStatus, setTravelStatus] = useState<{ message: string; seconds: number } | null>(null)
+  // keepResult: the next road of a journey of several, so the arrival card stays up (GameView).
+  const [travelStatus, setTravelStatus] = useState<{ message: string; seconds: number; keepResult?: boolean } | null>(null)
 
   // Apply the player's saved theme once logged in (server preference wins)
   useEffect(() => {
@@ -435,6 +436,25 @@ export default function GameLayout({
     } catch (err: any) {
       if (err.status === 423) { blockedByBotCheck(() => handleTravel(toLocationId, toLocationName, _travelTime, mode), true); return }
       setTravelStatus({ message: err.message || 'Could not travel there', seconds: 0 })
+    }
+  }
+
+  // A journey of several roads (TravelTo.tsx; server routes/travel.ts /route).
+  const handleRoute = async (toLocationId: number) => {
+    try {
+      const res = await apiFetch<{ travelTime: number; message: string; destination: string; route?: { to: string } }>('/api/travel/route', {
+        method: 'POST',
+        body: JSON.stringify({ toLocationId }),
+      })
+      setTravelStatus({
+        message: res.route ? `Traveling to ${res.destination}, on the way to ${res.route.to}...` : `Traveling to ${res.destination}...`,
+        seconds: res.travelTime,
+      })
+      setFocusAction(n => n + 1)
+    } catch (err) {
+      const e = err as { status?: number; message?: string }
+      if (e.status === 423) { blockedByBotCheck(() => handleRoute(toLocationId), true); return }
+      setTravelStatus({ message: e.message || 'Could not travel there', seconds: 0 })
     }
   }
 
@@ -921,6 +941,7 @@ export default function GameLayout({
       onPlayerDataUpdate={onPlayerDataUpdate}
       travelStatus={travelStatus}
       onClearTravel={() => setTravelStatus(null)}
+      onContinueTravel={(status: { message: string; seconds: number }) => setTravelStatus({ ...status, keepResult: true })}
       onTravel={handleTravel}
       externalAction={gameViewAction}
       onExternalActionHandled={() => setGameViewAction(null)}
@@ -1042,6 +1063,7 @@ export default function GameLayout({
       locationName={locationData?.location?.name || ''}
       connections={locationData?.connections || []}
       onTravel={handleTravel}
+      onRoute={handleRoute}
       region={locationData?.location?.region}
     />
   )
@@ -1685,6 +1707,7 @@ export default function GameLayout({
       allLocations={locationData?.allLocations || []}
       connections={locationData?.connections || []}
       onTravel={handleTravel}
+      onRoute={handleRoute}
       locationData={locationData}
       equipmentData={equipmentData}
       onEquipmentUpdate={onEquipmentUpdate}

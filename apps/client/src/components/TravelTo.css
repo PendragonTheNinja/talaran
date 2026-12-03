@@ -1,0 +1,58 @@
+/* "Travel to…" (TravelTo.tsx): the button under the minimap and its list. */
+.travel-to-btn { font-style: normal; color: var(--color-gold); }
+
+.travel-to-modal {
+    position: relative;
+    width: min(440px, calc(100vw - 24px));
+    max-height: min(560px, calc(100dvh - 48px));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    background: linear-gradient(180deg, var(--color-bg-raised) 0%, var(--color-bg-dark) 100%);
+    border: 1px solid var(--color-border-gold);
+    border-radius: var(--radius-lg);
+    box-sizing: border-box;
+}
+
+.travel-to-title { margin: 0; }
+.travel-to-sub { margin: 0; font-size: 13px; }
+.travel-to-error { margin: 0; font-size: 13px; color: #e66; }
+
+.travel-to-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 -4px;
+    padding: 0 4px;
+}
+
+.travel-to-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--space-sm);
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    color: var(--color-text-base);
+}
+
+.travel-to-row:hover:not(:disabled) {
+    background: var(--color-bg-hover);
+    border-color: var(--color-border-gold);
+}
+
+.travel-to-name { font-size: 14px; color: var(--color-text-bright); }
+.travel-to-time { font-size: 13px; color: var(--color-gold); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.travel-to-way { grid-column: 1 / -1; font-size: 12px; }
+.travel-to-reason { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-muted); font-style: italic; }
+
+.travel-to-row.out-of-reach { cursor: default; opacity: 0.6; }
+.travel-to-row.out-of-reach .travel-to-name { color: var(--color-text-muted); }

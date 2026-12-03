@@ -86,7 +86,9 @@ interface GameViewProps {
   locationData: LocationData | null
   playerData: any
   onPlayerDataUpdate: () => void
-  travelStatus: { message: string; seconds: number } | null
+  travelStatus: { message: string; seconds: number; keepResult?: boolean } | null
+  /** The next road of a journey of several (server services/gameTick.ts continueRoute). */
+  onContinueTravel?: (status: { message: string; seconds: number }) => void
   onClearTravel: () => void
   onTravel: (toLocationId: number, toLocationName: string, travelTime: number) => void
   // Matches GameLayout: `id` is a node id, a recipe id, or a key like 'ambren'.
@@ -224,6 +226,7 @@ export default function GameView({
   playerData,
   onPlayerDataUpdate,
   travelStatus,
+  onContinueTravel,
   onClearTravel,
   onTravel,
   externalAction,
@@ -1011,11 +1014,24 @@ export default function GameView({
             drops: data.result.drops || [],
           } as any)
         }
-        setCurrentAction(null)
-        setTimerSeconds(0)
-        setTimerMax(0)
-        onClearTravel()
-        if (timerRef.current) clearInterval(timerRef.current)
+        // A journey of several roads goes straight on: the card stays and the
+        // next road's timer runs (server services/gameTick.ts continueRoute).
+        const next = (data as { next?: { destination: string; final: string; travelTime: number } }).next
+        if (next && onContinueTravel) {
+          if (timerRef.current) clearInterval(timerRef.current)
+          onContinueTravel({
+            message: next.destination === next.final
+              ? `Traveling to ${next.final}...`
+              : `Traveling to ${next.destination}, on the way to ${next.final}...`,
+            seconds: next.travelTime,
+          })
+        } else {
+          setCurrentAction(null)
+          setTimerSeconds(0)
+          setTimerMax(0)
+          onClearTravel()
+          if (timerRef.current) clearInterval(timerRef.current)
+        }
         onPlayerDataUpdate()
         onInventoryUpdate()
         onLocationDataUpdate?.()
@@ -1324,7 +1340,8 @@ export default function GameView({
   // ── Travel timer ──────────────────────────────────────────────────
   useEffect(() => {
     if (!travelStatus?.seconds) return
-    setLastResult(null)
+    // The next road of a longer journey keeps the last road's card up.
+    if (!travelStatus.keepResult) setLastResult(null)
     setCurrentAction('traveling')
     setActiveNodeId(null)
     setTimerMax(travelStatus.seconds)

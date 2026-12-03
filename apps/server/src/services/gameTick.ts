@@ -34,7 +34,7 @@ import { shouldCancelForAbsence } from '../lib/presence';
 import { rememberCompletion } from '../lib/lastCompletion';
 import { recordLoot } from './lootLog';
 import { noteFinds, type Find } from './chronicle';
-import { FOOT_XP_RATE, MOUNT_XP_RATE, TRAVEL_SKILL } from './travel'
+import { FOOT_XP_RATE, MOUNT_XP_RATE, TRAVEL_SKILL, computeTravelTime } from './travel'
 import { rollTravelEvents } from './travelEvents'
 import { awardXp } from './xp';
 import { takeEventXp } from './worldEvents';
@@ -278,6 +278,82 @@ async function journeyOf(action: any): Promise<{ baseTime: number; hasMountEquip
     hasMountEquipped: equipment?.mount_item_id !== null && equipment?.mount_item_id !== undefined,
     sea: null,
     cross: null,
+  };
+}
+
+/**
+ * A journey of several roads (routes/travel.ts /route; Nathan, 2026-12-03):
+ * on arriving, start the next road at once, as an ordinary journey with its
+ * own speed, XP and finds. The bot check's clock carries over from the road
+ * just walked, so a long route is checked as one long piece of work. It ends
+ * here, with a line on the card, if a ridden route has lost its mount (on foot
+ * it would be longer than Wayfaring allows) or the road is gone.
+ */
+async function continueRoute(action: any): Promise<{ next: { destination: string; final: string; travelTime: number; completesAt: Date; roadsLeft: number } | null; note: string | null }> {
+  const none = { next: null, note: null };
+  let d: any = null;
+  try { d = JSON.parse(String(action.action_data ?? '')); } catch { return none; }
+  const route = d?.route;
+  if (!route || !Array.isArray(route.rest) || route.rest.length === 0) return none;
+  const playerId = action.player_id;
+  const here = Number(action.location_id);
+  const nextId = Number(route.rest[0]);
+  const hereName = (await db('locations').where({ id: here }).first('name'))?.name ?? 'here';
+
+  const player = await db('players').where({ id: playerId }).first('current_location_id');
+  if (Number(player?.current_location_id) !== here) return none;
+
+  if (route.ridden) {
+    const eq = await db('player_equipment').where({ player_id: playerId }).first('mount_item_id');
+    if (eq?.mount_item_id === null || eq?.mount_item_id === undefined) {
+      return { next: null, note: `You are on foot now, so the journey ends here at ${hereName}.` };
+    }
+  }
+
+  const road = await db('location_connections')
+    .where((q: any) => q.where({ from_location_id: here, to_location_id: nextId })
+      .orWhere({ from_location_id: nextId, to_location_id: here, is_bidirectional: true }))
+    .whereRaw("coalesce(travel_type, '') NOT IN ('ferry', 'sea')")
+    .first('base_travel_time');
+  if (!road) return { next: null, note: `The road on from ${hereName} is gone, so the journey ends here.` };
+
+  const base = Number(road.base_travel_time) || 30;
+  const { travelTime, mounted } = await computeTravelTime(playerId, base);
+  const now = new Date();
+  const completesAt = new Date(now.getTime() + travelTime * 1000);
+  const rest = route.rest.slice(1);
+  try {
+    await db('player_actions').insert({
+      player_id: playerId,
+      action_type: 'traveling',
+      resource_node_id: null,
+      location_id: nextId,
+      started_at: now,
+      completes_at: completesAt,
+      last_timer_seconds: travelTime,
+      auto_restart: false,
+      last_bot_check: action.last_bot_check ?? now,
+      bot_check_pending: false,
+      action_data: JSON.stringify({ base, mounted, ...(rest.length ? { route: { rest, to: route.to, ridden: !!route.ridden } } : {}) }),
+    });
+  } catch (err: any) {
+    // The player started something else in the moment between: that wins.
+    if (err?.code === '23505') return none;
+    throw err;
+  }
+  // Set off again: gone from "Players here" where they stood.
+  announcePlayersHere(here);
+  const names = new Map<number, string>((await db('locations').whereIn('id', [nextId, Number(route.to)]).select('id', 'name'))
+    .map((l: any) => [Number(l.id), l.name]));
+  return {
+    next: {
+      destination: names.get(nextId) ?? 'the next place',
+      final: names.get(Number(route.to)) ?? 'your destination',
+      travelTime,
+      completesAt,
+      roadsLeft: rest.length + 1,
+    },
+    note: null,
   };
 }
 
@@ -1029,7 +1105,13 @@ async function processCompletedAction(io: Server, action: any): Promise<void> {
           : `${hasMountEquipped ? 'Riding' : 'Walking'} on ${destRegion || 'the road'}`,
       });
 
+      // A journey of several roads goes straight on (continueRoute).
+      const onward = sea || cross ? { next: null, note: null } : await continueRoute(action);
+      if (onward.note) crossingLines.push(onward.note);
+
       pushToPlayer(action.player_id, 'travel_complete', {
+        // The next road, when the journey goes on: the card stays and its timer runs.
+        ...(onward.next ? { next: onward.next } : {}),
         result: {
           itemName: null,
           xpAwarded: travelXp,

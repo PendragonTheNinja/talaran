@@ -810,7 +810,7 @@
   .npc-dialogue, .profile-popup, .map-popup, .shp-modal, .skills-modal,
   .spellcast-card, .trade-window, .workstation-panel,
   .chat-history-modal, .bot-check, .guest-modal, .welcome-modal, .levelup-popup,
-  .tavern-modal, .bell-events-popover, .confirm-modal
+  .tavern-modal, .bell-events-popover, .confirm-modal, .travel-to-modal
 ) {
   background:
     linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)),

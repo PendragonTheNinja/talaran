@@ -123,3 +123,29 @@ export async function computeTravelTime(playerId: number, baseTime: number): Pro
 
     return { travelTime: Math.max(MIN_TRAVEL_SECONDS, Math.round(baseTime * fraction)), mounted }
 }
+
+// ── Journeys of several roads (Nathan, 2026-12-03) ──────────────────────────
+// A rider may set off for anywhere on the island at once. On foot, a player
+// takes one road at a time at first, and one more at every tier rung of
+// Wayfaring: 2 at 13, 3 at 25, and 9 at 100. Each road is still walked in full,
+// paying its Wayfaring and rolling its finds; this saves the clicks, not the time.
+
+/** The tier rungs (docs/xp-rebalance.md): each one passed adds a road on foot. */
+export const ROUTE_RUNGS = [13, 25, 37, 50, 62, 75, 87, 100]
+
+export function footRoadsFor(level: number): number {
+    return 1 + ROUTE_RUNGS.filter(r => level >= r).length
+}
+
+/** How far this player may go in one journey: any distance mounted, else a count of roads. */
+export async function routeAllowance(playerId: number): Promise<{ mounted: boolean; maxRoads: number | null; level: number; nextRung: number | null }> {
+    const equipment = await db('player_equipment').where({ player_id: playerId }).first('mount_item_id')
+    const mounted = equipment?.mount_item_id !== null && equipment?.mount_item_id !== undefined
+    const level = await skillLevel(playerId, TRAVEL_SKILL)
+    return {
+        mounted,
+        maxRoads: mounted ? null : footRoadsFor(level),
+        level,
+        nextRung: ROUTE_RUNGS.find(r => r > level) ?? null,
+    }
+}

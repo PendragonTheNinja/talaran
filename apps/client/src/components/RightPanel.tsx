@@ -26,6 +26,8 @@ interface RightPanelProps {
   allLocations: Location[]
   connections: any[]
   onTravel: (toLocationId: number, toLocationName: string, travelTime: number, mode?: string) => void
+  /** A journey of several roads (TravelTo.tsx). */
+  onRoute?: (toLocationId: number) => void
   locationData?: any
   equipmentData: any
   onEquipmentUpdate: () => void
@@ -50,7 +52,7 @@ interface PlayerData {
   currentAction: any
 }
 
-export default function RightPanel({ player, playerData, currentLocationId, locationName, connections, onTravel, locationData, equipmentData, onEquipmentUpdate, onInventoryUpdate }: RightPanelProps) {
+export default function RightPanel({ player, playerData, currentLocationId, locationName, connections, onTravel, onRoute, locationData, equipmentData, onEquipmentUpdate, onInventoryUpdate }: RightPanelProps) {
   const skills = playerData?.skills || []
   const totalLevel = playerData?.totalLevel || 0
   const totalXp = playerData?.totalXp || 0
@@ -79,6 +81,7 @@ export default function RightPanel({ player, playerData, currentLocationId, loca
                   locationName={locationName}
                   connections={connections}
                   onTravel={onTravel}
+                  onRoute={onRoute}
                   region={locationData?.location?.region}
                 />
               </div>

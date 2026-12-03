@@ -6,6 +6,7 @@ import { creditGoldWithin } from './gold';
 import { awardXp } from './xp';
 import { gameDayKey } from '../lib/gameTime';
 import { listWords } from '../lib/listWords';
+import { planRoute } from './roads';
 
 // ── Errands (the Friddik Brothers; Nathan, 2026-11-22) ─────────────────────
 //
@@ -105,30 +106,9 @@ function wander(amount: number): number {
     return Math.max(1, Math.round(amount * (1 - ERRAND_PAY_SPREAD + Math.random() * 2 * ERRAND_PAY_SPREAD)));
 }
 
-/** The shortest road between two places, in base seconds, over land (no ferry or sea). */
+/** The shortest road between two places, in base seconds, over land (no ferry or sea; services/roads.ts). */
 async function roadSeconds(x: any, fromId: number, toId: number): Promise<number | null> {
-    if (fromId === toId) return 0;
-    const rows = await x('location_connections').whereNotIn(x.raw("coalesce(travel_type, '')"), ['ferry', 'sea'])
-        .select('from_location_id', 'to_location_id', 'base_travel_time', 'is_bidirectional');
-    const graph = new Map<number, { to: number; s: number }[]>();
-    const add = (a: number, b: number, s: number) => { if (!graph.has(a)) graph.set(a, []); graph.get(a)!.push({ to: b, s }); };
-    for (const r of rows) {
-        add(Number(r.from_location_id), Number(r.to_location_id), Number(r.base_travel_time));
-        if (r.is_bidirectional) add(Number(r.to_location_id), Number(r.from_location_id), Number(r.base_travel_time));
-    }
-    const dist = new Map<number, number>([[fromId, 0]]);
-    const open = new Set<number>([fromId]);
-    while (open.size) {
-        let u = -1, best = Infinity;
-        for (const n of open) { const d = dist.get(n)!; if (d < best) { best = d; u = n; } }
-        open.delete(u);
-        if (u === toId) return best;
-        for (const e of graph.get(u) ?? []) {
-            const d = best + e.s;
-            if (d < (dist.get(e.to) ?? Infinity)) { dist.set(e.to, d); open.add(e.to); }
-        }
-    }
-    return null;
+    return (await planRoute(x, fromId, toId))?.seconds ?? null;
 }
 
 async function npcPlace(x: any, name: string): Promise<number> {
