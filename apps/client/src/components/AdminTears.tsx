@@ -150,7 +150,7 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
             <p className="admin-section-title">🌀 Send a Tear</p>
             <p className="ev-admin-note">
                 Tick the creatures that come through: any of them, from either realm, to any place. Players choose which to fight.
-                Blank numbers take the defaults: a horde of 300 on Taiar and 250 on Antura, two hours, +25%, five kills to place.
+                Blank numbers take the defaults: a horde of 300 on Taiar and 250 on Antura, twelve hours open, +25%, five kills to place. A tear may stay open as long as you like.
             </p>
             {data.realms.map(r => (
                 <div key={r.key} className="tear-realm">
@@ -195,7 +195,7 @@ function SendCard({ data, post }: { data: Overview; post: Post }) {
                     </select>
                 </label>
                 <label>Horde<input className="chat-input" type="number" min={10} value={horde} placeholder="300 / 250" onChange={e => setHorde(e.target.value)} /></label>
-                <label>Minutes open<input className="chat-input" type="number" min={10} value={minutes} placeholder="120" onChange={e => setMinutes(e.target.value)} /></label>
+                <label>Minutes open<input className="chat-input" type="number" min={10} value={minutes} placeholder="720" onChange={e => setMinutes(e.target.value)} /></label>
                 <label>Multiplier<input className="chat-input" type="number" step={0.05} min={1} value={mult} placeholder="1.25" onChange={e => setMult(e.target.value)} /></label>
                 <label>Kills to place<input className="chat-input" type="number" min={1} value={minKills} placeholder="5" onChange={e => setMinKills(e.target.value)} /></label>
                 <label>Opens in (minutes)<input className="chat-input" type="number" min={0} value={opensIn} placeholder="now" onChange={e => setOpensIn(e.target.value)} /></label>

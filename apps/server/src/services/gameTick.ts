@@ -958,7 +958,12 @@ async function processCompletedAction(io: Server, action: any): Promise<void> {
       // A crossing finds nothing (§8): the islets are where things are found.
       // One in a boat of one's own wears a sailing piece, as every sea journey does.
       const crossingLines: string[] = [];
-      if (cross === 'ferry') crossingLines.push(`The ferry ties up at ${destination?.name ?? 'the quay'}, and you step ashore.`);
+      if (cross === 'ferry') {
+        crossingLines.push(`The ferry ties up at ${destination?.name ?? 'the quay'}, and you step ashore.`);
+        // A passenger is not sailing (docs/sailing-spec.md §4): said, so the card's
+        // missing experience reads as the rule and not a fault.
+        crossingLines.push('A passenger learns nothing of the sea. A boat of your own would teach you Wayfaring.');
+      }
       if (cross === 'boat') {
         crossingLines.push(`You bring your boat in under the harbor wall at ${destination?.name ?? 'the quay'}.`);
         const broke = await db.transaction(async (trx) => {

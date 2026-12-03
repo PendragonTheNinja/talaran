@@ -41,10 +41,17 @@ export const TOP_THREE_SHARES = [1, 0.6, 0.3]
 const XP_PER_GOLD = 5
 
 /** Defaults the Send a tear card fills in (spec §5). */
-export const TEAR_DEFAULTS = { minutes: 120, multiplier: 1.25, minKills: 5, hordeByTier: { 1: 300, 2: 250 } as Record<number, number> }
+export const TEAR_DEFAULTS = { minutes: 12 * 60, multiplier: 1.25, minKills: 5, hordeByTier: { 1: 300, 2: 250 } as Record<number, number> }
+
+/**
+ * A tear stays open as long as staff like (Nathan, 2026-12-03: uncapped, twelve
+ * hours by default). The ten-year ceiling is only there so the end can never
+ * overflow a date.
+ */
+export const NO_CAP_MINUTES = 10 * 365 * 24 * 60
 
 const LIMITS = {
-    minutes: [10, 360], horde: [10, 2000], multiplier: [1, 3], minKills: [1, 100],
+    minutes: [10, NO_CAP_MINUTES], horde: [10, 2000], multiplier: [1, 3], minKills: [1, 100],
     warnMinutes: [0, 24 * 60], opensInMinutes: [0, 7 * 24 * 60],
 } as const
 

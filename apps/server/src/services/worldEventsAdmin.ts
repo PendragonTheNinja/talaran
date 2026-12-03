@@ -3,6 +3,7 @@ import { logger } from '../lib/logger';
 import { SERVER_ERROR } from '../lib/serviceResult';
 import { eligibleLocations, eventsChanged, startEvent } from './worldEvents';
 import { merchantPlaces, summonMerchant, MerchantRefusal } from './travellingMerchant';
+import { NO_CAP_MINUTES } from './invasions';
 
 // The admin panel's Events tab (docs/WORLD-EVENTS-AND-MUSEUMS.md, "Admin: an
 // Events section"). Every number the scheduler and the roster use is a row, so
@@ -191,7 +192,8 @@ export interface LiveChange {
 /** Extend or shorten, refill or cut, change the bonus, reword. */
 export async function updateLiveEvent(adminId: number, eventId: number, change: LiveChange) {
     return answer('update live', async () => {
-        const minutes = optionalWhole(change.endsInMinutes, 'Minutes left', 1, 7 * 24 * 60);
+        // No cap but a date's own (Nathan, 2026-12-03: a tear runs as long as staff like).
+        const minutes = optionalWhole(change.endsInMinutes, 'Minutes left', 1, NO_CAP_MINUTES);
         const left = optionalWhole(change.poolLeft, 'Actions left', 1, 1_000_000);
         const patch: Record<string, unknown> = {};
         if (minutes !== undefined) patch.ends_at = new Date(Date.now() + minutes * 60_000);

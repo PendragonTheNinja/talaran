@@ -2453,18 +2453,25 @@ export default function GameView({
                   {lastResult.itemName === null ? (
                     <>
                       <p className="last-result-item">{(lastResult as any).message || 'You arrive.'}</p>
-                      <p className="last-result-xp">
-                        +{lastResult.xpAwarded} {lastResult.skillName} experience{eventXpTag(lastResult.eventXp, lastResult.guildXp)}, {lastResult.totalXp.toLocaleString()} total.
-                      </p>
-                      <p className="last-result-next">
-                        {Math.ceil(lastResult.xpToNext / lastResult.xpAwarded).toLocaleString()} actions ({lastResult.xpToNext.toLocaleString()} xp) to level {lastResult.level + 1} ({
-                          (() => {
-                            const into = lastResult.totalXp - lastResult.xpAtLevel
-                            const need = into + lastResult.xpToNext
-                            return ((into / need) * 100).toFixed(2)
-                          })()
-                        }%)
-                      </p>
+                      {/* A journey that paid nothing (the ferry: a passenger is not
+                          sailing) says so in its message and shows no XP lines,
+                          not "+0" and "∞ actions" (forum, 2026-12-03). */}
+                      {lastResult.xpAwarded > 0 && (
+                        <>
+                          <p className="last-result-xp">
+                            +{lastResult.xpAwarded} {lastResult.skillName} experience{eventXpTag(lastResult.eventXp, lastResult.guildXp)}, {lastResult.totalXp.toLocaleString()} total.
+                          </p>
+                          <p className="last-result-next">
+                            {Math.ceil(lastResult.xpToNext / lastResult.xpAwarded).toLocaleString()} actions ({lastResult.xpToNext.toLocaleString()} xp) to level {lastResult.level + 1} ({
+                              (() => {
+                                const into = lastResult.totalXp - lastResult.xpAtLevel
+                                const need = into + lastResult.xpToNext
+                                return ((into / need) * 100).toFixed(2)
+                              })()
+                            }%)
+                          </p>
+                        </>
+                      )}
                       {lastResult.drops && lastResult.drops.map((d: any, i: number) => (
                         <p key={`found-${i}`} className="last-result-drop">
                           <span className="drop-sparkle">✦</span> You found {d.quantity > 1 ? `${d.quantity}× ` : ''}<span className="drop-name">{d.name}</span> along the way!
