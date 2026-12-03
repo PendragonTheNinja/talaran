@@ -1,35 +1,76 @@
 import './PropertyStorage.css'
-import { SORT_MODES, type ItemSortMode, type StoreSort } from '../lib/itemSort'
+import {
+    ITEM_KINDS, SORT_MODES, defaultDirFor, filterActive, filterItems,
+    type ItemSortMode, type SortableItem, type StoreSort,
+} from '../lib/itemSort'
 
-// Search and sort for a storage grid (property and shop storage), the same
-// choices the pack offers in LeftPanel.tsx. The choice is remembered per grid
-// in this browser only; the search is not.
+// Search, kind chips, and sort for a storage grid (property, shop, and guild
+// hall storage), the same choices the pack offers in LeftPanel.tsx. The sort is
+// remembered per grid in this browser only; the search and chip are not.
+// Search takes several words, all of which must match, and "t2" or "tier 2".
 
-export default function StoreSortBar({ sort, onChange }: { sort: StoreSort; onChange: (next: StoreSort) => void }) {
+export default function StoreSortBar({ sort, onChange, items }: {
+    sort: StoreSort
+    onChange: (next: StoreSort) => void
+    /** The store's own items, so the bar can say how many a filter shows. */
+    items?: SortableItem[]
+}) {
+    const on = filterActive(sort.filter, { kind: sort.kind })
+    const shown = on && items ? filterItems(items, sort.filter, { kind: sort.kind }).length : 0
     return (
-        <div className="store-sortbar">
-            <input
-                className="store-search"
-                type="search"
-                placeholder="Search…"
-                value={sort.filter}
-                onChange={e => onChange({ ...sort, filter: e.target.value })}
-            />
-            <select
-                className="store-sort-select"
-                value={sort.mode}
-                onChange={e => onChange({ ...sort, mode: e.target.value as ItemSortMode, dir: e.target.value === 'quantity' ? 'desc' : 'asc' })}
-            >
-                {SORT_MODES.map(m => <option key={m.mode} value={m.mode}>{m.label}</option>)}
-            </select>
-            <button
-                type="button"
-                className="store-sort-dir"
-                title={sort.dir === 'asc' ? 'Ascending' : 'Descending'}
-                onClick={() => onChange({ ...sort, dir: sort.dir === 'asc' ? 'desc' : 'asc' })}
-            >
-                {sort.dir === 'asc' ? '↑' : '↓'}
-            </button>
+        <div className="store-sortbar-wrap">
+            <div className="store-sortbar">
+                <input
+                    className="store-search"
+                    type="search"
+                    placeholder="Search, or t2 for a tier…"
+                    value={sort.filter}
+                    onChange={e => onChange({ ...sort, filter: e.target.value })}
+                />
+                <select
+                    className="store-sort-select"
+                    value={sort.mode}
+                    onChange={e => {
+                        const mode = e.target.value as ItemSortMode
+                        onChange({ ...sort, mode, dir: defaultDirFor(mode) })
+                    }}
+                >
+                    {SORT_MODES.map(m => <option key={m.mode} value={m.mode}>{m.label}</option>)}
+                </select>
+                <button
+                    type="button"
+                    className="store-sort-dir"
+                    title={sort.dir === 'asc' ? 'Ascending' : 'Descending'}
+                    onClick={() => onChange({ ...sort, dir: sort.dir === 'asc' ? 'desc' : 'asc' })}
+                >
+                    {sort.dir === 'asc' ? '↑' : '↓'}
+                </button>
+            </div>
+            <div className="kind-chips">
+                {ITEM_KINDS.map(k => (
+                    <button
+                        key={k.kind}
+                        type="button"
+                        className={`kind-chip ${sort.kind === k.kind ? 'active' : ''}`}
+                        onClick={() => onChange({ ...sort, kind: sort.kind === k.kind ? null : k.kind })}
+                    >
+                        {k.label}
+                    </button>
+                ))}
+            </div>
+            {on && items && (
+                <p className="filter-showing">
+                    Showing {shown.toLocaleString()} of {items.length.toLocaleString()} in store
+                    <button type="button" className="filter-clear" onClick={() => onChange({ ...sort, filter: '', kind: null })}>Clear</button>
+                </p>
+            )}
         </div>
     )
+}
+
+/** Said inside a grid when it holds things but the filter hides them all. */
+export function StoreNoMatch({ items, sort }: { items: SortableItem[]; sort: StoreSort }) {
+    if (!items.length || !filterActive(sort.filter, { kind: sort.kind })) return null
+    if (filterItems(items, sort.filter, { kind: sort.kind }).length) return null
+    return <p className="store-empty">Nothing here matches.</p>
 }

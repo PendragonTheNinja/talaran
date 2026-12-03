@@ -3,8 +3,8 @@ import { apiFetch } from '../lib/api'
 import { getItemIcon } from '../lib/items'
 import './MyShopMenu.css'
 import { useItemTooltip } from './ItemTooltip'
-import StoreSortBar from './StoreSortBar'
-import { sortItems, useStoreSort } from '../lib/itemSort'
+import StoreSortBar, { StoreNoMatch } from './StoreSortBar'
+import { sortStore, useStoreSort } from '../lib/itemSort'
 import { loadItemDetails, type ItemDetail } from '../lib/itemDetails'
 import { backdropClose } from '../lib/backdrop'
 import ErrorLine from './ErrorLine'
@@ -295,12 +295,13 @@ export default function MyShopMenu({ onClose, onChanged, onActionStarted }: MySh
 
                         {!shop.atShop && <p className="msh-note">Come back to {shop.town ?? 'your shop'} to move anything.</p>}
 
-                        <StoreSortBar sort={sort} onChange={setSort} />
+                        <StoreSortBar sort={sort} onChange={setSort} items={storage.items} />
 
                         <p className="msh-section">In storage</p>
                         <div className="store-grid panel-inset">
                             {storage.items.length === 0 && <p className="store-empty">Nothing back here yet.</p>}
-                            {sortItems(storage.items, sort.mode, sort.dir, sort.filter).map(item => {
+                            <StoreNoMatch items={storage.items} sort={sort} />
+                            {sortStore(storage.items, sort).map(item => {
                                 // Already on a shelf, so this can go straight back out
                                 // at the price it is already selling for. That is the
                                 // whole of the restock complaint: adding stock meant
@@ -340,7 +341,8 @@ export default function MyShopMenu({ onClose, onChanged, onActionStarted }: MySh
                         <p className="msh-section">Carrying</p>
                         <div className="store-grid panel-inset">
                             {storage.carried.length === 0 && <p className="store-empty">Your pack is empty.</p>}
-                            {sortItems(storage.carried, sort.mode, sort.dir, sort.filter).map(item => (
+                            <StoreNoMatch items={storage.carried} sort={sort} />
+                            {sortStore(storage.carried, sort).map(item => (
                                 <div
                                     key={item.itemId}
                                     className="inventory-slot occupied store-slot"

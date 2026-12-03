@@ -26,6 +26,8 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
   'items.subtype',
   'items.quality',
   'items.tier',
+  // For the pack's Value sort (lib/itemSort.ts).
+  'items.value',
   'items.slot',
   'items.level_required',
   'items.description',

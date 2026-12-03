@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { getItemIcon } from '../lib/items'
 import { onSocket } from '../lib/socket'
-import { sortItems, useStoreSort } from '../lib/itemSort'
-import StoreSortBar from './StoreSortBar'
+import { sortStore, useStoreSort } from '../lib/itemSort'
+import StoreSortBar, { StoreNoMatch } from './StoreSortBar'
 import ConfirmModal from './ConfirmModal'
 import { useItemTooltip } from './ItemTooltip'
 import './PropertyStorage.css'
@@ -168,7 +168,8 @@ export default function GuildHallTab({ onStartBuild, myName }: GuildHallTabProps
                     </p>
                     <div className="store-grid panel-inset">
                         {st.storage.length === 0 && <p className="store-empty">Nothing stowed here yet.</p>}
-                        {sortItems(st.storage, sort.mode, sort.dir, sort.filter).map(item => (
+                        <StoreNoMatch items={st.storage} sort={sort} />
+                        {sortStore(st.storage, sort).map(item => (
                             <div key={item.item_id} className="inventory-slot occupied store-slot hall-afar-slot" {...hoverProps(item)}>
                                 <img src={getItemIcon(item.name)} alt={item.name} className="inventory-item-icon" onError={e => { e.currentTarget.style.display = 'none' }} />
                                 <span className="inventory-item-qty">{item.quantity.toLocaleString()}</span>
@@ -363,11 +364,12 @@ export default function GuildHallTab({ onStartBuild, myName }: GuildHallTabProps
                         {state.canWithdrawItems ? ' Tap the storehouse to take, your pack to put in.' : ' Tap your pack to put in. Tap the storehouse to ask for something; an officer will answer.'}
                     </p>
 
-                    <StoreSortBar sort={sort} onChange={setSort} />
+                    <StoreSortBar sort={sort} onChange={setSort} items={hall.storage} />
 
                     <div className="store-grid panel-inset">
                         {hall.storage.length === 0 && <p className="store-empty">Nothing stowed here yet.</p>}
-                        {sortItems(hall.storage, sort.mode, sort.dir, sort.filter).map(item => (
+                        <StoreNoMatch items={hall.storage} sort={sort} />
+                        {sortStore(hall.storage, sort).map(item => (
                             <div
                                 key={item.item_id}
                                 className="inventory-slot occupied store-slot"
@@ -388,7 +390,8 @@ export default function GuildHallTab({ onStartBuild, myName }: GuildHallTabProps
                     <p className="store-section">Carrying</p>
                     <div className="store-grid panel-inset">
                         {carried.length === 0 && <p className="store-empty">Your pack is empty.</p>}
-                        {sortItems(carried, sort.mode, sort.dir, sort.filter).map(item => (
+                        <StoreNoMatch items={carried} sort={sort} />
+                        {sortStore(carried, sort).map(item => (
                             <div
                                 key={item.item_id}
                                 className="inventory-slot occupied store-slot"

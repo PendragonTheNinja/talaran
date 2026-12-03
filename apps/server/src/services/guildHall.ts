@@ -162,7 +162,7 @@ async function storesAfar(halls: { id: number; island: string; tier: number; loc
     const ids = halls.map(h => h.id);
     const rows = await db('guild_storage as s').join('items as i', 'i.id', 's.item_id')
         .whereIn('s.hall_id', ids).where('s.quantity', '>', 0).orderBy('i.name')
-        .select('s.hall_id', 'i.id as item_id', 'i.name', 'i.type', 'i.subtype', 'i.tier', 'i.quality', 'i.description', 's.quantity');
+        .select('s.hall_id', 'i.id as item_id', 'i.name', 'i.type', 'i.subtype', 'i.tier', 'i.value', 'i.quality', 'i.description', 's.quantity');
     const gold = new Map<number, number>((await db('guild_halls').whereIn('id', ids).select('id', 'gold'))
         .map((r: any) => [Number(r.id), Number(r.gold)]));
     return Promise.all(halls.map(async h => ({
@@ -231,7 +231,7 @@ export async function hallState(playerId: number) {
     const storage = await db('guild_storage as s').join('items as i', 'i.id', 's.item_id')
         .where('s.hall_id', hall.id).where('s.quantity', '>', 0)
         .orderBy('i.name')
-        .select('i.id as item_id', 'i.name', 'i.type', 'i.subtype', 'i.tier', 'i.quality', 'i.description', 's.quantity');
+        .select('i.id as item_id', 'i.name', 'i.type', 'i.subtype', 'i.tier', 'i.value', 'i.quality', 'i.description', 's.quantity');
     const ledger = await db('guild_storage_ledger as g').leftJoin('items as i', 'i.id', 'g.item_id')
         .where('g.hall_id', hall.id).orderBy('g.id', 'desc').limit(100)
         .select('g.player_name', 'i.name as item_name', 'g.delta', 'g.created_at', 'g.approved_by_name');

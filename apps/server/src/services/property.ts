@@ -54,6 +54,9 @@ export async function getStorage(playerId: number, type?: string) {
             'items.name as name',
             'items.type as type',
             'items.subtype as subtype',
+            // For the grid's Tier and Value sorts (lib/itemSort.ts).
+            'items.tier as tier',
+            'items.value as value',
         )
         .orderBy('items.name', 'asc');
 
@@ -79,6 +82,9 @@ export async function getCarried(playerId: number) {
             'items.name as name',
             'items.type as type',
             'items.subtype as subtype',
+            // For the grid's Tier and Value sorts (lib/itemSort.ts).
+            'items.tier as tier',
+            'items.value as value',
         )
         .orderBy('items.name', 'asc');
 }

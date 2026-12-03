@@ -159,7 +159,7 @@ export async function sharedStorage(playerId: number, propertyIdRaw: unknown) {
         .join('items', 'property_storage.item_id', 'items.id')
         .where('property_storage.property_id', propertyId)
         .where('property_storage.quantity', '>', 0)
-        .select('property_storage.item_id as itemId', 'property_storage.quantity as quantity', 'items.name as name', 'items.type as type', 'items.subtype as subtype')
+        .select('property_storage.item_id as itemId', 'property_storage.quantity as quantity', 'items.name as name', 'items.type as type', 'items.subtype as subtype', 'items.tier as tier', 'items.value as value')
         .orderBy('items.name', 'asc');
     return {
         hasProperty: true as const,

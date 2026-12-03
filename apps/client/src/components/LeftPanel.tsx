@@ -6,7 +6,8 @@ import { offerToTrade } from '../lib/tradeOffer'
 import './LeftPanel.css'
 import EquipmentPanel, { type CombatProfile } from './EquipmentPanel'
 import ConfirmModal from './ConfirmModal'
-import { sortItems } from '../lib/itemSort'
+import { sortItems, filterActive, ITEM_KINDS, type ItemKind, type ItemSortMode } from '../lib/itemSort'
+import './PropertyStorage.css'
 import StatsTabs from './StatsTabs'
 import { useItemTooltip } from './ItemTooltip'
 import { announceHp, type Hp } from '../lib/combat'
@@ -83,23 +84,21 @@ interface LeftPanelProps {
   combat?: CombatProfile | null
 }
 
-type SortMode = 'category' | 'name' | 'quantity' | 'recent'
+type SortMode = ItemSortMode
 
 type SortDir = 'asc' | 'desc'
 
 export const SORT_OPTIONS: {
   mode: SortMode; label: string; asc: string; desc: string; defaultDir: SortDir
 }[] = [
-  { mode: 'category', label: 'Category', asc: 'Grouped by kind, A to Z', desc: 'Grouped by kind, Z to A', defaultDir: 'asc' },
+  { mode: 'category', label: 'Category', asc: 'Gear, tools, food, then materials', desc: 'Materials first, gear last', defaultDir: 'asc' },
   { mode: 'name', label: 'Name', asc: 'A to Z', desc: 'Z to A', defaultDir: 'asc' },
   { mode: 'quantity', label: 'Quantity', asc: 'Smallest stacks first', desc: 'Largest stacks first', defaultDir: 'desc' },
   { mode: 'recent', label: 'Recently gained', asc: 'Oldest first', desc: 'Newest first', defaultDir: 'desc' },
+  { mode: 'tier', label: 'Tier', asc: 'Lowest tier first', desc: 'Highest tier first', defaultDir: 'desc' },
+  { mode: 'value', label: 'Value', asc: 'Least valuable stacks first', desc: 'Most valuable stacks first', defaultDir: 'desc' },
 ]
 
-/** Display-only ordering (lib/itemSort.ts, shared with the storage grids). */
-function sortInventory(items: InventoryItem[], mode: SortMode, dir: SortDir, filter: string): InventoryItem[] {
-  return sortItems(items, mode, dir, filter)
-}
 
 export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpdate, onInventoryUpdate, onDropItem, dropMode, onToggleDropMode, dropAmount, onDropAmountChange, tradeMode, tradeId, storeMode, storeAmount, onStoreItem, onOpenManualItem, hp, talar, combat }: LeftPanelProps) {
   const [error, setError] = useState<string | null>(null)
@@ -137,6 +136,22 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
     return 'asc'
   })
   const [filterText, setFilterText] = useState('')
+  // A kind chip, and "Not yet given" (to any museum): filters beside the words
+  // (lib/itemSort.ts). Neither is remembered, like the words.
+  const [kindFilter, setKindFilter] = useState<ItemKind | null>(null)
+  const [notGiven, setNotGiven] = useState(false)
+  // Names of items a museum case wants that this player has not given. Read
+  // when the chip is first turned on, and again each time it is (a donation
+  // since then would otherwise still show).
+  const [wanted, setWanted] = useState<Set<string> | null>(null)
+  const toggleNotGiven = () => {
+    if (notGiven) { setNotGiven(false); return }
+    setNotGiven(true)
+    apiFetch<{ items: { item: string; given: boolean }[] }>('/api/museum/ledger')
+      .then(r => setWanted(new Set((r.items ?? []).filter(x => !x.given).map(x => x.item))))
+      .catch(() => { setNotGiven(false); setError('Could not read the museum ledger.') })
+  }
+  const clearFilters = () => { setFilterText(''); setKindFilter(null); setNotGiven(false) }
   const filterInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -203,12 +218,10 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
     return () => clearTimeout(t)
   }, [sortOpen])
 
-  const realItems = sortInventory(
-    inventoryData.filter(i => !i.synthetic),
-    sortMode,
-    sortDir,
-    filterText,
-  )
+  const packItems = inventoryData.filter(i => !i.synthetic)
+  const keepNotGiven = notGiven ? (i: { name: string }) => !!wanted?.has(i.name) : undefined
+  const realItems = sortItems(packItems, sortMode, sortDir, filterText, { kind: kindFilter, keep: keepNotGiven })
+  const filtering = filterActive(filterText, { kind: kindFilter, keep: keepNotGiven })
   // Pinned tiles ignore both sort and filter: they are not items.
   const pinnedItems = inventoryData.filter(i => i.synthetic)
   const INVENTORY_SLOTS = Math.max(16, realItems.length)
@@ -440,7 +453,14 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   return (
     <aside className="left-panel panel" ref={panelRef}>
 
-      {/* Inventory */}
+      {/* Inventory. While a filter is on, say so above the grid, or a
+          filtered pack reads as a nearly empty one. */}
+      {filtering && (
+        <p className="filter-showing pack-filter-showing">
+          Showing {realItems.length.toLocaleString()} of {packItems.length.toLocaleString()}
+          <button type="button" className="filter-clear" onClick={clearFilters}>Clear</button>
+        </p>
+      )}
       <div className={`inventory-grid panel-inset ${dropMode ? 'drop-mode-active' : ''} ${tradeMode ? 'trade-mode-active' : ''} ${storeMode ? 'store-mode-active' : ''}`}>        {Array.from({ length: INVENTORY_SLOTS }).map((_, i) => {
         const item = realItems[i]
         const qualityColor = item ? getQualityColor(item.quality) : null
@@ -569,11 +589,11 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
         </button>
         <div className="sort-control">
           <button
-            className={`drop-mode-btn ${sortOpen || filterText ? 'active' : ''}`}
+            className={`drop-mode-btn ${sortOpen || filtering ? 'active' : ''}`}
             onClick={() => { if (sortOpen) closeSort(); else setSortOpen(true) }}
             title="Sort and filter your pack"
           >
-            <UiIcon className="btn-icon" name="sort" fallback="⇅" /> Sort{filterText ? ` (${realItems.length})` : ''}
+            <UiIcon className="btn-icon" name="sort" fallback="⇅" /> Sort{filtering ? ` (${realItems.length})` : ''}
           </button>
 
           {sortOpen && (
@@ -591,9 +611,29 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                   className="sort-filter-input"
                   value={filterText}
                   onChange={e => setFilterText(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Escape') { setFilterText(''); closeSort() } }}
-                  placeholder="Filter by name…"
+                  onKeyDown={e => { if (e.key === 'Escape') { clearFilters(); closeSort() } }}
+                  placeholder="Filter, or t2 for a tier…"
                 />
+                <div className="kind-chips sort-kind-chips">
+                  {ITEM_KINDS.map(k => (
+                    <button
+                      key={k.kind}
+                      type="button"
+                      className={`kind-chip ${kindFilter === k.kind ? 'active' : ''}`}
+                      onClick={() => setKindFilter(kindFilter === k.kind ? null : k.kind)}
+                    >
+                      {k.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`kind-chip ${notGiven ? 'active' : ''}`}
+                    onClick={toggleNotGiven}
+                    title="Items a museum still wants from you"
+                  >
+                    Not yet given
+                  </button>
+                </div>
                 {SORT_OPTIONS.map(opt => {
                   const active = sortMode === opt.mode
                   const dir = active ? sortDir : opt.defaultDir
@@ -612,8 +652,8 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                     </button>
                   )
                 })}
-                {filterText && (
-                  <button className="sort-option clear" onClick={() => setFilterText('')}>
+                {filtering && (
+                  <button className="sort-option clear" onClick={clearFilters}>
                     Clear filter
                   </button>
                 )}

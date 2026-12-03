@@ -30,6 +30,16 @@
 - [Fix] **Opening things has its own place in the loot log.** Bird nests, mussels, and chests each get their own heading, such as **Opening Rusty Chests**, with everything that came out and the experience added up. They no longer land under fishing or woodcutting.
 - [UI] **The loot log is roomier**, and its totals fold away to a single line.
 
+## 🎒 Your Pack and Storage
+
+- [Feature] **Filter your pack by kind in one tap.** The Sort drawer has chips for **Gear**, **Tools**, **Food**, **Provisions**, **Materials**, and **Seeds**.
+- [Feature] **Not yet given.** A chip in the Sort drawer shows only what you carry that a museum still wants from you.
+- [Feature] **The filter takes several words**, all of which must match, so "lanai log" finds Lanai logs and nothing else. Type **t2** or **tier 2** to see one tier.
+- [Feature] **Two new sorts: Tier, and Value.** Value ranks each stack by what the whole stack is worth.
+- [UI] **Category sort puts things in a sensible order**: gear, tools, food, provisions, materials, then seeds, lowest tier first within each.
+- [UI] **A filtered pack says so.** "Showing 3 of 24" sits above the grid, with **Clear** beside it.
+- [UI] **Homestead, shop, and guild hall storage get the same chips, sorts, and searches.**
+
 ## 🌾 The Homestead
 
 - [Fix] **Gather All picks up pens it skipped.** Equip your feed pail partway through and the cows join the round.

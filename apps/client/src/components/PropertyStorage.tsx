@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { apiFetch } from '../lib/api'
 import { getItemIcon } from '../lib/items'
 import './PropertyStorage.css'
-import StoreSortBar from './StoreSortBar'
-import { sortItems, useStoreSort } from '../lib/itemSort'
+import StoreSortBar, { StoreNoMatch } from './StoreSortBar'
+import { sortStore, useStoreSort } from '../lib/itemSort'
 import { useItemTooltip } from './ItemTooltip'
 import ErrorLine from './ErrorLine'
 import { onSocket } from '../lib/socket'
@@ -183,11 +183,12 @@ export default function PropertyStorage({
             {full && <p className="store-note">The store is full, though existing stacks can still be topped up.</p>}
             <ErrorLine message={error} className="store-error" />
 
-            <StoreSortBar sort={sort} onChange={setSort} />
+            <StoreSortBar sort={sort} onChange={setSort} items={data.items} />
 
             <div className="store-grid panel-inset">
                 {data.items.length === 0 && <p className="store-empty">Nothing stored here yet.</p>}
-                {sortItems(data.items, sort.mode, sort.dir, sort.filter).map(item => (
+                <StoreNoMatch items={data.items} sort={sort} />
+                {sortStore(data.items, sort).map(item => (
                     <div
                         key={item.itemId}
                         className="inventory-slot occupied store-slot"
@@ -215,7 +216,8 @@ export default function PropertyStorage({
             <p className="store-section">Carrying</p>
             <div className="store-grid panel-inset">
                 {carried.length === 0 && <p className="store-empty">Your pack is empty.</p>}
-                {sortItems(carried, sort.mode, sort.dir, sort.filter).map(item => (
+                <StoreNoMatch items={carried} sort={sort} />
+                {sortStore(carried, sort).map(item => (
                     <div
                         key={item.item_id}
                         className="inventory-slot occupied store-slot"
