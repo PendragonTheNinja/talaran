@@ -23,6 +23,9 @@ interface Quest {
     objectives: QuestObjective[]
 }
 
+/** A tutor's task taken on today (server services/dailies.ts dailySummaries). */
+interface DailyNow { npc: string; place: string | null; skill: string; item: string; quantity: number; have: number }
+
 /** An errand under way (server services/errands.ts errandSummary). */
 interface ErrandNow {
     name: string; leg: number; legs: number
@@ -42,6 +45,7 @@ const TUTORIALS_KEY = 'talaran-quests-tutorials-open'
 export default function QuestsView() {
     const [quests, setQuests] = useState<Quest[]>([])
     const [errand, setErrand] = useState<ErrandNow | null>(null)
+    const [dailies, setDailies] = useState<DailyNow[]>([])
     const [loading, setLoading] = useState(true)
 
     const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -58,10 +62,11 @@ export default function QuestsView() {
     const [now, setNow] = useState(() => Date.now())
 
     const load = useCallback(() => {
-        apiFetch<{ quests: Quest[]; errand?: ErrandNow | null }>('/api/quests')
+        apiFetch<{ quests: Quest[]; errand?: ErrandNow | null; dailies?: DailyNow[] }>('/api/quests')
             .then(d => {
                 setQuests(d.quests || [])
                 setErrand(d.errand ?? null)
+                setDailies(d.dailies ?? [])
                 const at = Date.now()
                 setNow(at)
                 setDeadline(d.errand ? at + d.errand.secondsLeft * 1000 : null)
@@ -177,7 +182,22 @@ export default function QuestsView() {
                             </div>
                         </div>
                     )}
-                    {active.length === 0 && !errand
+                    {/* Tutors' tasks taken on today ("I'll be back with them"), until handed in or the day ends. */}
+                    {dailies.map(d => (
+                        <div key={d.npc} className="quest-card open">
+                            <div className="quest-card-head">
+                                <span className="quest-name gold-text">{d.npc}'s Task</span>
+                                <span className="quest-skill muted-text">Daily · {d.skill}</span>
+                            </div>
+                            <div className="quest-objectives">
+                                <div className="quest-objective">
+                                    <span>{d.have >= d.quantity ? '●' : '○'} Bring {d.item} ×{d.quantity.toLocaleString()} to {d.npc}{d.place ? ` in ${d.place}` : ''}</span>
+                                    <span className="quest-objective-progress muted-text">{Math.min(d.have, d.quantity).toLocaleString()} / {d.quantity.toLocaleString()}</span>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                    {active.length === 0 && !errand && dailies.length === 0
                         ? <p className="quests-empty muted-text">No active quests.</p>
                         : active.map(renderQuest)}
 

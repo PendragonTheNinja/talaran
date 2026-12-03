@@ -7,7 +7,7 @@ import { crierHasWordFor, CRIER_ROAMS_WITH } from '../services/crierPolls';
 import { checkQuestCompletion, questStartChoices, questXpAwards, objectiveMet, missingGift, questStartRefusal } from './quests';
 import { chestOffer, unlockChests } from '../services/chests';
 import { acceptErrand, deliverErrand, dropErrand, errandActions, errandTalk } from '../services/errands';
-import { dailyActions, dailyTalk, handInDaily, rareLine } from '../services/dailies';
+import { acceptDaily, dailyActions, dailyTalk, handInDaily, rareLine } from '../services/dailies';
 
 const router = Router();
 
@@ -216,6 +216,14 @@ router.post('/:id/interact', requireAuth, async (req: AuthRequest, res: Response
         // Geoffrey opens locks for a fee (services/chests.ts). The action was
         // checked above against what this NPC offers and where the player stands.
         // Errands (services/errands.ts): take one, hand one over, or give one up.
+        // "I'll be back with them": today's task waits in the Quests menu.
+        if (action === 'daily_accept') {
+            const done = await acceptDaily(playerId, npc);
+            if (!done.ok) { res.status(done.status).json({ error: done.error }); return; }
+            res.json({ success: true, action: 'close' });
+            return;
+        }
+
         if (action === 'daily_hand_in') {
             const done = await handInDaily(playerId, npc);
             if (!done.ok) { res.status(done.status).json({ error: done.error }); return; }

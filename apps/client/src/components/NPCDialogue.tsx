@@ -117,12 +117,19 @@ export default function NPCDialogue({ npcId, onClose, onInteraction, onOpen }: N
             }
             if (option.action) {
                 // Server action — interact then reload
-                const result = await apiFetch<{ rewards?: QuestRewards | null; message?: string; end?: boolean; options?: DialogueOption[] | null }>(
+                const result = await apiFetch<{ rewards?: QuestRewards | null; message?: string; end?: boolean; options?: DialogueOption[] | null; action?: string }>(
                     `/api/npcs/${npcId}/interact`,
                     { method: 'POST', body: JSON.stringify({ action: option.action }) },
                 )
                 setSaid(result?.message ?? null)
                 onInteraction?.()
+
+                // Done with the talk (a tutor's task taken on for the day):
+                // nothing more to say, so the window closes.
+                if (result?.action === 'close') {
+                    onClose()
+                    return
+                }
 
                 // Finishing a quest ends the conversation. The rewards were
                 // already shown alongside the farewell, so there is nothing

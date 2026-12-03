@@ -10,6 +10,7 @@ import { addItemToInventoryWithin, recordItemFirst, takeItemsWithin } from '../s
 import { pushToPlayer } from '../lib/realtime';
 import { afterCommit } from '../lib/afterCommit';
 import { errandSummary } from '../services/errands';
+import { dailySummaries } from '../services/dailies';
 
 const router = Router();
 
@@ -46,7 +47,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
         });
 
         // An errand under way (the Friddiks) shows beside the quests, though it is not one.
-        res.json({ quests: result, errand: await errandSummary(playerId) });
+        res.json({ quests: result, errand: await errandSummary(playerId), dailies: await dailySummaries(playerId) });
     } catch (err) {
         logger.error(`Get quests error: ${err}`);
         res.status(500).json({ error: 'Server error' });

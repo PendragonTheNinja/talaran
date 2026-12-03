@@ -114,6 +114,7 @@ export async function dailyTalk(playerId: number, npc: any): Promise<DailyTalk |
     if (!task) return aside.length ? { lines: aside, options: [{ label: 'Leave', next_stage: null, action: 'close' }] } : null;
     const have = await held(db, playerId, task.item_name);
     const tool = todaysTool(npc, await levelIn(db, playerId, npc.daily_skill), `${playerId}:${day}:${npc.name}`);
+    const taken = await db('player_daily_accepts').where({ player_id: playerId, npc_name: npc.name, day }).first('task_id');
     return {
         lines: [...aside, ...fill(task.ask, task),
             `(Today: ${task.item_name} ×${task.quantity.toLocaleString('en-US')}. You have ${have.toLocaleString('en-US')}. Pays ${npc.daily_skill} experience, gold${tool ? `, and ${withArticle(tool)}` : ''}.)`],
@@ -122,7 +123,10 @@ export async function dailyTalk(playerId: number, npc: any): Promise<DailyTalk |
             // over, or say it is coming.
             have >= task.quantity
                 ? { label: `Hand over ${task.item_name} ×${task.quantity.toLocaleString('en-US')}`, next_stage: null, action: 'daily_hand_in' }
-                : { label: '"I\'ll be back with them."', next_stage: null, action: 'close' },
+                // Taken on for the day: it waits in the Quests menu (forum, 2026-12-02).
+                : taken
+                    ? { label: '"I\'m still working on it."', next_stage: null, action: 'close' }
+                    : { label: '"I\'ll be back with them."', next_stage: null, action: 'daily_accept' },
             { label: 'Leave', next_stage: null, action: 'close' },
         ],
     };
@@ -134,7 +138,42 @@ export async function dailyActions(playerId: number, npc: any): Promise<string[]
     const day = gameDayKey();
     if (await db('player_daily_tasks').where({ player_id: playerId, npc_name: npc.name, day }).first('task_id')) return [];
     const task = await todaysTask(db, playerId, npc, day);
-    return task && (await held(db, playerId, task.item_name)) >= task.quantity ? ['daily_hand_in'] : [];
+    if (!task) return [];
+    return (await held(db, playerId, task.item_name)) >= task.quantity ? ['daily_hand_in'] : ['daily_accept'];
+}
+
+/** Take today's task on: it waits in the Quests menu until handed in or the day ends. */
+export async function acceptDaily(playerId: number, npc: any): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
+    if (!npc.daily_skill || !(await lessonDone(db, playerId, npc))) return { ok: false, error: `${npc.name} has nothing for you.`, status: 400 };
+    const day = gameDayKey();
+    const task = await todaysTask(db, playerId, npc, day);
+    if (!task) return { ok: false, error: `${npc.name} has nothing for you today.`, status: 400 };
+    await db('player_daily_accepts').insert({ player_id: playerId, npc_name: npc.name, day, task_id: task.id })
+        .onConflict(['player_id', 'npc_name', 'day']).ignore();
+    return { ok: true };
+}
+
+export interface DailySummary { npc: string; place: string | null; skill: string; item: string; quantity: number; have: number }
+
+/** Today's tasks taken on and not yet handed in, for the Quests menu (routes/quests.ts). */
+export async function dailySummaries(playerId: number): Promise<DailySummary[]> {
+    const day = gameDayKey();
+    const rows = await db('player_daily_accepts as a')
+        .leftJoin('player_daily_tasks as d', function () {
+            this.on('d.player_id', 'a.player_id').andOn('d.npc_name', 'a.npc_name').andOn('d.day', 'a.day');
+        })
+        .where({ 'a.player_id': playerId, 'a.day': day }).whereNull('d.task_id')
+        .orderBy('a.accepted_at').select('a.npc_name');
+    const out: DailySummary[] = [];
+    for (const r of rows) {
+        const npc = await db('npcs as n').leftJoin('locations as l', 'l.id', 'n.location_id').where('n.name', r.npc_name)
+            .first('n.*', 'l.name as place');
+        if (!npc?.daily_skill) continue;
+        const task = await todaysTask(db, playerId, npc, day);
+        if (!task) continue;
+        out.push({ npc: npc.name, place: npc.place ?? null, skill: npc.daily_skill, item: task.item_name, quantity: task.quantity, have: await held(db, playerId, task.item_name) });
+    }
+    return out;
 }
 
 /** Hand today's task in: the goods taken, the skill and the gold paid, once a day. */
