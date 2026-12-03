@@ -18,6 +18,7 @@ import CountdownBar from './components/CountdownBar'
 import StaffOnlyNotice from './components/StaffOnlyNotice'
 import StaffAlertToast from './components/StaffAlertToast'
 import type { CombatProfile } from './components/EquipmentPanel'
+import { tellPlayer } from './lib/confirm'
 
 // Loaded when first shown, not with the landing page (audit 2026-11-09, D2):
 // the build was one 1.1 MB script, so a visitor reading the home page
@@ -230,8 +231,8 @@ function App() {
       })
       // The emailed link was opened, here or on another device: the banner goes.
       socket.on('email_verified', () => { loadPlayerData() })
-      socket.on('force_logout', (data: { message: string }) => {
-        alert(data.message)
+      socket.on('force_logout', async (data: { message: string }) => {
+        await tellPlayer(data.message, { title: 'Signed out' })
         handleLogout()
       })
       socket.on('server_announcement', (data: { message: string }) => {

@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api'
 import ErrorLine from './ErrorLine'
 import { describeAction, type StaffAction } from '../lib/staffActions'
 import './AdminAntiCheat.css'
+import { askConfirm } from '../lib/confirm'
 
 // Admin > Staff (server routes/adminStaff.ts; Nathan, 2026-11-30): alerts,
 // reports, the staff log, the item census, server health, and staff-only
@@ -260,7 +261,7 @@ function Server() {
         apiFetch<ServerState>('/api/admin/staff/staff-only').then(s => { setState(s); setMessage(s.message); setCap(String(s.guestCap)) }).catch(e => setError(e.message))
     }, [])
     const set = async (on: boolean) => {
-        if (on && !window.confirm('Close the game to everyone but staff? Players online are let go at once.')) return
+        if (on && !(await askConfirm('Close the game to everyone but staff? Players online are let go at once.'))) return
         try {
             const next = await apiFetch<{ on: boolean; message: string }>('/api/admin/staff/staff-only', { method: 'POST', body: JSON.stringify({ on, message }) })
             setState(st => st ? { ...st, ...next } : st)

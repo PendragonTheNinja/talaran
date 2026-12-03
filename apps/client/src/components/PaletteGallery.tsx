@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api'
 import { applyPaletteTokens, type PaletteTokens } from '../lib/palette'
 import { applyPalette, initTheme, saveTheme } from '../lib/theme'
 import './PaletteGallery.css'
+import { tellPlayer } from '../lib/confirm'
 
 export interface SharedPalette {
     id: number
@@ -71,7 +72,7 @@ export default function PaletteGallery({ playerId, hasPerk, activeTheme, onAppli
                 body: JSON.stringify({ name: `${p.name} (copy)`.slice(0, 40), tokens: p.tokens }),
             })
             onError?.(null)
-            window.alert(`Copied "${p.name}" into your palettes — find it under Custom Palettes to make it yours.`)
+            await tellPlayer(`Copied "${p.name}" into your palettes. Find it under Custom Palettes to make it yours.`)
         } catch (err: any) {
             onError?.(err.message || 'Could not copy that palette.')
         }

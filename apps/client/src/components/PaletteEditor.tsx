@@ -7,6 +7,7 @@ import {
 } from '../lib/palette'
 import { applyPalette, initTheme, saveTheme, DEFAULT_THEME } from '../lib/theme'
 import './PaletteEditor.css'
+import { askConfirm } from '../lib/confirm'
 
 interface SavedPalette {
     id: number
@@ -127,7 +128,7 @@ export default function PaletteEditor({ hasPerk, perkPrice, onPurchasePerk, acti
     }
 
     const remove = async (p: SavedPalette) => {
-        if (!window.confirm(`Delete "${p.name}"? This cannot be undone.`)) return
+        if (!(await askConfirm(`Delete "${p.name}"? This cannot be undone.`, { confirmLabel: 'Delete' }))) return
         try {
             await apiFetch(`/api/palettes/${p.id}`, { method: 'DELETE' })
             if (activeTheme === `palette:${p.id}`) { initTheme(); onApplied(DEFAULT_THEME) }

@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api'
 import AdminContentCreate from './AdminContentCreate'
 import AdminItemUsage from './AdminItemUsage'
 import ErrorLine from './ErrorLine'
+import { askConfirm } from '../lib/confirm'
 
 interface ContentTable {
     name: string
@@ -274,13 +275,13 @@ export default function AdminContentBrowser() {
         const scary = data.table === 'skills'
             ? `\n\nThis is the skills table — flipping ${column} changes what every player sees the moment you confirm.`
             : ' This is live immediately.'
-        if (!window.confirm(`Set ${column} to ${!current} on ${data.table} #${rowId}?${scary}`)) return
+        if (!(await askConfirm(`Set ${column} to ${!current} on ${data.table} #${rowId}?${scary}`))) return
         await patchCell(rowId, column, !current)
     }
 
     const revertChange = async (change: ContentChange) => {
         const truncate = (v: string | null) => v === null ? '—' : v.length > 80 ? v.slice(0, 77) + '...' : v
-        if (!window.confirm(`Revert ${change.table_name} #${change.row_key ?? change.row_id} ${change.column_name}:\n${truncate(change.new_value)}\n→\n${truncate(change.old_value)}`)) return
+        if (!(await askConfirm(`Revert ${change.table_name} #${change.row_key ?? change.row_id} ${change.column_name}:\n${truncate(change.new_value)}\n→\n${truncate(change.old_value)}`))) return
         try {
             await apiFetch(`/api/admin/content/changes/${change.id}/revert`, { method: 'POST' })
             setError(null)

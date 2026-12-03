@@ -11,6 +11,7 @@ import { initChatSize } from './lib/chatSize'
 import { watchPopupExits } from './lib/popupMotion'
 import ErrorBoundary from './components/ErrorBoundary'
 import { watchWindowErrors } from './lib/clientErrors'
+import ConfirmHost from './components/ConfirmHost'
 
 initTheme()
 initChatSize()
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <ErrorBoundary where="page" variant="page">
         <App />
+        <ConfirmHost />
       </ErrorBoundary>
     </BrowserRouter>
   </StrictMode>,

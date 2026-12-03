@@ -1,0 +1,22 @@
+/* Above every panel and pop-out (lib/confirm.ts). The host itself has no
+   size, so it never catches a click; its overlay covers the screen. */
+.confirm-host {
+    position: fixed;
+    z-index: 9000;
+}
+
+/* Its own overlay layout, so a box shown before GameLayout.css loads (or on a
+   page without it) still covers and centres. */
+.confirm-host .modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.confirm-host .confirm-message {
+    white-space: pre-line;
+    max-width: 480px;
+}

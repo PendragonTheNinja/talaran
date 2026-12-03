@@ -11,6 +11,7 @@ import DockableWindow from './DockableWindow'
 import { useDraft } from '../lib/drafts'
 import { TEXT_LIMITS } from '../lib/textLimits'
 import ErrorLine from './ErrorLine'
+import { askConfirm } from '../lib/confirm'
 
 interface NewsPost {
     id: number
@@ -139,7 +140,7 @@ export default function NewsPanel({ onClose, isAdmin, onViewThread, closing }: N
     }
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Delete this news post?')) return
+        if (!(await askConfirm('Delete this news post?', { confirmLabel: 'Delete' }))) return
         try {
             await apiFetch(`/api/news/${id}`, { method: 'DELETE' })
             await loadNews()

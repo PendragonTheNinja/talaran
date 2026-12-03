@@ -3,6 +3,7 @@ import { apiFetch, apiUrl } from '../lib/api'
 import { getItemIcon } from '../lib/items'
 import './AdminCrier.css'
 import ErrorLine from './ErrorLine'
+import { askConfirm } from '../lib/confirm'
 
 /**
  * The admin panel's Polls tab (server services/crierPolls.ts): write the Town
@@ -248,13 +249,13 @@ export default function AdminCrier() {
                             <button className="btn btn-gold" onClick={() => act(`/api/admin/crier/polls/${p.id}/open`, 'POST', {}, `"${p.title}" is open.`)}>Open now</button>
                         )}
                         {p.status === 'open' && (
-                            <button className="btn" onClick={() => { if (confirm(`Close "${p.title}" now? Nobody can answer it after this.`)) act(`/api/admin/crier/polls/${p.id}/close`, 'POST', undefined, `"${p.title}" is closed.`) }}>Close now</button>
+                            <button className="btn" onClick={async () => { if (await askConfirm(`Close "${p.title}" now? Nobody can answer it after this.`, { confirmLabel: 'Close it' })) act(`/api/admin/crier/polls/${p.id}/close`, 'POST', undefined, `"${p.title}" is closed.`) }}>Close now</button>
                         )}
                         {(p.status === 'open' || p.status === 'scheduled') && (
                             <ClosingTime onSet={iso => act(`/api/admin/crier/polls/${p.id}/closing-time`, 'POST', { closesAt: iso }, 'Closing time changed.')} />
                         )}
                         {p.responses === 0 && (
-                            <button className="btn crier-admin-danger" onClick={() => { if (confirm(`Delete "${p.title}"?`)) act(`/api/admin/crier/polls/${p.id}`, 'DELETE', undefined, 'Deleted.') }}>Delete</button>
+                            <button className="btn crier-admin-danger" onClick={async () => { if (await askConfirm(`Delete "${p.title}"?`, { confirmLabel: 'Delete' })) act(`/api/admin/crier/polls/${p.id}`, 'DELETE', undefined, 'Deleted.') }}>Delete</button>
                         )}
                     </div>
                 </div>

@@ -4,6 +4,7 @@ import { getItemIcon } from '../lib/items'
 import './LoadoutsModal.css'
 import { backdropClose } from '../lib/backdrop'
 import ErrorLine from './ErrorLine'
+import { askConfirm } from '../lib/confirm'
 
 /**
  * Named loadouts (server services/loadouts.ts): save what you wear now, put a
@@ -62,8 +63,8 @@ export default function LoadoutsModal({ onClose, onChanged }: { onClose: () => v
         setRenaming(null)
     })
 
-    const remove = (l: Loadout) => {
-        if (!confirm(`Delete the loadout "${l.name}"?`)) return
+    const remove = async (l: Loadout) => {
+        if (!(await askConfirm(`Delete the loadout "${l.name}"?`, { confirmLabel: 'Delete' }))) return
         run(l.id, async () => {
             const d = await apiFetch<{ loadouts: Loadout[] }>(`/api/equipment/loadouts/${l.id}`, { method: 'DELETE' })
             setLoadouts(d.loadouts)

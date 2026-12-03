@@ -5,6 +5,7 @@ import { loadManifest, loadShippedPage, type ManualManifest } from '../lib/manua
 import { createZip } from '../lib/zip'
 import './Manual.css'
 import ErrorLine from './ErrorLine'
+import { askConfirm } from '../lib/confirm'
 
 // Live manual editing (docs/manual-spec.md §2).
 //
@@ -102,15 +103,15 @@ export default function AdminManualEditor() {
     }
 
     /** Confirms before throwing away edits. Used by every navigation away. */
-    const leaveGuard = (): boolean => {
+    const leaveGuard = async (): Promise<boolean> => {
         if (!dirty) return true
-        return window.confirm('You have unsaved changes to this page. Discard them?')
+        return askConfirm('You have unsaved changes to this page. Discard them?', { confirmLabel: 'Discard' })
     }
 
     const openPage = async (section: string, slug: string) => {
         // The page already open: just show it again, unsaved work and all.
         if (draft.section === section && draft.slug === slug) { setPaneOpen(true); return }
-        if (!leaveGuard()) return
+        if (!(await leaveGuard())) return
         setPaneOpen(true)
         setError(null)
         setMessage(null)
@@ -187,7 +188,7 @@ export default function AdminManualEditor() {
             ? `Discard your edits to ${draft.section}/${draft.slug} and restore the version shipped with the game?`
             : `${draft.section}/${draft.slug} has no file behind it. Reverting DELETES this page entirely. Continue?`
 
-        if (!window.confirm(warning)) return
+        if (!(await askConfirm(warning))) return
 
         setBusy(true)
         setError(null)
@@ -283,8 +284,8 @@ export default function AdminManualEditor() {
         }
     }
 
-    const startNew = () => {
-        if (!leaveGuard()) return
+    const startNew = async () => {
+        if (!(await leaveGuard())) return
         setPaneOpen(true)
         const blank = { ...EMPTY, section: manifest?.sections[0]?.key || '' }
         setDraft(blank)

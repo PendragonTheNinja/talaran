@@ -10,6 +10,7 @@ import './GuildForum.css'
 import { TEXT_LIMITS } from '../lib/textLimits'
 import { useDraft } from '../lib/drafts'
 import ErrorLine from './ErrorLine'
+import { askConfirm } from '../lib/confirm'
 
 // The guild's own forum, shown inside the guild page.
 //
@@ -328,7 +329,7 @@ function ThreadView({ threadId, onBack }: { threadId: number; onBack: () => void
     }
 
     const removePost = async (id: number) => {
-        if (!window.confirm('Delete this post?')) return
+        if (!(await askConfirm('Delete this post?', { confirmLabel: 'Delete' }))) return
         try {
             await apiFetch(`/api/guilds/forum/posts/${id}`, { method: 'DELETE' })
             await load()
@@ -552,7 +553,7 @@ function ManageBoards({
     }
 
     const remove = async (cat: Category) => {
-        if (!window.confirm(`Delete "${cat.name}" and every thread in it? This cannot be undone.`)) return
+        if (!(await askConfirm(`Delete "${cat.name}" and every thread in it? This cannot be undone.`, { confirmLabel: 'Delete' }))) return
         try {
             await apiFetch(`/api/guilds/forum/categories/${cat.id}`, { method: 'DELETE' })
             onChanged()
