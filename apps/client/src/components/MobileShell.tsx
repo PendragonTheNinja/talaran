@@ -3,6 +3,7 @@ import ZoomableMap from './ZoomableMap'
 import GameClock from './GameClock'
 import './MobileShell.css'
 import { CHAT_UNSEEN_EVENT, CHAT_SHOWN_EVENT, CHAT_OPEN_EVENT } from './ChatPanel'
+import { PACK_OPEN_EVENT } from '../lib/tradeOffer'
 import { backdropClose } from '../lib/backdrop'
 
 type MobileView = 'action' | 'inventory' | 'skills' | 'chat' | 'map'
@@ -71,6 +72,12 @@ export default function MobileShell({ menuItems, actionScene, locationPanel, inv
         const onOpen = () => openView('chat')
         window.addEventListener(CHAT_OPEN_EVENT, onOpen)
         return () => window.removeEventListener(CHAT_OPEN_EVENT, onOpen)
+    })
+    // The trade window's "Add from your pack" wants the pack in front (TradeWindow.tsx).
+    useEffect(() => {
+        const onPack = () => openView('inventory')
+        window.addEventListener(PACK_OPEN_EVENT, onPack)
+        return () => window.removeEventListener(PACK_OPEN_EVENT, onPack)
     })
 
     const lastFocus = useRef(focusAction)

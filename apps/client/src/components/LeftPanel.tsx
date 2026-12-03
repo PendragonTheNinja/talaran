@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useIsMobile } from '../lib/useIsMobile'
 import { getItemIcon, getQualityColor } from '../lib/items'
 import { apiFetch } from '../lib/api'
+import { offerToTrade } from '../lib/tradeOffer'
 import './LeftPanel.css'
 import EquipmentPanel, { type CombatProfile } from './EquipmentPanel'
 import ConfirmModal from './ConfirmModal'
@@ -110,9 +111,6 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   // Set when a log is clicked with a tinderbox in hand.
   const [confirmFire, setConfirmFire] = useState<{ item: string; cost: number } | null>(null)
   const [dropQuantity, setDropQuantity] = useState(1)
-  const [tradeAmount, setTradeAmount] = useState(1)
-  // Offer whole stacks: one tap puts all of an item in the trade.
-  const [tradeAll, setTradeAll] = useState(false)
   const [showDropQuantity, setShowDropQuantity] = useState(false)
 
   // Synthetic tiles (open liquid containers) are not inventory rows and are
@@ -460,11 +458,9 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
               // up as the tile simply not responding.
               if (item?.synthetic) return
               if (tradeMode && tradeId) {
-                const qty = tradeAll ? item.quantity : Math.min(tradeAmount, item.quantity)
-                apiFetch('/api/trades/offer/item', {
-                  method: 'POST',
-                  body: JSON.stringify({ tradeId, itemId: item.item_id, quantity: qty }),
-                }).catch(err => console.error(err))
+                // At the trade window's Offer amount; a refusal shows in that
+                // window (lib/tradeOffer.ts).
+                void offerToTrade(tradeId, item)
                 return
               }
               if (storeMode && onStoreItem) {
@@ -637,31 +633,8 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
           />
         )}
 
-        {/* Trading: how much one tap offers, beside the pack (it sat at the
-            foot of the column, out of sight; forum, 2026-11-05). */}
-        {tradeMode && (
-          <label className="drop-amount-label" title="How many each tap puts in the trade">
-            Offer
-            <input
-              type="number"
-              min={1}
-              value={tradeAll ? '' : tradeAmount}
-              placeholder={tradeAll ? 'all' : undefined}
-              disabled={tradeAll}
-              onChange={e => setTradeAmount(Math.max(1, parseInt(e.target.value) || 1))}
-              className="context-menu-qty-input"
-              style={{ width: '52px' }}
-            />
-            <button
-              type="button"
-              className={`drop-mode-btn ${tradeAll ? 'active' : ''}`}
-              onClick={() => setTradeAll(a => !a)}
-              title="Offer the whole stack with one tap"
-            >
-              All
-            </button>
-          </label>
-        )}
+        {/* Trading: how much one tap offers lives in the trade window now
+            (TradeWindow.tsx, lib/tradeOffer.ts; Nathan, 2026-12-03). */}
 
         {dropMode && (
           <label className="drop-amount-label">
@@ -854,10 +827,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                   )}
                   <button className="context-menu-item confirm" onClick={() => {
                     if (contextMenu?.mode === 'trade' && tradeId) {
-                      apiFetch('/api/trades/offer/item', {
-                        method: 'POST',
-                        body: JSON.stringify({ tradeId, itemId: contextMenu.item.item_id, quantity: dropQuantity }),
-                      }).catch(err => console.error(err))
+                      void offerToTrade(tradeId, contextMenu.item, dropQuantity)
                     } else {
                       onDropItem(contextMenu!.item.item_id, dropQuantity)
                     }
