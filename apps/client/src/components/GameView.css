@@ -311,7 +311,8 @@
     background: none;
     border: none;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-family: var(--font-body);
+    font-size: 14px;
     text-decoration: underline;
     cursor: pointer;
 }
@@ -319,6 +320,15 @@
 .bot-check-question {
   font-size: 18px;
   text-align: center;
+}
+
+.bot-check-lore {
+  margin: -4px 0 0;
+  max-width: 320px;
+  text-align: center;
+  font-style: italic;
+  color: var(--color-text-base);
+  line-height: 1.4;
 }
 
 .bot-check-input-row {

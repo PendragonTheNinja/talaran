@@ -2679,7 +2679,10 @@ export default function GameView({
       {botCheckPending && (
         <div className="botcheck-overlay">
           <div className="bot-check">
-            <p className="bot-check-question gold-text">Bot Check: what does the sum come to?</p>
+            {/* In the world's own words, beside the hourglass that calls it
+                (forum, 2026-12-02); still plain about what to do. */}
+            <p className="bot-check-question gold-text">The Hourglass Stops</p>
+            <p className="bot-check-lore">The sand will not run again until one of flesh and blood answers. What does the sum come to?</p>
             {botCheckImage && <img className="bot-check-image" src={botCheckImage} alt="A sum to work out" draggable={false} />}
             <button className="bot-check-redraw" onClick={async () => {
               // Hard to read? A fresh picture (server routes/actions.ts, bot-check/new).
@@ -2687,7 +2690,7 @@ export default function GameView({
                 const r = await apiFetch<{ image?: string }>('/api/actions/bot-check/new', { method: 'POST' })
                 if (r.image) { setBotCheckImage(r.image); setBotCheckAnswer('') }
               } catch { /* the old picture stays */ }
-            }}>Can't read it? New sum</button>
+            }}>Can't read it? Another sum</button>
             <div className="bot-check-input-row">
               <input
                 className="chat-input"
