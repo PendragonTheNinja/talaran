@@ -53,6 +53,7 @@
 ## 🧰 Smaller Things
 
 - [Fix] **A result you missed while the game was in the background now shows when you come back**, instead of the timer sitting at zero.
+- [Feature] **The Manual's item list knows what you have given to a museum.** Logged in, everything you have given has a gold ring and a **Given** mark, and **Not yet given** lists only what is left, museum by museum.
 - [Fix] **Islet finds count in the Records.** Artefacts, young animals, flowers, nests, chests dug up, and what washes up on the tideline were never written down as anyone's first. They are now, and the first in Talaran to find one is announced. Artefacts already found have been added, under whoever found each one first.
 - [Fix] **The ferry's arrival no longer shows "+0 Wayfaring".** A passenger learns nothing of the sea; a boat of your own teaches you Wayfaring.
 - [UI] **The museum's Patrons' Plaque is a brass plate in the museum's header**, no longer a tab you might take for an exhibit to fill.

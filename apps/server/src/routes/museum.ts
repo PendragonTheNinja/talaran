@@ -3,7 +3,7 @@ import { Router, Response } from 'express';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { logger } from '../lib/logger';
 import { failureStatus } from '../lib/serviceResult';
-import { museumHere, museumState, donate } from '../services/museum';
+import { museumHere, museumState, donate, museumLedger } from '../services/museum';
 
 // Island Museums (docs/WORLD-EVENTS-AND-MUSEUMS.md, Part 2). The work, and the
 // presence check on donating, is in services/museum.ts.
@@ -23,6 +23,16 @@ router.post('/donate', requireAuth, async (req: AuthRequest, res: Response) => {
     const result = await donate(req.player!.playerId, req.body?.caseId);
     if ('error' in result) res.status(failureStatus(result.error)).json(result);
     else res.json(result);
+});
+
+// What this player has given, item by item, for the Manual's item index.
+router.get('/ledger', requireAuth, async (req: AuthRequest, res: Response) => {
+    try {
+        res.json({ items: await museumLedger(req.player!.playerId) });
+    } catch (err) {
+        logger.error(`Museum ledger error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
 });
 
 // One museum, as this player sees it. Registered last: /:id matches anything.

@@ -133,6 +133,68 @@
     padding: var(--space-md, 12px) 0;
 }
 
+/* ── Museums: what the reader has given (logged in only) ── */
+
+.mindex-museum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: -6px 0 var(--space-lg, 16px);
+}
+
+.mindex-museum-label {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-dim, #6b5a3e);
+    margin-right: 4px;
+}
+
+.mindex-chip {
+    background: var(--color-bg-deep, #13100c);
+    border: 1px solid var(--color-border-mid, #4a3a26);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--color-text-base, #c8a96e);
+    cursor: pointer;
+}
+
+.mindex-chip:hover, .mindex-chip.on {
+    border-color: var(--color-border-gold, #6b5030);
+    color: var(--color-gold-bright, #e8b84b);
+}
+
+.mindex-chip.on { background: var(--color-bg-panel, #2a2118); }
+
+.mindex-chip-n {
+    font-family: var(--font-num);
+    color: var(--color-text-muted, #9a8060);
+    margin-left: 2px;
+}
+
+.mindex-group-note {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--font-body);
+    color: var(--color-text-dim, #6b5a3e);
+}
+
+.mindex-item.given .mindex-icon {
+    box-shadow: 0 0 0 1.5px var(--color-gold, #c8922a), 0 0 6px rgba(232, 184, 75, 0.35);
+}
+
+.mindex-given {
+    font-family: var(--font-heading);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--color-gold, #c8922a);
+    white-space: nowrap;
+}
+
 @media (max-width: 680px) {
     .mindex-list {
         grid-template-columns: 1fr;

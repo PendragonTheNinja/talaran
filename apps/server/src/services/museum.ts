@@ -55,6 +55,25 @@ function firstDonations() {
         .select('case_id', 'player_id', 'donated_at');
 }
 
+/**
+ * Every item a museum takes (it has a case), its museum, and whether this
+ * player has given it: the Manual's item index marks what is given and can
+ * list only what is not (Bubbleman, forum 2026-11-30). Names only: the index
+ * already lists every item by name, so this tells nothing the museum hides.
+ */
+export async function museumLedger(playerId: number): Promise<{ item: string; museum: string; given: boolean }[]> {
+    const rows = await db('museum_cases as c')
+        .join('items as i', 'i.id', 'c.item_id')
+        .join('museum_exhibits as e', 'e.id', 'c.exhibit_id')
+        .join('museums as m', 'm.id', 'e.museum_id')
+        .leftJoin('museum_donations as d', function () {
+            this.on('d.case_id', '=', 'c.id').andOn('d.player_id', '=', db.raw('?', [playerId]));
+        })
+        .where('i.is_active', true)
+        .select('i.name as item', 'm.name as museum', db.raw('(d.id IS NOT NULL) as given'));
+    return rows.map((r: any) => ({ item: r.item, museum: r.museum, given: !!r.given }));
+}
+
 /** The museum whose building the player stands in, if any. */
 export async function museumHere(playerId: number): Promise<{ id: number; name: string } | null> {
     const player = await db('players').where({ id: playerId }).select('current_location_id').first();
