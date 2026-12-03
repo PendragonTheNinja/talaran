@@ -221,3 +221,11 @@
   margin-left: 2px;
   vertical-align: middle;
 }
+/* A line that says the reader's name (lib/chatMention.ts): a gilt bar and a
+   faint wash in the theme's own gold, so it reads in every theme. */
+.chat-message.chat-mention {
+    background: color-mix(in srgb, var(--color-gold) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--color-gold);
+    padding-left: 6px;
+    border-radius: 2px;
+}

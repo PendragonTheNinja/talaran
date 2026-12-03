@@ -21,6 +21,7 @@ import ChatMessageLine from './ChatMessageLine'
 import BellSetting from './BellSetting'
 import NotificationSetting from './NotificationSetting'
 import IgnoreListSetting from './IgnoreListSetting'
+import { useHighlightName, setHighlightName } from '../lib/chatMention'
 import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../lib/chatSize'
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
@@ -38,6 +39,7 @@ interface SettingsPanelProps {
 export default function SettingsPanel({ onClose, closing, initialTab }: SettingsPanelProps) {
     // GameLayout remounts the panel (key) when it is asked to open at a tab.
     const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'account')
+    const highlightName = useHighlightName()
     const [error, setError] = useState<string | null>(null)
     const [success, setSuccess] = useState<string | null>(null)
 
@@ -420,6 +422,19 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                                 </button>
                             </div>
                         ))}
+
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Mark My Name</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>A line that says your name is marked in gold. The bell can ring for it too: choose "Someone says your name" in the bell's list. Saved on this device only.</span>
+                            </div>
+                            <button
+                                className={`settings-toggle-btn ${highlightName ? 'active' : 'muted'}`}
+                                onClick={() => setHighlightName(!highlightName)}
+                            >
+                                {highlightName ? 'On' : 'Off'}
+                            </button>
+                        </div>
 
                         <h4 className="settings-section-title settings-section-gap">Opening Channel</h4>
                         <p className="muted-text" style={{ fontSize: '14px', marginBottom: '12px' }}>

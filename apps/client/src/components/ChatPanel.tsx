@@ -9,6 +9,8 @@ import ChatHistoryPanel from './ChatHistoryPanel'
 import { RulesModal } from './RulesPage'
 import ChatEmojiPicker from './ChatEmojiPicker'
 import { useIgnores, loadIgnores } from '../lib/ignores'
+import { mentions, useHighlightName } from '../lib/chatMention'
+import { ringFor } from '../lib/bell'
 
 interface ChatPanelProps {
   onOpenForum?: (threadId: number) => void
@@ -83,6 +85,10 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
   const sendingRef = useRef(false)
   const [mutedChannels, setMutedChannels] = useState<string[]>([])
   const ignored = useIgnores()
+  const highlightOn = useHighlightName()
+  /** A line from another player that says the reader's name (lib/chatMention.ts). Never a whisper: those are always to you. */
+  const saysName = (m: ChatMessage, self: string | undefined) => !!m.playerId && m.channel !== 'whisper'
+    && m.playerName !== self && mentions(m.message, self)
   useEffect(() => { loadIgnores() }, [])
   const ignoredRef = useRef(ignored.ids)
   useEffect(() => { ignoredRef.current = ignored.ids }, [ignored])
@@ -292,6 +298,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           rawTimestamp: data.sentAt ? new Date(data.sentAt).getTime() : Date.now(),
         }
         addMessages([msg], true)
+        if (!mutedRef.current.includes(msg.channel) && !(msg.playerId && ignoredRef.current.has(msg.playerId)) && saysName(msg, selfRef.current)) ringFor('mentioned')
       }
 
       socket.on('chat_world', handleMessage)
@@ -321,6 +328,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           emotes: data.emotes ?? null,
         }
         addMessages([msg], true)
+        ringFor('whisper')
         // Ready to reply, but only into an empty box (or one holding nothing
         // but a whisper prefix). It used to overwrite the box, so a whisper
         // arriving mid-sentence threw the sentence away.
@@ -515,6 +523,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
               msg={msg}
               onOpenForum={onOpenForum}
               onPlayerClick={handlePlayerClick}
+              mention={highlightOn && saysName(msg, selfName)}
             />
           ))
         )}

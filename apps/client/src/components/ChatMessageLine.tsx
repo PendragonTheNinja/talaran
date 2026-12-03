@@ -127,9 +127,12 @@ interface ChatMessageLineProps {
     onOpenForum?: (threadId: number) => void
     /** Omitted in history, where there is no input box to type a reply into. */
     onPlayerClick?: (playerName: string) => void
+    /** The line says the reader's name (lib/chatMention.ts). */
+    mention?: boolean
 }
 
-export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick }: ChatMessageLineProps) {
+export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick, mention }: ChatMessageLineProps) {
+    const lineClass = `chat-message${mention ? ' chat-mention' : ''}`
     // Wenna's midnight line: `__CHRONICLE__<day>__<text>` opens that page of
     // the book (services/chronicleComposer.ts, GameLayout.tsx listens).
     if (msg.message.startsWith('__CHRONICLE__')) {
@@ -182,7 +185,7 @@ export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick }: Cha
     if (msg.message.startsWith('/me ')) {
         const color = CHANNEL_COLORS[msg.channel]
         return (
-            <div className="chat-message">
+            <div className={lineClass}>
                 <span className="chat-timestamp muted-text">{msg.timestamp}</span>
                 {' '}
                 <span className="chat-channel-tag" style={{ color }}>
@@ -205,7 +208,7 @@ export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick }: Cha
     }
 
     return (
-        <div className="chat-message">
+        <div className={lineClass}>
             <span className="chat-timestamp muted-text">{msg.timestamp}</span>
             {' '}
             <span className="chat-channel-tag" style={{ color: CHANNEL_COLORS[msg.channel] }}>

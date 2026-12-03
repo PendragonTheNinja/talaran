@@ -319,7 +319,7 @@ export async function playBell(sound: BellSound = bellSound(), volume = bellVolu
  * which moments count. All are on until a player chooses, which is how the
  * bell behaved before, plus falling in a fight.
  */
-export type BellEvent = 'countdown' | 'stopped' | 'finished' | 'botcheck' | 'fallen' | 'arrived'
+export type BellEvent = 'countdown' | 'stopped' | 'finished' | 'botcheck' | 'fallen' | 'arrived' | 'mentioned' | 'whisper'
 
 export const BELL_EVENTS: { id: BellEvent; label: string; hint: string }[] = [
     { id: 'countdown', label: 'Every countdown', hint: 'Each log, ore, catch, or craft' },
@@ -331,19 +331,26 @@ export const BELL_EVENTS: { id: BellEvent; label: string; hint: string }[] = [
     { id: 'botcheck', label: 'Bot check', hint: 'The game asks if you are there' },
     { id: 'fallen', label: 'Fallen in a fight', hint: 'You were carried back to Talador' },
     { id: 'arrived', label: 'Journey\'s end', hint: 'You arrive somewhere' },
+    // Chat (Nathan, 2026-12-03): off until chosen, even for a player who never
+    // chose, since a busy channel would ring all evening.
+    { id: 'mentioned', label: 'Someone says your name', hint: 'Your name in world, region, trade, help, or guild chat' },
+    { id: 'whisper', label: 'A whisper', hint: 'Someone whispers to you' },
 ]
 
 const EVENTS_KEY = 'talaran-bell-events'
 const ALL_EVENTS = BELL_EVENTS.map(e => e.id)
+/** Moments that start off until a player turns them on. */
+const OFF_UNTIL_CHOSEN: BellEvent[] = ['mentioned', 'whisper']
+const DEFAULT_EVENTS = ALL_EVENTS.filter(e => !OFF_UNTIL_CHOSEN.includes(e))
 
 function readEvents(): Set<BellEvent> {
     const raw = read(EVENTS_KEY)
-    if (raw === null) return new Set(ALL_EVENTS)
+    if (raw === null) return new Set(DEFAULT_EVENTS)
     try {
         const list = JSON.parse(raw)
-        return new Set(Array.isArray(list) ? ALL_EVENTS.filter(e => list.includes(e)) : ALL_EVENTS)
+        return new Set(Array.isArray(list) ? ALL_EVENTS.filter(e => list.includes(e)) : DEFAULT_EVENTS)
     } catch {
-        return new Set(ALL_EVENTS)
+        return new Set(DEFAULT_EVENTS)
     }
 }
 
@@ -403,5 +410,6 @@ export function ringFor(event: BellEvent) {
     if (now - lastRang < 1500) return
     lastRang = now
     playBell(eventSound(event) ?? bellSound()).catch(() => { })
-    if (mode === 'once') setBellMode('off')
+    // "Once" waits for work; a word in chat does not spend it.
+    if (mode === 'once' && !OFF_UNTIL_CHOSEN.includes(event)) setBellMode('off')
 }
