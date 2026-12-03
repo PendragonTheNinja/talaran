@@ -16,6 +16,7 @@ import { startCrierSweep } from './services/crierPolls';
 import { startInventoryNotices } from './lib/inventoryNotify';
 import { startPushNotifications } from './services/pushNotify';
 import { startAwayTally, noteReturn } from './services/away';
+import { startReadyReminders } from './services/readyReminders';
 import awayRoutes from './routes/away';
 import pushRoutes from './routes/push';
 import guildHallRoutes from './routes/guildHall';
@@ -633,6 +634,7 @@ if (require.main === module) {
   startInventoryNotices();
   startPushNotifications();
   startAwayTally();
+  startReadyReminders();
 
   startItemCensus();
   startBackupWatch();

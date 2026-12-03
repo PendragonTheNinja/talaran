@@ -39,6 +39,13 @@ export const PUSH_TYPES: PushType[] = [
     { key: 'whisper', label: 'Whispers', description: 'Someone whispers to you.', byDefault: false },
     { key: 'chronicle', label: 'The tidings', description: 'Wenna Halloway has set you down in the tidings at the Salty Sloth.', byDefault: false },
     { key: 'guild_request', label: 'Storehouse requests', description: 'A request you made from your guild storehouse was approved and is waiting for you.', byDefault: false },
+    // Slow clocks finishing on their own (services/readyReminders.ts; Nathan, 2026-12-03).
+    { key: 'crops', label: 'Crops ready', description: 'A field you sowed is ready to harvest.', byDefault: false },
+    { key: 'pens', label: 'Pens need you', description: 'Your animals have run out of feed or need mucking out, and have stopped growing.', byDefault: false },
+    { key: 'ale', label: 'Ale ready', description: 'Your cask is ready to draw off.', byDefault: false },
+    { key: 'tanning', label: 'Tanning done', description: 'Your hides have finished in the tanning vat.', byDefault: false },
+    { key: 'kiln', label: 'Kiln done', description: 'Your kiln has burned down and the charc is waiting.', byDefault: false },
+    { key: 'shop', label: 'Shop trade', description: 'Somebody has bought from or sold to your shop.', byDefault: false },
 ];
 
 export const DEFAULT_PUSH_TYPES = PUSH_TYPES.filter(t => t.byDefault).map(t => t.key);
@@ -116,6 +123,13 @@ export function noticeFor(event: string, payload: any): Notice | null {
             return { type: 'chronicle', title: 'Talaran', body: `Wenna sang of you in the tidings for the ${payload?.title ?? 'day'}.`, tag: 'chronicle' };
         case 'guild_request_approved':
             return { type: 'guild_request', title: 'Talaran', body: 'Your request from the guild storehouse was approved. It is set aside for you at the hall.', tag: 'guild-request' };
+        case 'ready_reminder': {
+            const kind = String(payload?.kind ?? '');
+            if (!['crops', 'pens', 'ale', 'tanning', 'kiln'].includes(kind)) return null;
+            return { type: kind, title: 'Talaran', body: clip(payload?.text || 'Something is ready.'), tag: `ready-${kind}` };
+        }
+        case 'shop_traded':
+            return { type: 'shop', title: 'Talaran', body: clip(payload?.shopName ? `Somebody has been trading at ${payload.shopName}.` : (payload?.message || 'Somebody has been trading at your shop.')), tag: 'shop' };
         case 'trap_sprung':
             return { type: 'trap', title: 'Talaran', body: 'Something is caught in one of your traps.', tag: 'trap', atLocation: Number(payload?.locationId) || undefined };
         case 'whisper': {
