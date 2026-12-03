@@ -286,6 +286,12 @@ export default function GameView({
   const [fight, setFight] = useState<FightState | null>(null)
   const [fightHp, setFightHp] = useState<Hp | null>(null)
   const [fightFood, setFightFood] = useState<FightFood[]>([])
+  // Bites sent and not yet answered, by item (eatInFight): taken off the
+  // tiles at once, and off any food list the server sends meanwhile.
+  const pendingEatsRef = useRef(new Map<number, number>())
+  const withPendingEats = (food: FightFood[]) => food
+    .map(f => ({ ...f, quantity: f.quantity - (pendingEatsRef.current.get(f.itemId) ?? 0) }))
+    .filter(f => f.quantity > 0)
   // Starts from fightMemory, so a layout switch's rebuild keeps the log.
   const [fightLog, setFightLog] = useState<FightLogLine[]>(() => rememberedFight().log)
   const [fightBusy, setFightBusy] = useState(false)
@@ -348,7 +354,7 @@ export default function GameView({
       const d = await fetchFightState()
       setFight(d.fight ? localizeFight(d.fight) : null)
       setFightHp(d.hp)
-      setFightFood(d.food)
+      setFightFood(withPendingEats(d.food))
       announceHp(d.hp)
       if (d.fight?.creature) fightCreatureRef.current = d.fight.creature.name
       return d
@@ -411,8 +417,17 @@ export default function GameView({
     }
   }
 
+  // Eating never waits on the last bite (Nathan, 2026-12-02: it should be as
+  // quick as the player can click). Each click is sent at once and taken off
+  // the tile on the spot; the server settles every bite in its own locked
+  // transaction (race:check "fight": five eats at once), and the fight is read
+  // back once the last answer is in.
   const eatInFight = async (itemId: number) => {
-    setFightBusy(true)
+    const tile = fightFood.find(f => f.itemId === itemId)
+    if (!tile || tile.quantity < 1) return
+    const pending = pendingEatsRef.current
+    pending.set(itemId, (pending.get(itemId) ?? 0) + 1)
+    setFightFood(food => food.map(f => (f.itemId === itemId ? { ...f, quantity: f.quantity - 1 } : f)).filter(f => f.quantity > 0))
     try {
       const res = await apiFetch<{ healed: number; itemName: string; hp: Hp; note?: string | null }>('/api/combat/eat', {
         method: 'POST',
@@ -422,12 +437,15 @@ export default function GameView({
       announceHp(res.hp)
       // A Hearty Amulet's word rides on the same line (services/jewelry.ts).
       addFightLines([{ text: `You eat the ${res.itemName} and mend ${res.healed}.${res.note ? ` ${res.note}` : ''}`, kind: 'info' }])
-      onInventoryUpdate()
-      refreshFight()
     } catch (err) {
       addFightLines([{ text: (err as { message?: string }).message || 'You could not eat that.', kind: 'info' }])
     } finally {
-      setFightBusy(false)
+      const left = (pending.get(itemId) ?? 1) - 1
+      if (left > 0) pending.set(itemId, left); else pending.delete(itemId)
+      if (pending.size === 0) {
+        onInventoryUpdate()
+        refreshFight()
+      }
     }
   }
 
