@@ -2429,10 +2429,19 @@ export async function resolveGatherStep(playerId: number, penIdsRaw: string | nu
     const first = ids.shift();
     const result = await resolveCollectAll(playerId, first ? String(first) : null);
     if (!result.success) return { result, next: null };
+    // Every pen is looked at again after each one, not only those the chain
+    // began with (forum, 2026-12-02): a cow paddock left out for want of a
+    // pail joins the round as soon as the pail is in hand. A pen just gathered
+    // has nothing ready, so it does not come round again.
+    const { property } = await playerProperty(playerId);
+    const pens = property
+        ? await db('player_pens').where({ property_id: property.id }).whereNotNull('species_id').orderBy('slot_index', 'asc').select('id')
+        : [];
     const waiting: { id: number; seconds: number }[] = [];
-    for (const id of ids) {
-        const plan = await collectAllPlan(playerId, id);
-        if (plan.ok) waiting.push({ id, seconds: plan.seconds });
+    for (const pen of pens) {
+        if (pen.id === first) continue;
+        const plan = await collectAllPlan(playerId, pen.id);
+        if (plan.ok) waiting.push({ id: pen.id, seconds: plan.seconds });
     }
     if (!waiting.length) return { result, next: null };
     result.message = `${result.message ? `${result.message} ` : ''}${waiting.length} pen${waiting.length === 1 ? '' : 's'} still to gather.`;
