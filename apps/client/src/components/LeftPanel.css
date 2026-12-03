@@ -984,4 +984,3 @@
 /* Kind chips in the sort drawer (shared styles in PropertyStorage.css). */
 .sort-kind-chips { margin-bottom: 4px; }
 .sort-popover.mobile .kind-chip { padding: 6px 12px; font-size: 14px; }
-.pack-filter-showing { padding: 0 4px 4px; }

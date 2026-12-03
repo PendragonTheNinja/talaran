@@ -20,13 +20,23 @@ export default function StoreSortBar({ sort, onChange, items }: {
     return (
         <div className="store-sortbar-wrap">
             <div className="store-sortbar">
-                <input
-                    className="store-search"
-                    type="search"
-                    placeholder="Search, or t2 for a tier…"
-                    value={sort.filter}
-                    onChange={e => onChange({ ...sort, filter: e.target.value })}
-                />
+                {/* The count sits inside the search box, over its right
+                    edge, so turning a filter on moves nothing on the page. */}
+                <span className="store-search-wrap">
+                    <input
+                        className="store-search"
+                        type="text"
+                        placeholder="Search, or t2 for a tier…"
+                        value={sort.filter}
+                        onChange={e => onChange({ ...sort, filter: e.target.value })}
+                    />
+                    {on && items && (
+                        <span className="filter-showing">
+                            {shown.toLocaleString()} of {items.length.toLocaleString()}
+                            <button type="button" className="filter-clear" onClick={() => onChange({ ...sort, filter: '', kind: null })}>Clear</button>
+                        </span>
+                    )}
+                </span>
                 <select
                     className="store-sort-select"
                     value={sort.mode}
@@ -58,12 +68,6 @@ export default function StoreSortBar({ sort, onChange, items }: {
                     </button>
                 ))}
             </div>
-            {on && items && (
-                <p className="filter-showing">
-                    Showing {shown.toLocaleString()} of {items.length.toLocaleString()} in store
-                    <button type="button" className="filter-clear" onClick={() => onChange({ ...sort, filter: '', kind: null })}>Clear</button>
-                </p>
-            )}
         </div>
     )
 }

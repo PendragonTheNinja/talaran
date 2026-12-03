@@ -453,14 +453,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   return (
     <aside className="left-panel panel" ref={panelRef}>
 
-      {/* Inventory. While a filter is on, say so above the grid, or a
-          filtered pack reads as a nearly empty one. */}
-      {filtering && (
-        <p className="filter-showing pack-filter-showing">
-          Showing {realItems.length.toLocaleString()} of {packItems.length.toLocaleString()}
-          <button type="button" className="filter-clear" onClick={clearFilters}>Clear</button>
-        </p>
-      )}
+      {/* Inventory */}
       <div className={`inventory-grid panel-inset ${dropMode ? 'drop-mode-active' : ''} ${tradeMode ? 'trade-mode-active' : ''} ${storeMode ? 'store-mode-active' : ''}`}>        {Array.from({ length: INVENTORY_SLOTS }).map((_, i) => {
         const item = realItems[i]
         const qualityColor = item ? getQualityColor(item.quality) : null
@@ -591,7 +584,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
           <button
             className={`drop-mode-btn ${sortOpen || filtering ? 'active' : ''}`}
             onClick={() => { if (sortOpen) closeSort(); else setSortOpen(true) }}
-            title="Sort and filter your pack"
+            title={filtering ? `Showing ${realItems.length} of ${packItems.length}. Sort and filter your pack` : 'Sort and filter your pack'}
           >
             <UiIcon className="btn-icon" name="sort" fallback="⇅" /> Sort{filtering ? ` (${realItems.length})` : ''}
           </button>

@@ -37,7 +37,7 @@
 - [Feature] **The filter takes several words**, all of which must match, so "lanai log" finds Lanai logs and nothing else. Type **t2** or **tier 2** to see one tier.
 - [Feature] **Two new sorts: Tier, and Value.** Value ranks each stack by what the whole stack is worth.
 - [UI] **Category sort puts things in a sensible order**: gear, tools, food, provisions, materials, then seeds, lowest tier first within each.
-- [UI] **A filtered pack says so.** "Showing 3 of 24" sits above the grid, with **Clear** beside it.
+- [UI] **A filtered pack says so.** The Sort button shows how many items are showing, and **Clear filter** sits in the drawer. In storage, the count and a **Clear** sit inside the search box.
 - [UI] **Homestead, shop, and guild hall storage get the same chips, sorts, and searches.**
 
 ## 🌾 The Homestead
