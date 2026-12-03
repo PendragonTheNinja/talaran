@@ -67,8 +67,6 @@ function CaseIcon({ c, hover }: { c: MuseumCase; hover: Record<string, unknown> 
     )
 }
 
-/** The Patrons plaque's tab, beside the exhibits (whose tabs are their ids). */
-const PATRONS_TAB = -1
 
 export default function MuseumPanel({ museumId, onClose }: { museumId: number; onClose: () => void }) {
     const { hoverProps, tooltipEl } = useItemTooltip()
@@ -76,14 +74,17 @@ export default function MuseumPanel({ museumId, onClose }: { museumId: number; o
     const [tab, setTab] = useState<number | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [notice, setNotice] = useState<string | null>(null)
-    // The Patrons plaque (server services/supporter.ts topPatrons), on a tab of its own.
+    // The Patrons plaque (server services/supporter.ts topPatrons): a brass plate
+    // by the door, not one of the exhibits (Nathan, 2026-12-03), so it opens from
+    // the header and stands in place of the cases until put away.
+    const [plaqueOpen, setPlaqueOpen] = useState(false)
     const [patrons, setPatrons] = useState<{ rank: number; name: string }[] | null>(null)
     useEffect(() => {
-        if (tab !== PATRONS_TAB || patrons) return
+        if (!plaqueOpen || patrons) return
         apiFetch<{ patrons: { rank: number; name: string }[] }>('/api/museum/patrons')
             .then(d => setPatrons(d.patrons))
             .catch(() => setPatrons([]))
-    }, [tab, patrons])
+    }, [plaqueOpen, patrons])
     const [giving, setGiving] = useState<MuseumCase | null>(null)
 
     const load = useCallback(() => {
@@ -133,6 +134,12 @@ export default function MuseumPanel({ museumId, onClose }: { museumId: number; o
                     <h2>{museum?.name ?? 'Museum'}</h2>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         {museum && (
+                            <button className={`museum-plaque-btn${plaqueOpen ? ' open' : ''}`} onClick={() => { setPlaqueOpen(o => !o); setNotice(null) }}
+                                title="The plaque by the door: the ten who have given most to keep Talaran going">
+                                Patrons' Plaque
+                            </button>
+                        )}
+                        {museum && (
                             <span className="museum-progress tabular-num">
                                 {museum.given} of {museum.total} given
                                 {museum.firsts > 0 && <span className="museum-firsts"> · ★ {museum.firsts} first{museum.firsts === 1 ? '' : 's'}</span>}
@@ -146,7 +153,7 @@ export default function MuseumPanel({ museumId, onClose }: { museumId: number; o
                 <ErrorLine message={error} className="farm-error" />
                 <ErrorLine message={notice} className="farm-note museum-notice" />
 
-                {museum && (
+                {museum && !plaqueOpen && (
                     <div className="farm-tabs museum-tabs">
                         {museum.exhibits.map(e => {
                             const done = e.cases.filter(c => c.donated).length
@@ -156,30 +163,31 @@ export default function MuseumPanel({ museumId, onClose }: { museumId: number; o
                                 </button>
                             )
                         })}
-                        <button className={`farm-tab ${tab === PATRONS_TAB ? 'active' : ''}`} onClick={() => { setTab(PATRONS_TAB); setNotice(null) }}>
-                            Patrons
-                        </button>
                     </div>
                 )}
 
-                {tab === PATRONS_TAB && (
-                    <>
+                {plaqueOpen && (
+                    <div className="museum-plaque-view">
                         <p className="farm-build-lead">
                             A brass plaque by the door, polished more often than the cases. It names the ten who have given most to keep Talaran going.
                         </p>
-                        {!patrons ? <p className="farm-empty">Reading the plaque…</p>
-                            : patrons.length === 0 ? <p className="farm-note">The plaque is still bare.</p>
-                            : (
-                                <ol className="museum-patrons">
-                                    {patrons.map(p => (
-                                        <li key={p.rank}><span className="tabular-num muted-text">{p.rank}.</span> <span className="gold-text">{p.name}</span></li>
-                                    ))}
-                                </ol>
-                            )}
-                    </>
+                        <div className="patrons-plaque">
+                            <p className="patrons-plaque-title">Patrons of Talaran</p>
+                            {!patrons ? <p className="patrons-plaque-empty">Reading the plaque…</p>
+                                : patrons.length === 0 ? <p className="patrons-plaque-empty">The plaque is still bare.</p>
+                                : (
+                                    <ol className="patrons-plaque-names">
+                                        {patrons.map(p => (
+                                            <li key={p.rank}><span className="patrons-plaque-rank tabular-num">{p.rank}</span>{p.name}</li>
+                                        ))}
+                                    </ol>
+                                )}
+                        </div>
+                        <button className="museum-plaque-back" onClick={() => setPlaqueOpen(false)}>Back to the exhibits</button>
+                    </div>
                 )}
 
-                {exhibit && (
+                {!plaqueOpen && exhibit && (
                     <>
                         {exhibit.description && <p className="farm-build-lead">{exhibit.description}</p>}
                         <p className="farm-note">
