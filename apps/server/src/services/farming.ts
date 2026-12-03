@@ -648,13 +648,17 @@ export async function startTill(playerId: number, plotId: number): Promise<{ ok:
     if (!hoe) return { ok: false, error: 'You need a hoe equipped to till the soil.' };
     if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
 
-    // A hoe above the island's tier is quicker (the gathering tools' rule):
-    // tilling has no crop yet, so the ground's own tier is the island's.
-    const ground = (await islandHere(db, playerId)).tier;
-    const seconds = Math.round(TILL_SECONDS * toolTierSpeedFactor(workingTier(hoe), ground));
+    const seconds = await tillSecondsFor(playerId, hoe);
     const { home } = await playerProperty(playerId);
     const started = await startAction(playerId, 'farm_till', seconds, String(plotId), home?.id ?? null);
     return { ok: true, timerSeconds: started };
+}
+
+/** One field's tilling. A hoe above the island's tier is quicker (the gathering
+ *  tools' rule): tilling has no crop yet, so the ground's own tier is the island's. */
+async function tillSecondsFor(playerId: number, hoe: any): Promise<number> {
+    const ground = (await islandHere(db, playerId)).tier;
+    return Math.round(TILL_SECONDS * toolTierSpeedFactor(workingTier(hoe), ground));
 }
 
 export async function startSow(playerId: number, plotId: number, cropId: number, seedCount: number): Promise<{ ok: boolean; error?: string; timerSeconds?: number }> {
@@ -1352,6 +1356,141 @@ export async function resolveHarvestStep(playerId: number, plotIdsRaw: string | 
         next: {
             seconds: await buffedSeconds(playerId, 'Farming', await harvestSecondsFor(playerId, waiting[0])),
             actionData: waiting.map((p) => p.id).join(','),
+        },
+    };
+}
+
+// ── till all, sow all ───────────────────────────────────────────────────────
+// Chains of single tills and sows, one field a step, exactly as Harvest All is
+// (Nathan, 2026-12-03): each field on its own timer, paying what working it by
+// hand pays, so stopping part-way keeps every field already done. Tilling finds
+// gold per field (farm_till_all in GOLD_FIND_ACTIONS), as Harvest All does and
+// as every repeating gatherer does per action; sowing finds none, alone or not.
+// The fields are fixed when the work begins, in slot order.
+
+/** Fields Till All and Sow All ask for: one field is worked on its own. */
+export const BULK_FIELD_MIN = HARVEST_ALL_MIN_PLOTS;
+
+async function plotsInState(propertyId: number, state: string) {
+    return db('farm_plots').where({ property_id: propertyId, state }).orderBy('slot_index', 'asc');
+}
+
+/** Standing at the homestead, with a property: what Harvest All asks first. */
+async function atFarmstead(playerId: number, doing: string) {
+    const { home, property } = await playerProperty(playerId);
+    if (!home || !property) return { error: 'You have no farmstead here.' };
+    const player = await db('players').where({ id: playerId }).select('current_location_id').first();
+    if (!player || player.current_location_id !== home.id) return { error: `You must be at your farmstead to ${doing}.` };
+    return { home, property };
+}
+
+export async function startTillAll(playerId: number): Promise<{ ok: boolean; error?: string; timerSeconds?: number }> {
+    const at = await atFarmstead(playerId, 'till the fields');
+    if ('error' in at) return { ok: false, error: at.error };
+    const empty = await plotsInState(at.property.id, 'empty');
+    if (empty.length === 0) return { ok: false, error: 'Every field is already worked.' };
+    if (empty.length < BULK_FIELD_MIN) return { ok: false, error: 'Only one field wants tilling. Till it on its own.' };
+    const hoe = await equippedTool(playerId, 'hoe');
+    if (!hoe) return { ok: false, error: 'You need a hoe equipped to till the soil.' };
+    if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
+
+    const seconds = await tillSecondsFor(playerId, hoe);
+    const started = await startAction(playerId, 'farm_till_all', seconds, empty.map((p: any) => p.id).join(','), at.home.id);
+    return { ok: true, timerSeconds: started };
+}
+
+/** One field of a Till All: tilled exactly as tilling it alone, then the next named. */
+export async function resolveTillStep(playerId: number, plotIdsRaw: string | null): Promise<FarmChainStep> {
+    const ids = (plotIdsRaw || '').split(',').map((s) => parseInt(s)).filter((n) => n > 0);
+    let result: FarmActionResult | null = null;
+    while (ids.length && !result) {
+        const id = ids.shift()!;
+        const plot = await ownedPlot(playerId, id);
+        if (!plot || plot.state !== 'empty') continue;   // worked by hand on the way
+        const r = await resolveTill(playerId, String(id));
+        if (!r.success) return { result: r, next: null };   // the hoe went, or a fault
+        result = r;
+    }
+    if (!result) return { result: { success: false, error: 'The fields were already worked.' }, next: null };
+
+    const waiting: any[] = [];
+    for (const id of ids) {
+        const plot = await ownedPlot(playerId, id);
+        if (plot && plot.state === 'empty') waiting.push(plot);
+    }
+    if (!waiting.length) return { result, next: null };
+    const hoe = await equippedTool(playerId, 'hoe');
+    if (!hoe) return { result, next: null };
+    result.message = `${result.message ? `${result.message} ` : ''}${waiting.length} field${waiting.length === 1 ? '' : 's'} still to till.`;
+    return {
+        result,
+        next: {
+            seconds: await buffedSeconds(playerId, 'Farming', await tillSecondsFor(playerId, hoe)),
+            actionData: waiting.map((p) => p.id).join(','),
+        },
+    };
+}
+
+export async function startSowAll(playerId: number, cropId: number, seedCount: number): Promise<{ ok: boolean; error?: string; timerSeconds?: number }> {
+    const at = await atFarmstead(playerId, 'sow the fields');
+    if ('error' in at) return { ok: false, error: at.error };
+
+    const crop = await db('crops').where({ id: cropId, is_active: true }).first();
+    if (!crop) return { ok: false, error: 'Unknown crop.' };
+    const farmingLvl = await skillLevel(playerId, 'Farming');
+    if (farmingLvl < crop.plant_level) return { ok: false, error: `Requires Farming level ${crop.plant_level}.` };
+    if (crop.region && !crop.grows_anywhere && at.home.region !== crop.region) {
+        return { ok: false, error: `${crop.name} will not take root in this soil.` };
+    }
+
+    const tilled = await plotsInState(at.property.id, 'tilled');
+    if (tilled.length === 0) return { ok: false, error: 'No field is tilled and ready for seed.' };
+    if (tilled.length < BULK_FIELD_MIN) return { ok: false, error: 'Only one field is ready for seed. Sow it on its own.' };
+
+    // As many fields as the seed in the pack fills, each with the same count.
+    const count = Math.max(1, Math.min(PLOT_CAPACITY, Math.floor(Number(seedCount)) || 1));
+    const held = await inventoryQty(playerId, crop.seed_item_name);
+    const fields = Math.min(tilled.length, Math.floor(held / count));
+    if (fields === 0) return { ok: false, error: `You need ${count}x ${crop.seed_item_name}.` };
+    if (fields < BULK_FIELD_MIN) return { ok: false, error: `You have seed for only one field of ${count}. Sow it on its own.` };
+    if (await busy(playerId)) return { ok: false, error: 'You are already performing an action.' };
+
+    const plots = tilled.slice(0, fields).map((p: any) => p.id);
+    const started = await startAction(playerId, 'farm_sow_all', count * SOW_SECONDS_PER_SEED,
+        JSON.stringify({ c: crop.id, n: count, p: plots }), at.home.id);
+    return { ok: true, timerSeconds: started };
+}
+
+/** One field of a Sow All: sown exactly as sowing it alone, then the next named. */
+export async function resolveSowStep(playerId: number, dataRaw: string | null): Promise<FarmChainStep> {
+    let data: { c: number; n: number; p: number[] } | null = null;
+    try { data = dataRaw ? JSON.parse(dataRaw) : null; } catch { data = null; }
+    if (!data || !Array.isArray(data.p)) return { result: { success: false, error: 'Sowing failed.' }, next: null };
+    const ids = data.p.map((n) => Math.floor(Number(n))).filter((n) => n > 0);
+
+    let result: FarmActionResult | null = null;
+    while (ids.length && !result) {
+        const id = ids.shift()!;
+        const plot = await ownedPlot(playerId, id);
+        if (!plot || plot.state !== 'tilled') continue;   // sown by hand on the way
+        const r = await resolveSow(playerId, JSON.stringify({ p: id, c: data.c, n: data.n }));
+        if (!r.success) return { result: r, next: null };   // out of seed, or a fault
+        result = r;
+    }
+    if (!result) return { result: { success: false, error: 'The fields were already sown.' }, next: null };
+
+    const waiting: number[] = [];
+    for (const id of ids) {
+        const plot = await ownedPlot(playerId, id);
+        if (plot && plot.state === 'tilled') waiting.push(id);
+    }
+    if (!waiting.length) return { result, next: null };
+    result.message = `${result.message ? `${result.message} ` : ''}${waiting.length} field${waiting.length === 1 ? '' : 's'} still to sow.`;
+    return {
+        result,
+        next: {
+            seconds: await buffedSeconds(playerId, 'Farming', data.n * SOW_SECONDS_PER_SEED),
+            actionData: JSON.stringify({ c: data.c, n: data.n, p: waiting }),
         },
     };
 }

@@ -1486,6 +1486,8 @@ export default function GameView({
       case 'farm_sow':
       case 'farm_harvest':
       case 'farm_harvest_all':
+      case 'farm_till_all':
+      case 'farm_sow_all':
       case 'farm_uproot':
       case 'farm_manure':
       case 'farm_tend':

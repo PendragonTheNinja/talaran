@@ -428,7 +428,7 @@ export const extraQueries: Record<string, QueryHandler> = {
         const USE: Record<string, string> = {
             woodcutting: 'Chopping', mining_rock: 'Mining', mining_vein: 'Mining', fishing_rod: 'Casting',
             fishing_net: 'Netting', fishing_cut_bait: 'Cutting bait', hunting: 'Hunting', foraging: 'Foraging',
-            sawing: 'Sawing', farm_till: 'Tilling', farm_harvest: 'Cutting grain and flax', farm_harvest_all: 'Cutting grain and flax',
+            sawing: 'Sawing', farm_till: 'Tilling', farm_till_all: 'Tilling', farm_harvest: 'Cutting grain and flax', farm_harvest_all: 'Cutting grain and flax',
             farm_establish: 'Building', farm_upgrade: 'Building', farm_build_plot: 'Building', shop_establish: 'Building',
             shop_upgrade: 'Building', husbandry_build_pen: 'Building', husbandry_demolish_pen: 'Building',
             guild_build: 'Building', vessel_build: 'Building', cooking_build_hearth: 'Building a hearth',

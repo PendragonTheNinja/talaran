@@ -592,3 +592,10 @@
   font-size: 13px;
   color: var(--color-text-base);
 }
+
+/* Sow All: the choice sits beside the count of fields; the "not enough seed"
+   line drops to its own row. */
+.farm-sow-all > .muted-text:last-child {
+  flex-basis: 100%;
+  font-size: 13px;
+}

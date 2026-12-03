@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { botCheckGate } from '../services/botCheck';
 import { logger } from '../lib/logger';
-import { getFarmState, startEstablish, startUpgrade, startBuildPlot, startTill, startSow, startHarvest, startUproot, startManure, startTend, startHarvestAll } from '../services/farming';
+import { getFarmState, startEstablish, startUpgrade, startBuildPlot, startTill, startSow, startHarvest, startUproot, startManure, startTend, startHarvestAll, startTillAll, startSowAll } from '../services/farming';
 import { failureStatus } from '../lib/serviceResult';
 
 const router = Router();
@@ -84,6 +84,37 @@ router.post('/harvest-all', requireAuth, botCheckGate, async (req: AuthRequest, 
     const r = await startHarvestAll(req.player!.playerId);
     if (!r.ok) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
     res.json({ message: 'Bringing in the harvest', timerSeconds: r.timerSeconds });
+});
+
+// Every untilled field, and every tilled one with the same seed (Nathan,
+// 2026-12-03): chains of single tills and sows, one field a step.
+router.post('/till-all', requireAuth, botCheckGate, async (req: AuthRequest, res: Response) => {
+    try {
+        const r = await startTillAll(req.player!.playerId);
+        if (!r.ok) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
+        res.json({ message: 'Tilling the fields', timerSeconds: r.timerSeconds });
+    } catch (err: any) {
+        if (err?.code === '23505') { res.status(409).json({ error: 'You are already performing an action' }); return; }
+        logger.error(`Till all error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+router.post('/sow-all', requireAuth, botCheckGate, async (req: AuthRequest, res: Response) => {
+    try {
+        const cropId = Math.floor(Number(req.body?.cropId));
+        const seedCount = Math.floor(Number(req.body?.seedCount));
+        if (!Number.isFinite(cropId) || cropId <= 0 || !Number.isFinite(seedCount) || seedCount <= 0) {
+            res.status(400).json({ error: 'Choose a crop and how many seeds a field.' }); return;
+        }
+        const r = await startSowAll(req.player!.playerId, cropId, seedCount);
+        if (!r.ok) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
+        res.json({ message: 'Sowing the fields', timerSeconds: r.timerSeconds });
+    } catch (err: any) {
+        if (err?.code === '23505') { res.status(409).json({ error: 'You are already performing an action' }); return; }
+        logger.error(`Sow all error: ${err}`);
+        res.status(500).json({ error: 'Server error' });
+    }
 });
 
 export default router;

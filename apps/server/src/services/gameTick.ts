@@ -10,7 +10,7 @@ import {
 } from './fishing';
 import { addItemToInventory, recordItemFirstByName, takeItemsWithin } from './inventory';
 import { incrementStats } from './stats';
-import { resolveEstablish, resolveUpgrade, resolveBuildPlot, resolveTill, resolveSow, resolveHarvest, resolveHarvestStep, resolveManure, resolveTend, resolveUproot } from './farming';
+import { resolveEstablish, resolveUpgrade, resolveBuildPlot, resolveTill, resolveSow, resolveHarvest, resolveHarvestStep, resolveTillStep, resolveSowStep, resolveManure, resolveTend, resolveUproot } from './farming';
 import { resolveEstablishShop, resolveUpgradeShop } from './shops';
 import {
   resolveBuildPen, resolveDemolishPen, resolveFeed, resolveFeedAll, resolveMuck, resolveMuckAll, resolveCollect, resolveGatherStep, resolveSlaughter, resolveSlaughterAll, resolveTame,
@@ -83,6 +83,7 @@ const GOLD_FIND_ACTIONS: Record<string, string> = {
   farm_till: 'farming',
   farm_harvest: 'farming',
   farm_harvest_all: 'farming',
+  farm_till_all: 'farming',
   hunting: 'hunting',
   // Priced per kill from its Melee XP only (the result's goldBasisXp), with a
   // larger find (services/goldFinds.ts PAYOUT_SCALE).
@@ -563,12 +564,16 @@ async function processCompletedAction(io: Server, action: any): Promise<void> {
       case 'farm_manure':
       case 'farm_harvest':
       case 'farm_harvest_all':
+      case 'farm_till_all':
+      case 'farm_sow_all':
       case 'farm_uproot': {
         // One-shot farm work: clear the action, resolve it, report. Harvest
-        // All is the exception: a chain of single harvests, one field per
-        // step, so its row is kept for the next field (forum, 2026-11-11).
+        // All, Till All, and Sow All are the exception: chains of single
+        // jobs, one field per step, so the row is kept for the next field
+        // (forum, 2026-11-11; Nathan, 2026-12-03).
         let farmNext: { seconds: number; actionData: string } | null = null;
-        if (action.action_type !== 'farm_harvest_all') {
+        const farmChain = action.action_type === 'farm_harvest_all' || action.action_type === 'farm_till_all' || action.action_type === 'farm_sow_all';
+        if (!farmChain) {
           await db('player_actions').where({ id: action.id }).delete();
         }
 
@@ -587,8 +592,10 @@ async function processCompletedAction(io: Server, action: any): Promise<void> {
         // "anything left is a harvest", so a new farm action would silently
         // resolve as one.
         else if (action.action_type === 'farm_uproot') farmResult = await resolveUproot(action.player_id, action.action_data);
-        else if (action.action_type === 'farm_harvest_all') {
-          const step = await resolveHarvestStep(action.player_id, action.action_data);
+        else if (farmChain) {
+          const step = action.action_type === 'farm_till_all' ? await resolveTillStep(action.player_id, action.action_data)
+            : action.action_type === 'farm_sow_all' ? await resolveSowStep(action.player_id, action.action_data)
+            : await resolveHarvestStep(action.player_id, action.action_data);
           farmResult = step.result;
           farmNext = step.next;
           if (!farmNext) await db('player_actions').where({ id: action.id }).delete();

@@ -92,6 +92,7 @@ export const HAND_TOOLS_BY_ACTION: Record<string, HandToolSpec> = {
         },
     },
     farm_till: { skill: 'Farming', tools: ['hoe'] },
+    farm_till_all: { skill: 'Farming', tools: ['hoe'] },
     // The scythe, only where it cut (grain and flax): the harvest says so.
     farm_harvest: { skill: 'Farming', can: ['scythe'], optional: true, tools: (_a, r) => r?.toolsUsed ?? [] },
     farm_harvest_all: { skill: 'Farming', can: ['scythe'], optional: true, tools: (_a, r) => r?.toolsUsed ?? [] },

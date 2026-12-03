@@ -172,6 +172,8 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
     const [sow, setSow] = useState<Record<number, { cropId: number; count: number }>>({})
+    // Sow All's one choice for every field (Nathan, 2026-12-03).
+    const [sowAll, setSowAll] = useState<{ cropId: number; count: number } | null>(null)
     // Opens on the tab last used (forum, 2026-11-14: tending animals is several
     // trips into the panel, and each one opened on Storage). Kept on this device.
     const [tab, setTabState] = useState<FarmTab>(() => {
@@ -352,6 +354,65 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
                                     >
                                         Harvest All ({fmtDuration(seconds)})
                                     </button>
+                                </div>
+                            )
+                        })()}
+
+                        {/* Every untilled field, then every tilled one with one seed,
+                            as chains of single jobs (Nathan, 2026-12-03). Like
+                            Harvest All, they save clicks, not time. */}
+                        {(() => {
+                            const minPlots = data.harvestAllMinPlots ?? 2
+                            const empty = (data.plots ?? []).filter(p => p.state === 'empty')
+                            if (empty.length < minPlots || !data.hasHoe) return null
+                            const seconds = empty.length * (data.timers?.till ?? 0)
+                            return (
+                                <div className="farm-tend-bar">
+                                    <span>{empty.length} fields want tilling</span>
+                                    <button className="farm-btn primary" disabled={busy}
+                                        onClick={() => act('/api/farming/till-all')}>
+                                        Till All{seconds ? ` (${fmtDuration(seconds)})` : ''}
+                                    </button>
+                                </div>
+                            )
+                        })()}
+
+                        {(() => {
+                            const minPlots = data.harvestAllMinPlots ?? 2
+                            const tilled = (data.plots ?? []).filter(p => p.state === 'tilled')
+                            if (tilled.length < minPlots || unlockedCrops.length === 0) return null
+                            const cap = data.plotCapacity ?? 10
+                            // Until the player picks, the crop they hold most seed for.
+                            const mostSeed = unlockedCrops.reduce((best, c) => c.seedsHeld > best.seedsHeld ? c : best, unlockedCrops[0])
+                            const choice = sowAll ?? { cropId: mostSeed.id, count: cap }
+                            const crop = unlockedCrops.find(c => c.id === choice.cropId) ?? unlockedCrops[0]
+                            const count = Math.max(1, Math.min(cap, Math.floor(choice.count) || 1))
+                            const fields = Math.min(tilled.length, Math.floor(crop.seedsHeld / count))
+                            const seconds = fields * count * (data.timers?.sowPerSeed ?? 0)
+                            return (
+                                <div className="farm-tend-bar farm-sow-all">
+                                    <span>{tilled.length} fields are ready for seed</span>
+                                    <div className="farm-sow">
+                                        <select value={crop.id}
+                                            onChange={e => setSowAll({ cropId: +e.target.value, count })}>
+                                            {unlockedCrops.map(c => (
+                                                <option key={c.id} value={c.id}>{c.name} ({c.seedsHeld})</option>
+                                            ))}
+                                        </select>
+                                        <input type="number" min={1} max={cap} value={count}
+                                            aria-label="Seeds in each field"
+                                            onChange={e => setSowAll({ cropId: crop.id, count: +e.target.value })} />
+                                        <span className="muted-text">a field</span>
+                                        <button className="farm-btn primary" disabled={busy || fields < minPlots}
+                                            onClick={() => act('/api/farming/sow-all', { cropId: crop.id, seedCount: count })}>
+                                            Sow All{fields >= minPlots ? ` ${fields} (${fmtDuration(seconds)})` : ''}
+                                        </button>
+                                    </div>
+                                    {fields < minPlots && (
+                                        <span className="muted-text">
+                                            {crop.seedsHeld} {crop.name} seed{crop.seedsHeld === 1 ? '' : 's'} is not enough for {minPlots} fields of {count}.
+                                        </span>
+                                    )}
                                 </div>
                             )
                         })()}
