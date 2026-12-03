@@ -140,6 +140,17 @@ function writeForumPlace(place: ForumPlace): void {
     try { sessionStorage.setItem(FORUM_PLACE_KEY, JSON.stringify(place)) } catch { /* storage blocked */ }
 }
 
+/**
+ * A thread's first post opens with a drop cap only when it opens with a word
+ * (forum, 2026-12-01): not a link, a web address, a picture, a quote, or
+ * markdown, where a giant first character reads as a mistake.
+ */
+function opensWithLetter(content: string): boolean {
+    const t = content.trimStart()
+    if (/^(https?:\/\/|www\.)/i.test(t)) return false
+    return /^\p{L}/u.test(t)
+}
+
 export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, canModerate, closing, onViewProfile, openThreadId, onThreadOpened, onShareToChat }: {
     onClose: () => void
     playerUsername: string
@@ -834,7 +845,7 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                         <div className="forum-posts-list">
                             {posts.map((post, i) => (<Fragment key={post.id}>
                                 {i > 0 && <div className="forum-letter-divider" aria-hidden>❦</div>}
-                                <div className={`forum-post forum-letter${post.is_first_post ? ' first' : ''}${post.is_admin || post.is_mod ? ' forum-post-staff' : ''}`}>
+                                <div className={`forum-post forum-letter${post.is_first_post ? ' first' : ''}${post.is_first_post && opensWithLetter(post.content) ? ' drop-cap' : ''}${post.is_admin || post.is_mod ? ' forum-post-staff' : ''}`}>
                                     {(post.is_admin || post.is_mod) && <span className="forum-staff-ribbon">Staff</span>}
                                     <div className="forum-post-sidebar">
                                         {/* The author's worn backdrop behind the card, and their

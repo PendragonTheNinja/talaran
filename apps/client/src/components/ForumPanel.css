@@ -901,12 +901,15 @@
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-gold) 55%, transparent));
 }
 .forum-letter-divider::after { transform: scaleX(-1); }
-.forum-letter.first .forum-post-body .markdown-content > p:first-child::first-letter,
-.forum-letter.first .forum-post-body > p:first-child::first-letter {
+/* Only where the post opens with a word (opensWithLetter), always a capital. */
+.forum-letter.drop-cap .forum-post-body .markdown-content > p:first-child::first-letter,
+.forum-letter.drop-cap .forum-post-body > p:first-child::first-letter {
     float: left;
     font-family: var(--font-heading);
-    font-size: 54px;
-    line-height: 0.9;
-    padding: 4px 8px 0 0;
+    /* Top level with the first line's capitals, foot on the second line's baseline. */
+    font-size: 58px;
+    line-height: 0.86;
+    padding: 2px 8px 0 0;
     color: var(--color-gold-bright);
+    text-transform: uppercase;
 }
