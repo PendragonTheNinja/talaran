@@ -1,6 +1,5 @@
 import db from '../db';
-import { addItemToInventoryWithin, recordItemFirst } from './inventory';
-import { afterCommit } from '../lib/afterCommit';
+import { addItemToInventoryWithin, recordFindAfterCommit } from './inventory';
 
 // ── The ship's log (docs/sailing-spec.md §7 and §8) ──────────────────────────
 //
@@ -191,10 +190,10 @@ export async function landLegWithin(trx: any, playerId: number, opts: {
         if (watches.some(w => w.kind === 'vast')) {
             // Completion is the gate (CLAUDE.md §4 rule 5): pay only if this call flipped it.
             const flipped = await trx('ship_log_legs').where({ id: leg.id, sighting_paid: false }).update({ sighting_paid: true });
-            const item = flipped === 1 ? await trx('items').where({ name: SIGHTING_ITEM }).first('id') : null;
+            const item = flipped === 1 ? await trx('items').where({ name: SIGHTING_ITEM }).first('id', 'name') : null;
             if (item) {
                 await addItemToInventoryWithin(trx, playerId, item.id, 1);
-                afterCommit(trx, () => recordItemFirst(playerId, item.id, 'voyage'));
+                recordFindAfterCommit(trx, playerId, item, 1, 'voyage');
                 paid = { message: `You stow the ${SIGHTING_ITEM} safe in your pack.`, itemName: SIGHTING_ITEM, quantity: 1 };
             }
         }

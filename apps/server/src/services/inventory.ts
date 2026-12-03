@@ -1,6 +1,7 @@
 import db from '../db';
 import { logger } from '../lib/logger';
 import { pushToPlayer } from '../lib/realtime';
+import { afterCommit } from '../lib/afterCommit';
 
 // The one place items are EARNED.
 //
@@ -225,6 +226,31 @@ export async function recordItemFirst(
         logger.error(`recordItemFirst failed (player ${playerId}, item ${itemId}): ${err}`);
         return { firstEver: false, firstInWorld: false };
     }
+}
+
+/**
+ * For an item handed over inside a transaction by something other than the
+ * tick's drops (an islet landing, the tideline, a vast sighting): once it
+ * commits, record the firsts, and a world first is announced and goes to the
+ * Chronicle, as a drop's is in the tick. Islet finds skipped this, and a
+ * Figurehead's Hand never reached the records (forum, 2026-12-03).
+ */
+export function recordFindAfterCommit(
+    trx: any,
+    playerId: number,
+    item: { id: number; name: string },
+    quantity: number,
+    source: string,
+    locationId: number | null = null,
+): void {
+    afterCommit(trx, async () => {
+        const { firstInWorld } = await recordItemFirst(playerId, Number(item.id), source);
+        if (!firstInWorld) return;
+        const { announceWorldFirstDrop } = await import('./records');
+        const { noteFinds } = await import('./chronicle');
+        await announceWorldFirstDrop(playerId, item.name);
+        await noteFinds(playerId, locationId, source, [{ name: item.name, quantity, firstInWorld: true }]);
+    });
 }
 
 /** Same, by item name. */

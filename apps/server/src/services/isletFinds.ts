@@ -1,6 +1,6 @@
 import db from '../db';
 import { levelFromXp } from './xp';
-import { addItemToInventoryWithin, takeItemsWithin } from './inventory';
+import { addItemToInventoryWithin, recordFindAfterCommit, takeItemsWithin } from './inventory';
 import { creditGoldWithin } from './gold';
 import { noteDeed } from './chronicle';
 import { afterCommit } from '../lib/afterCommit';
@@ -191,6 +191,7 @@ export async function rollIsletFindWithin(trx: any, playerId: number, islet: { i
         if (!row || !item) return nothing;
         const qty = Number(row.min_qty) + Math.floor(Math.random() * (Number(row.max_qty) - Number(row.min_qty) + 1));
         await addItemToInventoryWithin(trx, playerId, item.id, qty);
+        recordFindAfterCommit(trx, playerId, item, qty, 'islet', islet.id);
         const written = qty === 1 ? row.words_one : row.words_many;
         const words = written ? String(written).replace('{n}', String(qty)) : (qty === 1 ? item.name : `${qty} ${item.name}`);
         return { kind: pick.kind, location_id: islet.id, target_id: item.id, remaining: 0, boost: 1, words };
@@ -203,6 +204,7 @@ export async function rollIsletFindWithin(trx: any, playerId: number, islet: { i
         const fresh = relics.filter((r: any) => !had.has(Number(r.id)));
         const relic = (fresh.length ? fresh : relics)[Math.floor(Math.random() * (fresh.length || relics.length))];
         await addItemToInventoryWithin(trx, playerId, relic.id, 1);
+        recordFindAfterCommit(trx, playerId, relic, 1, 'islet', islet.id);
         await trx('player_artefacts_found').insert({ player_id: playerId, item_id: relic.id }).onConflict(['player_id', 'item_id']).ignore();
         return { kind: 'artefact', location_id: islet.id, target_id: relic.id, remaining: 0, boost: 1, words: `${withArticleWord(relic.name)}` };
     }
@@ -228,16 +230,22 @@ export async function rollIsletFindWithin(trx: any, playerId: number, islet: { i
                 if (flipped !== 1) throw new Error('quank: his quest was finished twice at once');
                 await trx('player_quest_objectives').whereIn('objective_id', trx('quest_objectives').where({ quest_id: quest.id }).select('id'))
                     .where({ player_id: playerId }).update({ current_amount: 1, is_complete: true });
-                const receipt = await trx('items').where({ name: QUANK_RECEIPT_ITEM }).first('id');
-                if (receipt) await addItemToInventoryWithin(trx, playerId, receipt.id, 1);
+                const receipt = await trx('items').where({ name: QUANK_RECEIPT_ITEM }).first('id', 'name');
+                if (receipt) {
+                    await addItemToInventoryWithin(trx, playerId, receipt.id, 1);
+                    recordFindAfterCommit(trx, playerId, receipt, 1, 'islet', islet.id);
+                }
                 found = done({ target_id: receipt?.id ?? null, scene: 'quank_back', questDone: String(quest.name) });
             } else {
                 found = done({ scene: 'quank_owed' });
             }
         } else {
             // First met: before he goes, a Tidbit, half a Tiddle (Nathan, 2026-11-17)...
-            const tidbit = await trx('items').where({ name: QUANK_GIFT_ITEM }).first('id');
-            if (tidbit) await addItemToInventoryWithin(trx, playerId, tidbit.id, 1);
+            const tidbit = await trx('items').where({ name: QUANK_GIFT_ITEM }).first('id', 'name');
+            if (tidbit) {
+                await addItemToInventoryWithin(trx, playerId, tidbit.id, 1);
+                recordFindAfterCommit(trx, playerId, tidbit, 1, 'islet', islet.id);
+            }
             // ...and the scene's end starts his quest: next time, he wants it back.
             const questStarted = await startQuankQuestWithin(trx, playerId);
             found = done({ target_id: tidbit?.id ?? null, scene: 'quank', questStarted: questStarted ?? undefined });
@@ -265,9 +273,10 @@ export async function rollIsletFindWithin(trx: any, playerId: number, islet: { i
     if (pick.kind === 'chest') {
         // Dug up there and then: a Locked Rusty Chest for Geoffrey to open,
         // and a few loose coins from the digging. Nothing is left to work.
-        const chest = await trx('items').where({ name: DUG_CHEST_ITEM }).first('id');
+        const chest = await trx('items').where({ name: DUG_CHEST_ITEM }).first('id', 'name');
         if (!chest) return nothing;
         await addItemToInventoryWithin(trx, playerId, chest.id, 1);
+        recordFindAfterCommit(trx, playerId, chest, 1, 'islet', islet.id);
         const coins = CHEST_COINS_MIN + Math.floor(Math.random() * (CHEST_COINS_MAX - CHEST_COINS_MIN + 1));
         await creditGoldWithin(trx, { playerId, amount: coins, reason: 'strandline_coins' });
         return { kind: 'chest', location_id: islet.id, target_id: chest.id, remaining: 0, boost: 1 };

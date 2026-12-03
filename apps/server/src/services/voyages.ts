@@ -4,7 +4,7 @@ import { SERVER_ERROR } from '../lib/serviceResult';
 import { announcePlayersHere } from '../lib/realtime';
 import { MOUNT_RATE, TRAVEL_SKILL } from './travel';
 import { levelFromXp } from './xp';
-import { addItemToInventoryWithin } from './inventory';
+import { addItemToInventoryWithin, recordFindAfterCommit } from './inventory';
 import { creditGoldWithin } from './gold';
 import { endFightIfAny } from './combatFights';
 import { dropIsletFind, rollIsletFindWithin } from './isletFinds';
@@ -340,6 +340,7 @@ export async function arriveBySea(playerId: number, locationId: number, leg: Sea
                 const item = await trx('items').where({ name: strand.item }).first('id', 'name');
                 if (item) {
                     await addItemToInventoryWithin(trx, playerId, item.id, strand.quantity);
+                    recordFindAfterCommit(trx, playerId, item, strand.quantity, 'voyage', place.id);
                     words = strand.words;
                     events.push({ message: (strandText ?? 'On the tideline: {find}.').replace('{find}', words), itemName: item.name, quantity: strand.quantity });
                 }
