@@ -3,13 +3,14 @@ import TravelLog from './TravelLog'
 import LootLog from './LootLog'
 import ShipLog from './ShipLog'
 import './LogPanel.css'
+import SessionXp from './SessionXp'
 
 // The shell for both logs. Previously TravelLog owned its own launcher button
 // and panel chrome; that moved here so the two logs can share one button and
 // one frame, and TravelLog was reduced to just its entries. It is still mounted
 // and still live, rather than left behind as a second unused component.
 
-type Tab = 'loot' | 'travel' | 'ship'
+type Tab = 'loot' | 'travel' | 'ship' | 'session'
 
 // Must match the log-panel-out animation in LogPanel.css. The panel has to stay
 // mounted for the length of its own exit, or there is nothing left on screen to
@@ -91,6 +92,13 @@ export default function LogPanel({
                     >
                         Ship's Log
                     </button>
+                    {/* XP this session (lib/sessionXp.ts; Nathan, 2026-12-03). */}
+                    <button
+                        className={`log-panel-tab ${tab === 'session' ? 'active' : ''}`}
+                        onClick={() => setTab('session')}
+                    >
+                        Session
+                    </button>
                 </div>
                 <button className="log-panel-close" onClick={beginClose} aria-label="Close logs">✕</button>
             </div>
@@ -100,7 +108,9 @@ export default function LogPanel({
                     ? <LootLog refreshKey={lootRefreshKey} />
                     : tab === 'travel'
                         ? <TravelLog refreshKey={travelRefreshKey} />
-                        : <ShipLog refreshKey={travelRefreshKey} />}
+                        : tab === 'session'
+                            ? <SessionXp />
+                            : <ShipLog refreshKey={travelRefreshKey} />}
             </div>
         </div>
     )

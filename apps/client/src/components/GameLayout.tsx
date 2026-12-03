@@ -47,6 +47,7 @@ import { backdropClose } from '../lib/backdrop'
 import ErrorBoundary from './ErrorBoundary'
 import FriendsPanel from './FriendsPanel'
 import { useFriends, WHISPER_TO_EVENT, OPEN_PROFILE_EVENT } from '../lib/friends'
+import { watchSessionXp } from '../lib/sessionXp'
 
 // Opened now and then, so fetched when first opened (audit 2026-11-09, D2).
 const ForumPanel = lazy(() => import('./ForumPanel'))
@@ -760,6 +761,8 @@ export default function GameLayout({
   // The phone's Friends pop-up (the desktop has a side tab), and its count of
   // requests waiting for the drawer's mark (lib/friends.ts).
   const [showFriends, setShowFriends] = useState(false)
+  // XP this session counts from the moment the game opens (lib/sessionXp.ts).
+  useEffect(() => { watchSessionXp() }, [])
   const { incoming: friendRequests } = useFriends()
   // The Friends list's Whisper and name buttons (lib/friends.ts).
   useEffect(() => {

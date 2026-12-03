@@ -256,6 +256,8 @@ export async function awardXp(
         skillName,
         xp: total,
         level: levelFromXp(total),
+        // What the next level still wants, for the session tracker (client lib/sessionXp.ts).
+        toNext: xpToNextLevel(total),
         delta: xp,
         leveledUp,
     });
@@ -400,7 +402,7 @@ export async function staffSetXpWithin(
             .update({ xp: trx.raw('greatest(0, xp + ?)', [delta]) });
         const skillName = await skillNameById(skillId, trx);
         pushToPlayerAfterCommit(trx, playerId, 'skill_xp_changed', {
-            skillName, xp: target, level: levelFromXp(target), delta, leveledUp: false,
+            skillName, xp: target, level: levelFromXp(target), toNext: xpToNextLevel(target), delta, leveledUp: false,
         });
     }
     return { xp: target, level: levelFromXp(target) };

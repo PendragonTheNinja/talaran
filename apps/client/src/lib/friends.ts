@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { apiFetch } from './api'
-import { getSocket, SOCKET_RESYNC_EVENT } from './socket'
+import { onSocket, SOCKET_RESYNC_EVENT } from './socket'
 
 // Friends (server services/friends.ts), held once for the whole page: the
 // Friends tab lists them, a profile asks or accepts, and the tab's mark counts
@@ -52,12 +52,7 @@ function watch() {
     watching = true
     const reload = () => { loadFriends(true) }
     window.addEventListener(SOCKET_RESYNC_EVENT, reload)
-    const timer = setInterval(() => {
-        const socket = getSocket()
-        if (!socket) return
-        clearInterval(timer)
-        socket.on('friends_changed', reload)
-    }, 500)
+    onSocket('friends_changed', reload)
 }
 
 async function act(path: string, method: string, body?: unknown): Promise<string | null> {

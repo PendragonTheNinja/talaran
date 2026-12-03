@@ -10,6 +10,8 @@ let socket: Socket | null = null
  * that only hears live events (chat) can reload what it missed meanwhile.
  */
 export const SOCKET_RESYNC_EVENT = 'talaran:socket-resync'
+/** connectSocket() made a new socket: onSocket listeners move to it. */
+const SOCKET_REPLACED_EVENT = 'talaran:socket-replaced'
 
 /**
  * Fired on the window when the server takes this player out of the world for
@@ -67,6 +69,7 @@ export function connectSocket(playerId: number): Socket {
     if (connectedBefore) window.dispatchEvent(new Event(SOCKET_RESYNC_EVENT))
     connectedBefore = true
   })
+  window.dispatchEvent(new Event(SOCKET_REPLACED_EVENT))
   return socket
 }
 
@@ -181,18 +184,28 @@ export function disconnectSocket(): void {
  */
 export function onSocket(event: string, handler: (...args: never[]) => void): () => void {
   let bound: Socket | null = null
+  const h = handler as (...args: unknown[]) => void
   const attach = () => {
     if (!socket) return false
+    if (bound === socket) return true
+    bound?.off(event, h)
     bound = socket
-    bound.on(event, handler as (...args: unknown[]) => void)
+    bound.on(event, h)
     return true
   }
   let timer: ReturnType<typeof setInterval> | null = null
   if (!attach()) {
     timer = setInterval(() => { if (attach() && timer) { clearInterval(timer); timer = null } }, 100)
   }
+  // connectSocket() builds a NEW socket (a guest upgrading, a reconnect after
+  // idle): follow it, or the listener stays on the dead one (2026-12-03).
+  const follow = () => { attach() }
+  window.addEventListener(SOCKET_RESYNC_EVENT, follow)
+  window.addEventListener(SOCKET_REPLACED_EVENT, follow)
   return () => {
     if (timer) clearInterval(timer)
-    bound?.off(event, handler as (...args: unknown[]) => void)
+    window.removeEventListener(SOCKET_RESYNC_EVENT, follow)
+    window.removeEventListener(SOCKET_REPLACED_EVENT, follow)
+    bound?.off(event, h)
   }
 }

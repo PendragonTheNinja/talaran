@@ -440,3 +440,20 @@
     font-size: 12px;
 }
 .loot-search:focus { outline: none; border-color: var(--color-border-gold); }
+
+/* The Session tab (SessionXp.tsx). */
+.session-xp { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+.session-xp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+.session-xp-reset {
+    background: none; border: none; cursor: pointer; padding: 0;
+    color: var(--color-text-muted); font-family: var(--font-body); font-size: 12px; text-decoration: underline;
+}
+.session-xp-reset:hover { color: var(--color-gold); }
+.session-xp-empty { font-size: 13px; margin: 4px 0; }
+.session-xp-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.session-xp-icon { width: 26px; height: 26px; flex: 0 0 26px; object-fit: contain; }
+.session-xp-skill { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.session-xp-name { font-size: 13px; color: var(--color-text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-xp-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-xp-gained { font-size: 13px; color: var(--color-gold); flex: 0 0 auto; }
+.session-xp .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
