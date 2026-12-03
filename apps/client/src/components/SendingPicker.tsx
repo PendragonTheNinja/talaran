@@ -65,7 +65,7 @@ export default function SendingPicker({ store, busy, onSend }: {
                         disabled={busy} onClick={() => send(i.itemId, i.quantity, 'fetch')} />
                 ))}
             </div>
-            <p className="store-section">Carrying{full ? ' (the store is full; only stacks already there can be topped up)' : ''}</p>
+            <p className="store-section">Carrying{full ? ' (storage is full; only stacks already there can be topped up)' : ''}</p>
             <div className="store-grid panel-inset">
                 {carried === null && <p className="store-empty">Opening your pack…</p>}
                 {carried?.length === 0 && <p className="store-empty">Your pack is empty.</p>}

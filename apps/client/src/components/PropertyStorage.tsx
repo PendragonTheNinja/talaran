@@ -87,7 +87,7 @@ export default function PropertyStorage({
                 setData(store)
                 setCarried(pack.inventory ?? [])
             })
-            .catch(() => setError('Could not open the store.'))
+            .catch(() => setError('Could not open storage.'))
             .finally(() => setLoading(false))
     }, [shared, sharedPropertyId])
     useEffect(() => { load() }, [load, refreshKey])
@@ -133,7 +133,7 @@ export default function PropertyStorage({
     if (!data?.hasProperty) {
         return <p className="store-empty">
             {shared
-                ? (data?.away ? `Stand at ${data.owner ?? 'their'}'s homestead to use its store.` : 'That homestead is no longer shared with you.')
+                ? (data?.away ? `Stand at ${data.owner ?? 'their'}'s homestead to use its storage.` : 'That homestead is no longer shared with you.')
                 : 'You have nothing of your own here.'}
         </p>
     }
@@ -178,7 +178,7 @@ export default function PropertyStorage({
             </div>
 
             {!shared && storeMode && (
-                <p className="store-note">Tap items in your inventory to store them. Tap items in the store to take them back.</p>
+                <p className="store-note">Tap items in your inventory to store them. Tap items in storage to take them back.</p>
             )}
             {full && <p className="store-note">The store is full, though existing stacks can still be topped up.</p>}
             <ErrorLine message={error} className="store-error" />

@@ -587,7 +587,7 @@ const larderWard: SpellEffect = {
             xp_due: Math.round(castXp(spell) * hours / WARD_MAX_HOURS), xp_settled_at: null,
         }
         await trx('larder_wards').insert(record).onConflict('player_id').merge(record)
-        const fed = r.toppedUp ? ` ${r.toppedUp === 1 ? 'One empty trough fills' : `${r.toppedUp} empty troughs fill`} from your store.` : ''
+        const fed = r.toppedUp ? ` ${r.toppedUp === 1 ? 'One empty trough fills' : `${r.toppedUp} empty troughs fill`} from your homestead storage.` : ''
         // The pens' chosen feeds may not last the ward (services/husbandry.ts wardFeedWarning).
         const warn = r.warning ? ` ${r.warning}` : ''
         return {
@@ -653,21 +653,21 @@ async function ownStoresHere(conn: any, playerId: number): Promise<any[]> {
 async function sendingStore(conn: any, playerId: number, params: Record<string, unknown>): Promise<any> {
     const id = Math.floor(Number(params.propertyId))
     const store = (await ownStoresHere(conn, playerId)).find(p => Number(p.id) === id)
-    if (!store) throw new SpellAbort('You can only send to a store of your own on this island.')
+    if (!store) throw new SpellAbort('You can only send to storage of your own on this island.')
     return store
 }
 
 const sending: SpellEffect = {
     targets: async (playerId, spell) => {
         const stores = await ownStoresHere(db, playerId)
-        if (!stores.length) throw new SpellAbort('You have no store of your own on this island to send to.')
+        if (!stores.length) throw new SpellAbort('You have no storage of your own on this island to send to.')
         const out: SpellTarget[] = []
         for (const p of stores) {
             const items = await db('property_storage as ps').join('items as i', 'i.id', 'ps.item_id')
                 .where('ps.property_id', p.id).where('ps.quantity', '>', 0).orderBy('i.name')
                 .select('i.id as itemId', 'i.name', 'ps.quantity')
             out.push({
-                label: `${PROPERTY_WORD[p.type] ?? 'Store'}, ${p.location}`,
+                label: `${PROPERTY_WORD[p.type] ?? 'Storage'}, ${p.location}`,
                 cost: Number(spell.cost),
                 params: { propertyId: Number(p.id) },
                 detail: { slots: Number(p.storage_slots ?? 50), used: items.length, items },
@@ -696,7 +696,7 @@ const sending: SpellEffect = {
         // A shared store keeps a ledger of both keyholders' moves (services/propertyPartners.ts).
         await noteSharedMoveWithin(trx, store.id, playerId, itemId, fetch ? -moved.quantity : moved.quantity)
         afterCommit(trx, () => { notifyInventoryChanged(playerId); void announceSharedChange(store.id, playerId) })
-        const where = `${(PROPERTY_WORD[store.type] ?? 'store').toLowerCase()} at ${store.location}`
+        const where = `${(PROPERTY_WORD[store.type] ?? 'storage').toLowerCase()} at ${store.location}`
         return {
             message: fetch
                 ? `${moved.quantity} ${moved.name} come to your hand from your ${where}.`

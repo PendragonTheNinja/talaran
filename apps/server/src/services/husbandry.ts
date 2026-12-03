@@ -1027,7 +1027,7 @@ async function wardFeedWarning(trx: Knex.Transaction, propertyId: number, nowMs:
         if (have < qty) short.push(`${itemName} (${have} stored, up to ${qty} wanted)`);
     }
     if (!short.length) return null;
-    return `Your storehouse may run short of ${short.join(' and ')} before the ward ends. When it does, each pen takes the cheapest other feed it eats from the store, and goes unfed if there is none.`;
+    return `Your homestead storage may run short of ${short.join(' and ')} before the ward ends. When it does, each pen takes the cheapest other feed it eats from storage, and goes unfed if there is none.`;
 }
 
 /**
