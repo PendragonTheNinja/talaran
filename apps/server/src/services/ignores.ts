@@ -54,6 +54,9 @@ export async function addIgnore(playerId: number, target: { id?: number; usernam
     if (Number(count[0].n) >= IGNORE_MAX) return { ok: false, error: `You can ignore at most ${IGNORE_MAX} players.` };
 
     await db('player_ignores').insert({ player_id: playerId, ignored_id: other.id }).onConflict(['player_id', 'ignored_id']).ignore();
+    // Ignoring someone ends any friendship or request between you (services/friends.ts).
+    const { endFriendship } = await import('./friends');
+    await endFriendship(playerId, Number(other.id));
     return { ok: true, player: { id: Number(other.id), username: other.username } };
 }
 

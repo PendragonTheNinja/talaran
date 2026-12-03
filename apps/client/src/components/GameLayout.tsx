@@ -45,6 +45,8 @@ import JournalPanel from './JournalPanel'
 import type { SupportTab } from '../lib/talerStore'
 import { backdropClose } from '../lib/backdrop'
 import ErrorBoundary from './ErrorBoundary'
+import FriendsPanel from './FriendsPanel'
+import { useFriends, WHISPER_TO_EVENT, OPEN_PROFILE_EVENT } from '../lib/friends'
 
 // Opened now and then, so fetched when first opened (audit 2026-11-09, D2).
 const ForumPanel = lazy(() => import('./ForumPanel'))
@@ -755,6 +757,30 @@ export default function GameLayout({
   const [profilePlayerId, setProfilePlayerId] = useState<number | null>(null)
 
   const [chatDraft, setChatDraft] = useState<string | null>(null)
+  // The phone's Friends pop-up (the desktop has a side tab), and its count of
+  // requests waiting for the drawer's mark (lib/friends.ts).
+  const [showFriends, setShowFriends] = useState(false)
+  const { incoming: friendRequests } = useFriends()
+  // The Friends list's Whisper and name buttons (lib/friends.ts).
+  useEffect(() => {
+    const whisper = (e: Event) => {
+      const name = (e as CustomEvent<{ name: string }>).detail?.name
+      if (!name) return
+      setChatDraft(`${name}@`)
+      setShowFriends(false)
+      window.dispatchEvent(new Event(CHAT_OPEN_EVENT))
+    }
+    const profile = (e: Event) => {
+      const id = (e as CustomEvent<{ id: number }>).detail?.id
+      if (id) setProfilePlayerId(id)
+    }
+    window.addEventListener(WHISPER_TO_EVENT, whisper)
+    window.addEventListener(OPEN_PROFILE_EVENT, profile)
+    return () => {
+      window.removeEventListener(WHISPER_TO_EVENT, whisper)
+      window.removeEventListener(OPEN_PROFILE_EVENT, profile)
+    }
+  }, [])
   const [showStatsModal, setShowStatsModal] = useState(false)
   const [showQuestsModal, setShowQuestsModal] = useState(false)
   const [showFeatsModal, setShowFeatsModal] = useState(false)
@@ -856,7 +882,7 @@ export default function GameLayout({
     setOpenWorkstation(null)
     setProfilePlayerId(null)
     for (const close of [setShowAdmin, setShowCarpentryMenu, setShowCookingMenu, setShowCraftingMenu, setShowEvents,
-      setShowFarmPanel, setShowFeatsModal, setShowFishingMenu, setShowForagingMenu, setShowForgeMenu, setShowForum,
+      setShowFarmPanel, setShowFeatsModal, setShowFriends, setShowFishingMenu, setShowForagingMenu, setShowForgeMenu, setShowForum,
       setShowGuildPanel, setShowHighscores, setShowHuntingMenu, setShowJournal, setShowKilnModal, setShowLapidaryMenu,
       setShowManual, setShowMessages, setShowNews, setShowQuestsModal, setShowSettings, setShowSmeltModal,
       setShowStatsModal, setShowSupport, setShowTalarFill, setShowTanningModal, setShowTextileMenu]) close(false)
@@ -1023,6 +1049,7 @@ export default function GameLayout({
     { label: 'Messages', onClick: () => { closeAllPanels(); setShowMessages(true) }, badge: unreadMessages },
     { label: 'Forum', onClick: () => { closeAllPanels(); setShowForum(true) }, badge: unreadForum },
     { label: 'Guild', onClick: () => { closeAllPanels(); setShowGuildPanel(true) } },
+    { label: 'Friends', onClick: () => { closeAllPanels(); setShowFriends(true) }, badge: friendRequests },
     { label: 'News', onClick: () => { closeAllPanels(); setShowNews(true) } },
     { label: 'Highscores', onClick: () => { closeAllPanels(); setShowHighscores(true) } },
     // In the drawer from the start: the Manual and Feats both shipped without
@@ -1627,6 +1654,14 @@ export default function GameLayout({
         </div>
       )}
 
+      {showFriends && (
+        <div className="modal-overlay" {...backdropClose(() => setShowFriends(false))}>
+          <div className="quests-popup" onClick={e => e.stopPropagation()}>
+            <button className="modal-close-btn" onClick={() => setShowFriends(false)}>✕</button>
+            <FriendsPanel />
+          </div>
+        </div>
+      )}
       {showFeatsModal && (
         <div className="modal-overlay" {...backdropClose(() => setShowFeatsModal(false))}>
           <div className="quests-popup" onClick={e => e.stopPropagation()}>

@@ -13,6 +13,7 @@ import { backdropClose } from '../lib/backdrop'
 import ReportPlayer from './ReportPlayer'
 import './ReportPlayer.css'
 import { useIgnores, loadIgnores, ignorePlayer, unignorePlayer } from '../lib/ignores'
+import { useFriends, loadFriends, askFriend, acceptFriend } from '../lib/friends'
 
 interface ProfileSkill {
     name: string
@@ -268,6 +269,7 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                                         Message
                                     </button>
                                 )}
+                                <FriendButton playerId={profile.player.id} />
                                 {onTrade && profile.canTrade && (
                                     <button className="btn btn-gold profile-whisper-btn" onClick={() => onTrade(profile.player.id)}>
                                         Trade
@@ -438,6 +440,30 @@ function IgnoreButton({ playerId, username }: { playerId: number; username: stri
         <>
             <button className="profile-report-btn" disabled={busy} onClick={toggle}>
                 {on ? `Stop ignoring ${username}` : `Ignore ${username}`}
+            </button>
+            {error && <span className="profile-ignore-error">{error}</span>}
+        </>
+    )
+}
+
+/** Ask, accept, or show where you stand with this player (lib/friends.ts). */
+function FriendButton({ playerId }: { playerId: number }) {
+    const { list } = useFriends()
+    const [busy, setBusy] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+    useEffect(() => { loadFriends() }, [])
+    const kind = list.find(f => f.id === playerId)?.kind ?? 'none'
+    const run = async (fn: () => Promise<unknown>) => {
+        setBusy(true); setError(null)
+        try { await fn() } catch (e) { setError(e instanceof Error ? e.message : 'That did not work.') } finally { setBusy(false) }
+    }
+    if (kind === 'friend') return <span className="profile-friend-state">Friends</span>
+    if (kind === 'outgoing') return <span className="profile-friend-state">Asked to be friends</span>
+    return (
+        <>
+            <button className="btn btn-gold profile-whisper-btn" disabled={busy}
+                onClick={() => run(() => kind === 'incoming' ? acceptFriend(playerId) : askFriend({ playerId }))}>
+                {kind === 'incoming' ? 'Accept Friend' : 'Add Friend'}
             </button>
             {error && <span className="profile-ignore-error">{error}</span>}
         </>

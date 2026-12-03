@@ -7,8 +7,10 @@ import { apiFetch } from '../lib/api'
 import './TabbedPanel.css'
 import UiIcon from './UiIcon'
 import HoverTip from './HoverTip'
+import FriendsPanel from './FriendsPanel'
+import { useFriends, loadFriends } from '../lib/friends'
 
-type TabKey = 'skills' | 'stats' | 'quests' | 'feats'
+type TabKey = 'skills' | 'stats' | 'quests' | 'feats' | 'friends'
 
 interface EquipmentData {
     head: any | null; neck: any | null; back: any | null; chest: any | null
@@ -42,10 +44,14 @@ const TABS: { key: TabKey; label: string; icon: string; fallback: string }[] = [
     { key: 'stats', label: 'Stats', icon: 'tab-stats', fallback: '📊' },
     { key: 'quests', label: 'Quests', icon: 'tab-quests', fallback: '❗' },
     { key: 'feats', label: 'Feats', icon: 'tab-feats', fallback: '✦' },
+    { key: 'friends', label: 'Friends', icon: 'tab-friends', fallback: '👥' },
 ]
 
 export default function TabbedPanel({ playerId, skills, equipmentData, onEquipmentUpdate, onInventoryUpdate, playerName, totalLevel, totalXp, combatLevel, gold }: TabbedPanelProps) {
     const [active, setActive] = useState<TabKey>('skills')
+    // Requests waiting mark the Friends tab (lib/friends.ts).
+    const { incoming } = useFriends()
+    useEffect(() => { loadFriends() }, [])
 
     /**
      * What the player is wearing, for the Skills header.
@@ -112,6 +118,7 @@ export default function TabbedPanel({ playerId, skills, equipmentData, onEquipme
                             aria-pressed={active === t.key}
                         >
                             <UiIcon className="tab-icon" name={t.icon} fallback={t.fallback} />
+                            {t.key === 'friends' && incoming > 0 && <span className="tab-badge">{incoming}</span>}
                         </button>
                     </HoverTip>
                 ))}
@@ -133,6 +140,7 @@ export default function TabbedPanel({ playerId, skills, equipmentData, onEquipme
                 {active === 'stats' && <PlayerStats playerId={playerId} />}
                 {active === 'quests' && <QuestsView />}
                 {active === 'feats' && <FeatsPanel />}
+                {active === 'friends' && <FriendsPanel />}
             </div>
         </div>
     )

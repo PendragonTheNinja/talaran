@@ -102,6 +102,8 @@
 .profile-actions {
     display: flex;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 0 16px 10px;
 }
@@ -303,3 +305,6 @@
 .profile-tryon-actions .btn { font-size: 11px; padding: 3px 10px; white-space: nowrap; }
 /* Words over a bright patch of backdrop (a sunset, snow) stay readable. */
 .profile-top > .profile-header { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+
+/* Where you stand with this player, beside the buttons (FriendButton). */
+.profile-friend-state { font-size: 13px; color: var(--color-gold); padding: 0 4px; }

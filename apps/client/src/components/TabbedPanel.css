@@ -62,3 +62,21 @@ img.tab-icon { width: 32px; height: 32px; margin: 0 auto; }
   min-height: 0;
   padding: var(--space-sm);
 }
+/* Friend requests waiting, on the Friends tab (lib/friends.ts); the phone's nav badge's look. */
+.tab-btn { position: relative; }
+.tab-badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  background: var(--color-red);
+  color: #fff;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  border-radius: 8px;
+  padding: 0 5px;
+  min-width: 16px;
+  text-align: center;
+  pointer-events: none;
+}
