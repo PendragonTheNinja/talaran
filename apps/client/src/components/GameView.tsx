@@ -251,6 +251,9 @@ export default function GameView({
   const [timerMax, setTimerMax] = useState(0)
   const [log, setLog] = useState<LogEntry[]>([])
   const [botCheckPending, setBotCheckPending] = useState(false)
+  // Read by the timer watchdog, which runs in a timeout and would otherwise see a stale value.
+  const botCheckPendingRef = useRef(false)
+  useEffect(() => { botCheckPendingRef.current = botCheckPending }, [botCheckPending])
   const botCheckInputRef = useRef<HTMLInputElement>(null)
   const [botCheckAnswer, setBotCheckAnswer] = useState('')
   // The question, drawn by the server (lib/botCheckImage.ts there) as a PNG data URL.
@@ -1390,7 +1393,20 @@ export default function GameView({
           onInventoryUpdate()
           return
         }
-        if (a.bot_check_pending) { onPlayerDataUpdate(); return }
+        if (a.bot_check_pending) {
+          // The check is waiting but this page never heard of it: a tab left in
+          // the background whose socket slept through the push. Raise it here,
+          // so the tab shows [B] while the player is elsewhere (forum,
+          // 2026-12-03: "the [B] has disappeared in my tab").
+          if (!botCheckPendingRef.current) {
+            try {
+              const d = await apiFetch<{ image?: string; none?: boolean }>('/api/actions/bot-check/new', { method: 'POST' })
+              if (d.image) { setBotCheckImage(d.image); setBotCheckPending(true) }
+            } catch { /* asked again on the next pass, or on return */ }
+          }
+          onPlayerDataUpdate()
+          return
+        }
         const left = (new Date(a.completes_at).getTime() - serverNow()) / 1000
         const length = Number(a.last_timer_seconds) || 0
         if (left > 0 && left <= length + 30) {
