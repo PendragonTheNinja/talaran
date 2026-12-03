@@ -7,7 +7,7 @@ import db from '../db';
 // player's own setting, so reading it outside the move's transaction is fine:
 // the worst a race can do is let through the move the player asked for.
 
-export const LOCKED_REFUSAL = 'That is locked. Unlock it from its menu first.';
+export const LOCKED_REFUSAL = 'That is locked. Remove the lock from its menu first.';
 
 export async function lockedItemIds(playerId: number, trx: any = db): Promise<Set<number>> {
     const rows = await trx('player_item_locks').where({ player_id: playerId }).select('item_id');

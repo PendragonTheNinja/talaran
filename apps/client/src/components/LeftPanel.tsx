@@ -540,7 +540,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                 return
               }
               if (dropMode) {
-                if (item.locked) { setError(`${item.name} is locked. Unlock it from its menu to drop it.`); return }
+                if (item.locked) { setError(`${item.name} is locked. Remove the lock from its menu to drop it.`); return }
                 const qty = Math.min(dropAmount || 1, item.quantity)
                 onDropItem(item.item_id, qty)
               } else if (isFirewood(item)) {
@@ -919,7 +919,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                   setContextMenu(null)
                   void toggleLock(item)
                 }}>
-                  {contextMenu.item.locked ? 'Unlock' : 'Lock'}
+                  {contextMenu.item.locked ? 'Remove Lock' : 'Lock'}
                 </button>
               )}
               <div className="context-menu-divider" />
