@@ -95,6 +95,8 @@ interface FarmState {
     hasFarmstead: boolean; atNovita: boolean; farmingLevel: number; hasHoe: boolean
     /** A scythe in hand: a grain or flax harvest comes in quicker and larger (server services/farming.ts). */
     hasScythe?: boolean
+    /** The crops a scythe cuts, by name (server services/farming.ts). */
+    scytheCrops?: string[]
     /** Fields count highest-tier island first for the experience share, across every homestead. */
     fieldOrder?: FieldOrder
     build?: {
@@ -157,6 +159,12 @@ interface FarmPanelProps {
 type FarmTab = 'storage' | 'fields' | 'animals' | 'processing'
 const FARM_TABS: FarmTab[] = ['storage', 'fields', 'animals', 'processing']
 const FARM_TAB_KEY = 'talaran-farm-tab'
+
+/** What a scythe is for, by name while the list is short (Wild Grain, Barley, and Flax). */
+function scytheWords(crops: string[] | undefined): string {
+    if (!crops?.length || crops.length > 4) return 'grain crops and flax'
+    return listWords(crops)
+}
 
 export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, storeMode, onToggleStoreMode, storeAmount, onStoreAmountChange, storeRefresh, onHelp }: FarmPanelProps) {
     const [data, setData] = useState<FarmState | null>(null)
@@ -307,9 +315,9 @@ export default function FarmPanel({ onClose, onActionStarted, onStartRecipe, sto
                                 {data.hasHoe ? 'Hoe' : 'No hoe'}<span className="farm-tool-use">to till and sow</span>
                             </span>
                             <span className={`farm-tool ${data.hasScythe ? 'tool-on' : 'tool-off'}`}
-                                title="A scythe brings in grain and flax quicker, with more to show for it. Any crop can be harvested by hand.">
+                                title={`A scythe brings in ${listWords(data.scytheCrops?.length ? data.scytheCrops : ['grain crops', 'flax'])} quicker, with more to show for it. Any crop can be harvested by hand.`}>
                                 <img src={getItemIcon('Ambren Scythe')} alt="" draggable={false} />
-                                {data.hasScythe ? 'Scythe' : 'No scythe'}<span className="farm-tool-use">to harvest grain and flax</span>
+                                {data.hasScythe ? 'Scythe' : 'No scythe'}<span className="farm-tool-use">to harvest {scytheWords(data.scytheCrops)}</span>
                             </span>
                             <span>Fields {data.plots?.length ?? 0} / {data.plotCap ?? 1}</span>
                         </div>

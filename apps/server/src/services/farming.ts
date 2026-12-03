@@ -393,6 +393,10 @@ export async function getFarmState(playerId: number) {
     // The harvest's tool beside the hoe (forum, 2026-12-02): the hoe tills, sows,
     // and uproots; a scythe only quickens and fattens a grain or flax harvest.
     const scythe = await equippedTool(playerId, 'scythe');
+    // The crops a scythe cuts, by name, so the farm screen can say which (a new
+    // grain crop joins the list with no code; forum, 2026-12-03).
+    const scytheCrops = (await db('crops').where({ is_active: true }).whereIn('crop_type', SCYTHE_CROP_TYPES)
+        .orderBy(['plant_level', 'name']).pluck('name')) as string[];
 
     // Crops this homestead's soil takes (its island's, or any that grow anywhere:
     // the sow check in startSow), with how many seeds the player is holding.
@@ -458,6 +462,7 @@ export async function getFarmState(playerId: number) {
             farmingLevel: farmingLvl,
             hasHoe: !!hoe,
             hasScythe: !!scythe,
+            scytheCrops,
             build: {
                 carpentryReq: CARPENTRY_REQ,
                 cost: FARM_ESTABLISH_COST,
@@ -530,6 +535,7 @@ export async function getFarmState(playerId: number) {
         farmingLevel: farmingLvl,
         hasHoe: !!hoe,
         hasScythe: !!scythe,
+        scytheCrops,
         homeName: home?.name ?? null,
         property: { id: property.id, tier: tierNow, plotSlots: property.plot_slots, storageSlots: Number(property.storage_slots ?? 50) },
         upgrade,
