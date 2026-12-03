@@ -423,34 +423,16 @@ export const extraQueries: Record<string, QueryHandler> = {
     'tools': async (param?: string) => {
         const skill = (param || '').trim();
         if (!skill) return null;
-        const { HAND_TOOLS_BY_ACTION } = await import('./toolWear');
+        const { HAND_TOOLS_BY_ACTION, TOOL_ACTION_WORDS, CARRIED_TOOLS } = await import('./toolWear');
         const { gateSkill } = await import('./equipGates');
-        const USE: Record<string, string> = {
-            woodcutting: 'Chopping', mining_rock: 'Mining', mining_vein: 'Mining', fishing_rod: 'Casting',
-            fishing_net: 'Netting', fishing_cut_bait: 'Cutting bait', hunting: 'Hunting', foraging: 'Foraging',
-            sawing: 'Sawing', farm_till: 'Tilling', farm_till_all: 'Tilling', farm_harvest: 'Cutting grain and flax', farm_harvest_all: 'Cutting grain and flax',
-            farm_establish: 'Building', farm_upgrade: 'Building', farm_build_plot: 'Building', shop_establish: 'Building',
-            shop_upgrade: 'Building', husbandry_build_pen: 'Building', husbandry_demolish_pen: 'Building',
-            guild_build: 'Building', vessel_build: 'Building', cooking_build_hearth: 'Building a hearth',
-            husbandry_feed: 'Feeding', husbandry_feed_all: 'Feeding', husbandry_muck: 'Mucking out', husbandry_muck_all: 'Mucking out',
-            husbandry_slaughter: 'Butchering', husbandry_slaughter_all: 'Butchering', husbandry_tame: 'Haltering a horse',
-            husbandry_collect: 'Milking', husbandry_collect_all: 'Milking',
-        };
-        // Carried, and never worn down: a bucket holds milk and waters a field,
-        // a tinderbox lights a fire.
-        const CARRIED: Record<string, [string, string][]> = {
-            cooking: [['tinderbox', 'Lighting a fire']],
-            farming: [['bucket', 'Tending (carried)']],
-            husbandry: [['bucket', 'Carrying milk (carried)']],
-        };
         const uses = new Map<string, Set<string>>();
         const note = (sub: string, use: string) => { if (!uses.has(sub)) uses.set(sub, new Set()); uses.get(sub)!.add(use); };
         for (const [action, spec] of Object.entries(HAND_TOOLS_BY_ACTION)) {
             if (spec.skill.toLowerCase() !== skill.toLowerCase()) continue;
             const subs = Array.isArray(spec.tools) ? spec.tools : (spec.can ?? []);
-            for (const sub of subs) note(sub, USE[action] ?? action);
+            for (const sub of subs) note(sub, TOOL_ACTION_WORDS[action] ?? action);
         }
-        for (const [sub, use] of CARRIED[skill.toLowerCase()] ?? []) note(sub, use);
+        for (const [sub, use] of CARRIED_TOOLS[skill.toLowerCase()] ?? []) note(sub, use);
 
         // Wayfaring wears its gear rather than working with it: a staff and
         // boots on foot (items.agility_reduction, services/travel.ts), the

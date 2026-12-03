@@ -306,3 +306,8 @@
     line-height: 1.45;
     color: var(--color-text-muted);
 }
+
+/* A recipe's wildcard page ("Any Cooked Fish"): what counts, in order. */
+.mitem-members { list-style: none; padding-left: 0; }
+.mitem-member { display: flex; align-items: center; gap: 10px; }
+.mitem-member-icon { width: 32px; height: 32px; object-fit: contain; flex: 0 0 32px; }

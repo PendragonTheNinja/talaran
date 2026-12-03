@@ -6,7 +6,7 @@ import { plotCost, plotCapForLevel, FARMSTEAD_TOWN, PERENNIAL_REGROWTH_SHARE } f
 import { BUILD_SECONDS } from '../services/guildHall';
 import { ESTABLISH_COST, ESTABLISH_SECONDS, SHOP_TOWN, SHOP_TIERS, CARPENTRY_REQ, SALE_TAX_RATE } from '../services/shops';
 import { extraQueries, talarPathRows } from '../services/manualQueries';
-import { buildItemPage } from '../services/itemPage';
+import { buildItemPage, buildKindPage } from '../services/itemPage';
 import { buildSpellPage, spellIndexRows } from '../services/spellPage';
 import { searchManual } from '../services/manualSearch';
 import { gateSkill } from '../services/equipGates';
@@ -954,7 +954,8 @@ router.get('/item/:name', async (req: Request, res: Response) => {
         const raw = req.params.name;
         const name = decodeURIComponent(Array.isArray(raw) ? raw[0] : raw);
         // A spell named in a Manual table links here like an item does.
-        const page = (await buildItemPage(name)) ?? (await buildSpellPage(name));
+        // A recipe's wildcard ("Any Cooked Fish") has a page of its own, listing what counts.
+        const page = (await buildItemPage(name)) ?? (await buildKindPage(name)) ?? (await buildSpellPage(name));
         if (!page) {
             res.status(404).json({ error: 'No such item.' });
             return;

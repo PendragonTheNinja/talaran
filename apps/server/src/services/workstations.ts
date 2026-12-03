@@ -992,12 +992,7 @@ export async function checkStation(playerId: number, recipe: any, spend = true):
     // No bench of your own, and either no public one here or you have not been
     // granted it. Say which: "you need your own workstation" is misleading when
     // the truth is you never asked the smith.
-    const stationLabel = recipe.station === 'cooking' ? 'hearth'
-        : recipe.station === 'smithing' ? 'forge'
-        : recipe.station === 'carpentry' ? 'workshop'
-        : recipe.station === 'lapidary' ? 'lapidary'
-        : recipe.station === 'textile' ? 'spinning wheel and loom'
-        : 'workstation'
+    const stationLabel = stationWord(recipe.station)
     // A station type with a keeper's bench you have not been given the run of.
     // Away from the keeper's town, "speak to him here" points at nobody: say
     // where the public one is.
@@ -1081,4 +1076,15 @@ export async function recipeTimerWithTools(playerId: number, recipe: any): Promi
     // A timer calculation, not a decision to cook. Never buys fuel.
     const check = await checkStation(playerId, recipe, false)
     return Math.max(1, Math.round(recipe.timer_seconds * check.multiplier))
+}
+
+/** A station type (workstations.type) as a player calls it: "the forge", "your own hearth". */
+export function stationWord(type: string | null | undefined): string {
+    return type === 'cooking' ? 'hearth'
+        : type === 'smithing' ? 'forge'
+        : type === 'carpentry' ? 'workshop'
+        : type === 'lapidary' ? 'lapidary'
+        : type === 'textile' ? 'spinning wheel and loom'
+        : type === 'tanning' ? 'tannery'
+        : 'workstation'
 }

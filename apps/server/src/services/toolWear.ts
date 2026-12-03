@@ -49,6 +49,26 @@ interface HandToolSpec {
     optional?: boolean
 }
 
+/** What each action does with its hand tool, as the manual and item pages say it. */
+export const TOOL_ACTION_WORDS: Record<string, string> = {
+    woodcutting: 'Chopping', mining_rock: 'Mining', mining_vein: 'Mining', fishing_rod: 'Casting',
+    fishing_net: 'Netting', fishing_cut_bait: 'Cutting bait', hunting: 'Hunting', foraging: 'Foraging',
+    sawing: 'Sawing', farm_till: 'Tilling', farm_till_all: 'Tilling', farm_harvest: 'Cutting grain and flax', farm_harvest_all: 'Cutting grain and flax',
+    farm_establish: 'Building', farm_upgrade: 'Building', farm_build_plot: 'Building', shop_establish: 'Building',
+    shop_upgrade: 'Building', husbandry_build_pen: 'Building', husbandry_demolish_pen: 'Building',
+    guild_build: 'Building', vessel_build: 'Building', cooking_build_hearth: 'Building a hearth',
+    husbandry_feed: 'Feeding', husbandry_feed_all: 'Feeding', husbandry_muck: 'Mucking out', husbandry_muck_all: 'Mucking out',
+    husbandry_slaughter: 'Butchering', husbandry_slaughter_all: 'Butchering', husbandry_tame: 'Haltering a horse',
+    husbandry_collect: 'Milking', husbandry_collect_all: 'Milking',
+};
+// Carried, and never worn down: a bucket holds milk and waters a field,
+// a tinderbox lights a fire.
+export const CARRIED_TOOLS: Record<string, [string, string][]> = {
+    cooking: [['tinderbox', 'Lighting a fire']],
+    farming: [['bucket', 'Tending (carried)']],
+    husbandry: [['bucket', 'Carrying milk (carried)']],
+};
+
 const BUILD = ['mallet', 'saw']
 
 /**

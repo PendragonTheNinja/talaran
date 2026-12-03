@@ -14,6 +14,9 @@ import { SIGHTING_ITEM, VAST_ONE_IN } from './shipLog';
 import { BURNT_BY_SUBTYPE } from './recipes';
 import { ALE_ITEM } from './rounds';
 import { provisionSeconds } from '../lib/provisionSeconds';
+import { HAND_TOOLS_BY_ACTION, TOOL_ACTION_WORDS, CARRIED_TOOLS } from './toolWear';
+import { stationWord } from './workstations';
+import { HUNT_AMMO } from './hunting';
 
 // Item pages.
 //
@@ -91,6 +94,11 @@ export interface ItemPage {
      * so the page says what the fight does.
      */
     purpose: ItemPurpose[];
+    /**
+     * A recipe's wildcard ingredient ("Any Cooked Fish": buildKindPage) rather
+     * than an item: everything that counts, in the order a recipe spends them.
+     */
+    members?: { name: string; tier: number | null; heals: number | null }[];
 }
 
 export interface ItemPurpose {
@@ -128,6 +136,11 @@ export const COVERED_TABLES: { table: string; column: string; note?: string }[] 
     { table: 'fish_species', column: 'item_name' },
     { table: 'crops', column: 'seed_item_name' },
     { table: 'trap_targets', column: 'drop_table' },
+    // Bench tools: the slot that takes an item is a use of it (toolUses, 2026-12-03).
+    { table: 'workstation_slot_types', column: 'accepts_names' },
+    // Staff records (docs/anti-cheat-plan.md): who picked up what, and how many of each item exist. Neither is a way to get or use an item.
+    { table: 'ground_pickups', column: 'item_id', note: 'anti-cheat record of pickups, not a source' },
+    { table: 'item_census', column: 'item_id', note: 'staff item census, not a source' },
     { table: 'trap_types', column: 'item_name' },
     { table: 'quests', column: 'reward_items' },
     { table: 'animal_species', column: 'mount_item_name' },
@@ -433,7 +446,8 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
     for (const r of recipes) {
         if (String(r.output_item_name).toLowerCase() === name.toLowerCase()) {
             const inputs = asArray(r.inputs).map((i: any) => ({
-                name: String(i.itemName ?? i.name),
+                // A wildcard input ({ subtype, label }) by its label: "Any Cooked Fish", never "undefined".
+                name: String(i.itemName ?? i.name ?? i.label ?? i.subtype),
                 qty: Number(i.qty ?? i.quantity ?? 1),
             }));
             sources.push({
@@ -456,7 +470,8 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
         if (r.byproduct_item_name && Number(r.byproduct_qty) > 0
             && String(r.byproduct_item_name).toLowerCase() === name.toLowerCase()) {
             const inputs = asArray(r.inputs).map((i: any) => ({
-                name: String(i.itemName ?? i.name),
+                // A wildcard input ({ subtype, label }) by its label: "Any Cooked Fish", never "undefined".
+                name: String(i.itemName ?? i.name ?? i.label ?? i.subtype),
                 qty: Number(i.qty ?? i.quantity ?? 1),
             }));
             sources.push({
@@ -643,14 +658,16 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
     // ── What it is for ──────────────────────────────────────────────────────
 
     for (const r of recipes) {
+        // By name, or as one of a wildcard's kind: a cooked trout is "any cooked fish".
         const used = asArray(r.inputs).find(
-            (i: any) => String(i.itemName ?? i.name).toLowerCase() === name.toLowerCase(),
+            (i: any) => String(i.itemName ?? i.name ?? '').toLowerCase() === name.toLowerCase()
+                || (!!i.subtype && !!item.subtype && i.subtype === item.subtype),
         );
         if (!used) continue;
         uses.push({
             kind: r.skill,
             into: r.output_item_name,
-            detail: `Level ${r.required_level} · needs ${used.qty ?? used.quantity ?? 1}`,
+            detail: `Level ${r.required_level} · needs ${used.qty ?? used.quantity ?? 1}${used.subtype ? ` ${String(used.label ?? 'of its kind').toLowerCase()}` : ''}`,
             link: SKILL_PAGE[r.skill],
         });
     }
@@ -916,6 +933,7 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
     await loadRoadFinds();
     sources.push(...codeSources(name));
     uses.push(...codeUses(name));
+    uses.push(...await toolUses(item, name));
 
     // Some recipes exist twice: once as a row in `recipes` and once as a
     // constant in a service. Both are real and both are read, so an Ambren Saw
@@ -1126,3 +1144,113 @@ function purposeOf(item: any): ItemPurpose[] {
     return out;
 }
 
+
+/** A skill's page in the manual, by its name ("Hunting" -> skills/hunting). */
+const skillPage = (skill: string) => `skills/${skill.toLowerCase().replace(/ /g, '-')}`;
+
+/**
+ * What a tool is for (forum, 2026-12-03: every pickaxe, tongs, and cauldron
+ * page said it was "an end in itself", and only the Ambren Arrow said it was
+ * shot). Read from the rules that use them, never a list of its own: a hand
+ * tool from HAND_TOOLS_BY_ACTION (services/toolWear.ts) in the manual's own
+ * words for each action, a carried one from CARRIED_TOOLS, a bench tool from
+ * the slots that take it (workstation_slot_types), and any arrow.
+ */
+async function toolUses(item: any, name: string): Promise<ItemUse[]> {
+    const out: ItemUse[] = [];
+    const seen = new Set<string>();
+    const add = (u: ItemUse) => {
+        const key = `${u.kind}|${u.into}`;
+        if (!seen.has(key)) { seen.add(key); out.push(u); }
+    };
+    const sub = item.subtype ? String(item.subtype) : null;
+    if (sub) {
+        for (const [action, spec] of Object.entries(HAND_TOOLS_BY_ACTION)) {
+            const subs = Array.isArray(spec.tools) ? spec.tools : (spec.can ?? []);
+            if (!subs.includes(sub)) continue;
+            add({
+                kind: spec.skill,
+                into: TOOL_ACTION_WORDS[action] ?? spec.skill,
+                detail: spec.optional ? 'Held in hand, it makes the work go quicker' : 'Held in hand while you work',
+                link: skillPage(spec.skill),
+            });
+        }
+        for (const [skill, list] of Object.entries(CARRIED_TOOLS)) {
+            for (const [s, use] of list) {
+                if (s !== sub) continue;
+                const skillName = skill.charAt(0).toUpperCase() + skill.slice(1);
+                add({ kind: skillName, into: use, detail: 'Carried in your pack', link: skillPage(skillName) });
+            }
+        }
+        if (sub === 'arrow' && name.toLowerCase() !== HUNT_AMMO.toLowerCase()) {
+            add({ kind: 'Hunting', into: 'Every shot taken', detail: 'One spent per shot, and often recovered afterwards', link: 'skills/hunting' });
+        }
+    }
+    const slots = await db('workstation_slot_types').select('station_type', 'label', 'accepts_subtype', 'accepts_names');
+    for (const slot of slots) {
+        let named: string[] = [];
+        try { const v = JSON.parse(String(slot.accepts_names ?? '[]')); named = Array.isArray(v) ? v.map(String) : []; } catch { named = []; }
+        const fits = (sub && slot.accepts_subtype === sub) || named.some((n) => n.toLowerCase() === name.toLowerCase());
+        if (!fits) continue;
+        add({
+            kind: 'Bench tool',
+            into: `The ${String(slot.label).toLowerCase()} of a ${stationWord(slot.station_type)}`,
+            detail: 'Fitted to your own bench; the recipes that call for it need it there',
+        });
+    }
+    return out;
+}
+
+/**
+ * A recipe's wildcard ingredient as a page of its own (forum, 2026-12-03:
+ * "Any Cooked Fish" linked to nothing). Every item of the kind, in the order a
+ * recipe spends them: wildcardStacks in services/recipes.ts takes the least
+ * healing first, then the lowest tier, so a stew eats the plainest fish and
+ * leaves the best. That order is restated here as a query; change one, change
+ * both. Its uses are the recipes that ask for the kind.
+ */
+export async function buildKindPage(label: string): Promise<ItemPage | null> {
+    const recipes = await db('recipes').where('is_active', true).select('name', 'skill', 'required_level', 'output_item_name', 'inputs');
+    let subtype: string | null = null;
+    let shown = label;
+    const uses: ItemUse[] = [];
+    for (const r of recipes) {
+        const want = asArray(r.inputs).find((i: any) => i.subtype && String(i.label ?? '').toLowerCase() === label.toLowerCase());
+        if (!want) continue;
+        subtype = String(want.subtype);
+        shown = String(want.label);
+        uses.push({
+            kind: r.skill,
+            into: r.output_item_name,
+            detail: `Level ${r.required_level} · needs ${want.qty ?? 1}`,
+            link: SKILL_PAGE[r.skill],
+        });
+    }
+    if (!subtype) return null;
+    const members = await db('items').where({ subtype, is_active: true })
+        .orderBy([{ column: 'heal_amount', order: 'asc' }, { column: 'tier', order: 'asc' }, { column: 'name', order: 'asc' }])
+        .select('name', 'tier', 'heal_amount');
+    return {
+        name: shown,
+        description: 'Any one of these will do. A recipe takes the plainest first, the one that heals least and then the lowest tier, so your best are kept back.',
+        type: 'kind',
+        subtype,
+        quality: null,
+        tier: null,
+        slot: null,
+        levelRequired: null,
+        value: null,
+        sources: [],
+        uses,
+        mends: null,
+        provision: null,
+        fromCreature: false,
+        creatureCount: 0,
+        purpose: [],
+        members: members.map((m: any) => ({
+            name: m.name,
+            tier: m.tier ?? null,
+            heals: m.heal_amount !== null && m.heal_amount !== undefined ? Number(m.heal_amount) : null,
+        })),
+    };
+}

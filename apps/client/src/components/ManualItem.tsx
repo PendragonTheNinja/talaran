@@ -42,6 +42,8 @@ interface ItemPage {
     creatureCount?: number
     /** What it does worn or eaten, with what the numbers mean (server services/itemPage.ts). */
     purpose?: { kind: string; text: string; explain?: string }[]
+    /** A recipe's wildcard ("Any Cooked Fish"): what counts, in the order a recipe spends it. */
+    members?: { name: string; tier: number | null; heals: number | null }[]
 }
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
@@ -160,7 +162,7 @@ export default function ManualItem({
     // Facts worth stating. A row that would only say "none" is left out rather
     // than printed empty, which is what makes a short entry look deliberate.
     const facts: [string, string][] = []
-    facts.push(['Kind', kindOf(page)])
+    facts.push(['Kind', page.members ? `Any of ${page.members.length}` : kindOf(page)])
     if (page.quality) facts.push(['Grade', sentence(page.quality)])
     if (page.tier) facts.push(['Tier', String(page.tier)])
     if (page.slot) facts.push(['Worn', SLOT_WORDS[page.slot] || sentence(page.slot)])
@@ -261,6 +263,25 @@ export default function ManualItem({
                 ))}
             </dl>
 
+            {page.members ? (
+                <section className="mitem-section">
+                    <h2 className="mitem-section-title">What counts, in the order it is taken</h2>
+                    <ol className="mitem-list mitem-members">
+                        {page.members.map(m => (
+                            <li key={m.name} className="mitem-entry mitem-member">
+                                <img src={getItemIcon(m.name)} alt="" aria-hidden="true" className="mitem-member-icon"
+                                    onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
+                                <span className="mitem-entry-main">
+                                    <button className="mitem-link" onClick={() => onOpenItem(m.name)}>{m.name}</button>
+                                    <span className="mitem-purpose-explain">
+                                        {[m.heals !== null ? `Mends ${m.heals}` : null, m.tier !== null ? `Tier ${m.tier}` : null].filter(Boolean).join(' · ')}
+                                    </span>
+                                </span>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            ) : (
             <section className="mitem-section">
                 <h2 className="mitem-section-title">Where it comes from</h2>
                 {page.sources.length > 0 && (
@@ -285,6 +306,7 @@ export default function ManualItem({
                     </p>
                 )}
             </section>
+            )}
 
             <section className="mitem-section">
                 <h2 className="mitem-section-title">What it is for</h2>
