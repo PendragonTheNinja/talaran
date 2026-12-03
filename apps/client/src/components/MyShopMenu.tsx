@@ -3,7 +3,7 @@ import { apiFetch } from '../lib/api'
 import { getItemIcon } from '../lib/items'
 import './MyShopMenu.css'
 import { useItemTooltip } from './ItemTooltip'
-import StoreSortBar, { StoreNoMatch } from './StoreSortBar'
+import StoreSortBar, { StoreAllShown, StoreNoMatch } from './StoreSortBar'
 import { sortStore, useStoreSort } from '../lib/itemSort'
 import { loadItemDetails, type ItemDetail } from '../lib/itemDetails'
 import { backdropClose } from '../lib/backdrop'
@@ -338,7 +338,18 @@ export default function MyShopMenu({ onClose, onChanged, onActionStarted }: MySh
                             })}
                         </div>
 
-                        <p className="msh-section">Carrying</p>
+                        <div className="store-section-row">
+                            <p className="msh-section">Carrying</p>
+                            {shop.atShop && (
+                                <StoreAllShown
+                                    items={storage.carried}
+                                    sort={sort}
+                                    idOf={i => i.itemId}
+                                    onStore={itemIds => act('/api/shops/mine/storage/deposit-many', { itemIds })}
+                                    disabled={busy}
+                                />
+                            )}
+                        </div>
                         <div className="store-grid panel-inset">
                             {storage.carried.length === 0 && <p className="store-empty">Your pack is empty.</p>}
                             <StoreNoMatch items={storage.carried} sort={sort} />

@@ -6,7 +6,7 @@ import { botCheckGate } from '../services/botCheck';
 import { logger } from '../lib/logger';
 import { notifyInventoryChanged } from '../services/inventory';
 import { getGold } from '../services/gold';
-import { getStorage, getCarried, depositItem, withdrawItem } from '../services/property';
+import { getStorage, getCarried, depositItem, depositMany, withdrawItem } from '../services/property';
 import {
     SHOP_TOWN,
     getBuildInfo,
@@ -351,6 +351,13 @@ router.post('/mine/storage/deposit', requireAuth, requireTrusted, async (req: Au
     const r = await depositItem(playerId, asInt(req.body?.itemId) ?? 0, asInt(req.body?.quantity) ?? 0, 'shop');
     if (!r.success) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
     notifyInventoryChanged(playerId);
+    res.json({ ...r, mine: await myShop(playerId) });
+});
+
+router.post('/mine/storage/deposit-many', requireAuth, requireTrusted, async (req: AuthRequest, res: Response) => {
+    const playerId = req.player!.playerId;
+    const r = await depositMany(playerId, req.body?.itemIds, 'shop');
+    if (!r.success) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
     res.json({ ...r, mine: await myShop(playerId) });
 });
 

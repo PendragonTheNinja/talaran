@@ -9,6 +9,9 @@ import { openBestiary, type FightFood, type FightState, type Hp } from '../lib/c
 import { useItemTooltip } from './ItemTooltip'
 import './FightView.css'
 
+/** At this many bites of food or fewer, the fight says food is running low. */
+const LOW_FOOD = 3
+
 export interface FightLogLine {
     id: number
     text: string
@@ -211,12 +214,16 @@ export default function FightView({ fight, hp, log, food, spoils, fleeLabel, bus
     // least-first, then the right, then step inward, and a pack with many
     // foods crowded the fight.
     const meals = [...food].sort((a, b) => b.heal - a.heal || a.name.localeCompare(b.name))
+    // Food running low (Nathan, 2026-12-03): at LOW_FOOD bites or fewer the
+    // tiles pulse and a line says how many are left.
+    const bitesLeft = meals.reduce((n, f) => n + f.quantity, 0)
+    const lowFood = bitesLeft > 0 && bitesLeft <= LOW_FOOD
     const mealTile = (f: FightFood) => (
         <Tile
             key={f.itemId}
             name={f.name}
             quantity={f.quantity}
-            className={`fight-food-slot ${busy ? 'busy' : ''}`}
+            className={`fight-food-slot ${busy ? 'busy' : ''} ${lowFood ? 'low' : ''}`}
             hover={hoverProps({ name: f.name }, 'Click to eat one')}
             onClick={() => !busy && onEat(f.itemId)}
         />
@@ -233,6 +240,11 @@ export default function FightView({ fight, hp, log, food, spoils, fleeLabel, bus
             <div className="fight-main">
                 {meals.length === 0 && (
                     <span className="fight-food-empty muted-text">You carry nothing that mends.</span>
+                )}
+                {lowFood && (
+                    <span className="fight-food-empty fight-food-low">
+                        {bitesLeft === 1 ? 'One bite of food left.' : `${bitesLeft} bites of food left.`}
+                    </span>
                 )}
                 {gear.error && <span className="fight-food-empty fight-gear-error">{gear.error}</span>}
 

@@ -27,6 +27,7 @@ import {
 } from '../services/inventory';
 import { gameDayKey } from '../lib/gameTime';
 import { failureStatus } from '../lib/serviceResult';
+import { isItemLocked, LOCKED_REFUSAL } from '../services/itemLocks';
 
 const router = Router();
 
@@ -216,6 +217,10 @@ router.post('/quote', requireAuth, async (req: AuthRequest, res: Response) => {
             res.status(400).json({ error: 'That cannot be sold.' });
             return;
         }
+        if (await isItemLocked(playerId, Number(item.id))) {
+            res.status(400).json({ error: LOCKED_REFUSAL });
+            return;
+        }
 
         const rate = buyRateFor((presence.merchant.trade ?? presence.merchant.key) as MerchantKey, merchantForItem(item));
         if (rate === null) {
@@ -264,6 +269,10 @@ router.post('/sell', requireAuth, requireTrusted, async (req: AuthRequest, res: 
         const item = await db('items').where({ id: Number(itemId) }).first();
         if (!item || item.value === null || item.value === undefined) {
             res.status(400).json({ error: 'That cannot be sold.' });
+            return;
+        }
+        if (await isItemLocked(playerId, Number(item.id))) {
+            res.status(400).json({ error: LOCKED_REFUSAL });
             return;
         }
 

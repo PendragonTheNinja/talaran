@@ -32,6 +32,10 @@ interface InventoryItem {
   buff_seconds?: number | null
   /** HP a meal mends. Food that heals and does nothing else can be eaten any time (combat-spec §10). */
   heal_amount?: number | null
+  /** Worth of one, in gold (items.value): the Value sort and the pack's total. */
+  value?: number | null
+  /** Locked against a slip (server services/itemLocks.ts): no dropping, no selling. */
+  locked?: boolean
   /** Talar a gem holds (charged gems are absorbed from the pack). */
   talar?: number | null
   /** Can be opened, one at a time (server services/containers.ts): a Bird Nest, a River Mussel. */
@@ -100,6 +104,9 @@ export const SORT_OPTIONS: {
 ]
 
 
+/** Inventory row ids already seen on this device (the new-item glow). */
+const PACK_SEEN_KEY = 'talaran_pack_seen'
+
 export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpdate, onInventoryUpdate, onDropItem, dropMode, onToggleDropMode, dropAmount, onDropAmountChange, tradeMode, tradeId, storeMode, storeAmount, onStoreItem, onOpenManualItem, hp, talar, combat }: LeftPanelProps) {
   const [error, setError] = useState<string | null>(null)
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; item: InventoryItem; mode?: 'drop' | 'trade' } | null>(null)
@@ -152,6 +159,51 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
       .catch(() => { setNotGiven(false); setError('Could not read the museum ledger.') })
   }
   const clearFilters = () => { setFilterText(''); setKindFilter(null); setNotGiven(false) }
+
+  // New stacks glow until hovered or tapped (Nathan, 2026-12-03), so a find
+  // does not vanish into a full grid. Keyed by inventory row id, which is new
+  // for every new stack; kept on this device so a refresh does not relight
+  // everything. The first time, everything already carried counts as seen.
+  const packIds = (data: InventoryItem[]) => data.filter(i => !i.synthetic).map(i => Number(i.id))
+  const [seenIds, setSeenIds] = useState<Set<number> | null>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PACK_SEEN_KEY) || 'null')
+      if (Array.isArray(saved)) return new Set(saved.map(Number))
+    } catch { /* private window or bad data */ }
+    // Nothing remembered on this device: what is carried counts as seen,
+    // once the pack has loaded (null until then).
+    return inventoryData.length ? new Set(packIds(inventoryData)) : null
+  })
+  // When the pack changes, keep only stacks still carried, so the list never
+  // grows. Adjusted during render, React's way to follow a prop.
+  const [seenFor, setSeenFor] = useState(inventoryData)
+  if (seenFor !== inventoryData) {
+    setSeenFor(inventoryData)
+    const carried = packIds(inventoryData)
+    const base = seenIds ?? new Set(carried)
+    setSeenIds(new Set(carried.filter(id => base.has(id))))
+  }
+  useEffect(() => {
+    if (!seenIds) return
+    try { localStorage.setItem(PACK_SEEN_KEY, JSON.stringify([...seenIds])) } catch { /* not saved */ }
+  }, [seenIds])
+  const markSeen = (id: number) => {
+    if (!seenIds || seenIds.has(id)) return
+    setSeenIds(prev => new Set(prev ?? []).add(id))
+  }
+
+  const toggleLock = async (item: InventoryItem) => {
+    try {
+      await apiFetch('/api/inventory/lock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId: item.item_id, locked: !item.locked }),
+      })
+      onInventoryUpdate()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not change the lock.')
+    }
+  }
   const filterInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -222,6 +274,10 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   const keepNotGiven = notGiven ? (i: { name: string }) => !!wanted?.has(i.name) : undefined
   const realItems = sortItems(packItems, sortMode, sortDir, filterText, { kind: kindFilter, keep: keepNotGiven })
   const filtering = filterActive(filterText, { kind: kindFilter, keep: keepNotGiven })
+  // What the pack holds, in gold and in healing: the whole pack, not the filter.
+  const packWorth = packItems.reduce((n, i) => n + Number(i.value ?? 0) * Number(i.quantity ?? 0), 0)
+  const packHealing = packItems.reduce((n, i) => n + (Number(i.heal_amount) > 0 && !i.buff_effect ? Number(i.heal_amount) * Number(i.quantity) : 0), 0)
+  const packTotals = `Worth ${packWorth.toLocaleString()} gold · Food heals ${packHealing.toLocaleString()} HP`
   // Pinned tiles ignore both sort and filter: they are not items.
   const pinnedItems = inventoryData.filter(i => i.synthetic)
   const INVENTORY_SLOTS = Math.max(16, realItems.length)
@@ -461,7 +517,9 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
         return (
           <div
             key={i}
-            className={`inventory-slot ${item ? 'occupied' : ''} ${item?.synthetic ? 'open-container' : ''}`}
+            className={`inventory-slot ${item ? 'occupied' : ''} ${item?.synthetic ? 'open-container' : ''} ${item && seenIds && !seenIds.has(Number(item.id)) ? 'pack-new' : ''}`}
+            onPointerEnter={() => item && markSeen(Number(item.id))}
+            onPointerDown={() => item && markSeen(Number(item.id))}
             data-item-name={item ? item.name : undefined}
             title=""
             style={item && qualityColor ? { borderColor: qualityColor } : {}}
@@ -482,6 +540,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                 return
               }
               if (dropMode) {
+                if (item.locked) { setError(`${item.name} is locked. Unlock it from its menu to drop it.`); return }
                 const qty = Math.min(dropAmount || 1, item.quantity)
                 onDropItem(item.item_id, qty)
               } else if (isFirewood(item)) {
@@ -522,6 +581,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                   }}
                 />
                 <span className="inventory-item-text" style={{ display: 'none' }}>{item.name.split(' ')[0]}</span>
+                {item.locked && <UiIcon className="pack-lock" name="lock" fallback="🔒" />}
                 {item.synthetic && item.capacity ? (
                   <span className="inventory-item-qty open-container-qty">{item.quantity}/{item.capacity}</span>
                 ) : item.quantity > 1 ? (
@@ -584,7 +644,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
           <button
             className={`drop-mode-btn ${sortOpen || filtering ? 'active' : ''}`}
             onClick={() => { if (sortOpen) closeSort(); else setSortOpen(true) }}
-            title={filtering ? `Showing ${realItems.length} of ${packItems.length}. Sort and filter your pack` : 'Sort and filter your pack'}
+            title={`${filtering ? `Showing ${realItems.length} of ${packItems.length}. ` : ''}${packTotals}`}
           >
             <UiIcon className="btn-icon" name="sort" fallback="⇅" /> Sort{filtering ? ` (${realItems.length})` : ''}
           </button>
@@ -645,6 +705,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                     </button>
                   )
                 })}
+                <p className="sort-totals">{packTotals}</p>
                 {filtering && (
                   <button className="sort-option clear" onClick={clearFilters}>
                     Clear filter
@@ -759,7 +820,17 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
               className="context-menu"
               style={{ left: contextMenu.x, top: contextMenu.y }}
             >
-              <div className="context-menu-title">{contextMenu.item.name}</div>
+              <div className="context-menu-head">
+                <img src={getItemIcon(contextMenu.item.iconName || contextMenu.item.name)} alt="" className="context-menu-icon" />
+                <div className="context-menu-head-text">
+                  <div className="context-menu-title">{contextMenu.item.name}</div>
+                  <div className="context-menu-sub">
+                    {contextMenu.item.quantity > 1 ? `${contextMenu.item.quantity.toLocaleString()} carried` : 'One carried'}
+                    {contextMenu.item.value ? ` · ${(Number(contextMenu.item.value) * contextMenu.item.quantity).toLocaleString()} gold` : ''}
+                    {contextMenu.item.locked ? ' · Locked' : ''}
+                  </div>
+                </div>
+              </div>
               <div className="context-menu-divider" />
               {onOpenManualItem && (
                 <button className="context-menu-item" onClick={() => {
@@ -839,13 +910,28 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                   Equip to Trophy
                 </button>
               )}
-              <button className="context-menu-item" onClick={() => {
-                setShowDropQuantity(true)
-                setDropQuantity(1)
-              }}>
-                Drop
-              </button>
-              {showDropQuantity && (
+              {/* A lock guards against a slip (server services/itemLocks.ts):
+                  no dropping, no selling to a merchant, passed by when storing
+                  all. Trading, storing one, and using it are untouched. */}
+              {!contextMenu.item.synthetic && (
+                <button className="context-menu-item" onClick={() => {
+                  const item = contextMenu.item
+                  setContextMenu(null)
+                  void toggleLock(item)
+                }}>
+                  {contextMenu.item.locked ? 'Unlock' : 'Lock'}
+                </button>
+              )}
+              <div className="context-menu-divider" />
+              {!contextMenu.item.locked && (
+                <button className="context-menu-item danger" onClick={() => {
+                  setShowDropQuantity(true)
+                  setDropQuantity(1)
+                }}>
+                  Drop
+                </button>
+              )}
+              {showDropQuantity && !contextMenu.item.locked && (
                 <div className="context-menu-drop-qty">
                   {contextMenu.item.quantity > 1 && (
                     <input
@@ -876,7 +962,7 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
                   </button>
                 </div>
               )}
-              <button className="context-menu-item" onClick={() => setContextMenu(null)}>
+              <button className="context-menu-item cancel" onClick={() => setContextMenu(null)}>
                 Cancel
               </button>
             </div>

@@ -7,6 +7,7 @@ import { chargedNameFor, cutGradeOf } from '../lib/gemGrades';
 import { openableItemIds, startOpening } from '../services/containers';
 import { botCheckGate } from '../services/botCheck';
 import { provisionSeconds } from '../lib/provisionSeconds';
+import { lockedItemIds, setItemLock } from '../services/itemLocks';
 
 const router = Router();
 
@@ -50,8 +51,11 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
 
     // What can be opened (services/containers.ts), so the pack can offer it.
     const openable = await openableItemIds();
+    // Locked items (services/itemLocks.ts): the pack shows a padlock.
+    const locked = await lockedItemIds(playerId);
     for (const row of inventory as any[]) {
       row.opens = openable.has(Number(row.item_id));
+      row.locked = locked.has(Number(row.item_id));
       // A provision's second effects, in words; the raw columns stay here.
       if (row.buff_effect) row.buff_also = provisionSeconds(row);
       delete row.buff_bonus; delete row.buff_bonus_magnitude;
@@ -116,6 +120,21 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
 
     res.json({ inventory, openContainers });
   } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// POST /api/inventory/lock  { itemId, locked } - guard an item against a slip
+// (services/itemLocks.ts): no dropping it, no selling it to a merchant.
+router.post('/lock', requireAuth, async (req: AuthRequest, res: Response) => {
+  const itemId = Math.floor(Number(req.body?.itemId));
+  if (!Number.isFinite(itemId) || itemId <= 0) { res.status(400).json({ error: 'Invalid item.' }); return; }
+  try {
+    const r = await setItemLock(req.player!.playerId, itemId, req.body?.locked !== false);
+    if (!r.ok) { res.status(400).json({ error: r.error }); return; }
+    res.json({ ok: true, locked: req.body?.locked !== false });
+  } catch (err) {
+    logger.error(`Item lock error: ${err}`);
     res.status(500).json({ error: 'Server error' });
   }
 });

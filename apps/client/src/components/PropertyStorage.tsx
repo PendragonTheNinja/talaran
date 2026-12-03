@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { apiFetch } from '../lib/api'
 import { getItemIcon } from '../lib/items'
 import './PropertyStorage.css'
-import StoreSortBar, { StoreNoMatch } from './StoreSortBar'
+import StoreSortBar, { StoreAllShown, StoreNoMatch } from './StoreSortBar'
 import { sortStore, useStoreSort } from '../lib/itemSort'
 import { useItemTooltip } from './ItemTooltip'
 import ErrorLine from './ErrorLine'
@@ -20,6 +20,8 @@ interface CarriedItem {
     subtype?: string
     description?: string
     quality?: string
+    /** Locked in the pack (server services/itemLocks.ts); "Store all shown" leaves it. */
+    locked?: boolean
 }
 
 interface StorageState {
@@ -108,6 +110,24 @@ export default function PropertyStorage({
             // emits the same way withdraw always has.
         } catch (e: any) {
             setError(e.message || 'That did not work.')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    /** Every stack the filter shows, whole (StoreAllShown). */
+    async function depositShown(itemIds: number[]) {
+        setBusy(true); setError('')
+        try {
+            const r = await apiFetch<{ message?: string; skipped?: number; locked?: number }>('/api/property/storage/deposit-many', {
+                method: 'POST',
+                body: JSON.stringify({ itemIds }),
+            })
+            await load()
+            // Said only when something was left behind (no room, or locked).
+            if ((r.skipped || r.locked) && r.message) setError(r.message)
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'That did not work.')
         } finally {
             setBusy(false)
         }
@@ -213,7 +233,10 @@ export default function PropertyStorage({
             {/* Carrying. Works on any screen and needs no mode: tap to store,
                 tap above to take back. Deposit Mode still works for tapping the
                 real inventory panel on a desktop. */}
-            <p className="store-section">Carrying</p>
+            <div className="store-section-row">
+                <p className="store-section">Carrying</p>
+                {!shared && <StoreAllShown items={carried} sort={sort} idOf={i => i.item_id} onStore={depositShown} disabled={busy} />}
+            </div>
             <div className="store-grid panel-inset">
                 {carried.length === 0 && <p className="store-empty">Your pack is empty.</p>}
                 <StoreNoMatch items={carried} sort={sort} />

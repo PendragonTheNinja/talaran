@@ -4,6 +4,7 @@ import { logger } from '../lib/logger';
 import { SERVER_ERROR } from '../lib/serviceResult';
 import { settleWards } from './husbandry';
 import { pushToPlayer } from '../lib/realtime';
+import { lockedItemIds } from './itemLocks';
 
 // Property storage. One SLOT holds one unique item stack of any size, so 50 slots
 // means 50 different items, not 50 things. Stores are per-property: what you keep
@@ -262,6 +263,59 @@ export async function withdrawItem(playerId: number, itemId: number, qtyRaw: num
         return { success: true, message: `Took ${moved.quantity} × ${moved.name}.` };
     } catch (err) {
         logger.error(`withdrawItem error: ${err}`);
+        return { success: false, error: SERVER_ERROR };
+    }
+}
+
+/** At most this many stacks in one "Store all shown". */
+export const DEPOSIT_MANY_MAX = 200;
+
+/**
+ * Every stack named, whole, from the pack into storage here, in one
+ * transaction (Nathan, 2026-12-03: "Store all shown" beside the kind chips).
+ * Each move is moveIntoStorageWithin, the single deposit's own locked,
+ * relative move, taken in item-id order so two of these never lock in
+ * opposite orders. A stack that will not go in (no free slot, no longer
+ * carried) is passed by and counted; a refusal writes nothing, so the rest
+ * still go. Locked items (services/itemLocks.ts) are passed by too.
+ */
+export async function depositMany(playerId: number, rawIds: unknown, type?: string): Promise<StorageResult & { stored?: number; skipped?: number; locked?: number }> {
+    try {
+        const ids = Array.isArray(rawIds)
+            ? [...new Set(rawIds.map(x => Math.floor(Number(x))).filter(n => Number.isFinite(n) && n > 0))].sort((a, b) => a - b)
+            : [];
+        if (!ids.length) return { success: false, error: 'Nothing to store.' };
+        if (ids.length > DEPOSIT_MANY_MAX) return { success: false, error: `At most ${DEPOSIT_MANY_MAX} at a time.` };
+
+        const property = await propertyForPlayerHere(playerId, type);
+        if (!property) return { success: false, error: 'You have nothing of your own here.' };
+        if (property.type === 'farmstead') await settleWards(playerId);
+
+        const locked = await lockedItemIds(playerId);
+        const toMove = ids.filter(id => !locked.has(id));
+        const lockedCount = ids.length - toMove.length;
+
+        const outcome = await db.transaction(async (trx) => {
+            let stored = 0, skipped = 0;
+            for (const itemId of toMove) {
+                const r = await moveIntoStorageWithin(trx, playerId, property, itemId, Number.MAX_SAFE_INTEGER);
+                if (!r.ok) { skipped++; continue; }
+                await noteSharedMoveWithin(trx, property.id, playerId, itemId, r.quantity);
+                stored++;
+            }
+            return { stored, skipped };
+        });
+
+        if (outcome.stored) {
+            await announceSharedChange(property.id, playerId);
+            notifyInventoryChanged(playerId);
+        }
+        const parts = [`Stored ${outcome.stored} ${outcome.stored === 1 ? 'stack' : 'stacks'}.`];
+        if (outcome.skipped) parts.push(`${outcome.skipped} would not fit.`);
+        if (lockedCount) parts.push(`${lockedCount} locked ${lockedCount === 1 ? 'item stays' : 'items stay'} in your pack.`);
+        return { success: true, message: parts.join(' '), stored: outcome.stored, skipped: outcome.skipped, locked: lockedCount };
+    } catch (err) {
+        logger.error(`depositMany error: ${err}`);
         return { success: false, error: SERVER_ERROR };
     }
 }

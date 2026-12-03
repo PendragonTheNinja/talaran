@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { logger } from '../lib/logger';
-import { getStorage, getCarried, depositItem, withdrawItem } from '../services/property';
+import { getStorage, getCarried, depositItem, depositMany, withdrawItem } from '../services/property';
 import { failureStatus } from '../lib/serviceResult';
 import { requireTrusted } from '../lib/trust';
 import { shareState, namePartner, endPartnership, sharedStorage, sharedMove } from '../services/propertyPartners';
@@ -23,6 +23,13 @@ router.get('/storage', requireAuth, async (req: AuthRequest, res: Response) => {
 router.post('/storage/deposit', requireAuth, async (req: AuthRequest, res: Response) => {
     const { itemId, quantity } = req.body;
     const r = await depositItem(req.player!.playerId, itemId, quantity);
+    if (!r.success) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
+    res.json(r);
+});
+
+// "Store all shown": every stack named, whole (services/property.ts depositMany).
+router.post('/storage/deposit-many', requireAuth, async (req: AuthRequest, res: Response) => {
+    const r = await depositMany(req.player!.playerId, req.body?.itemIds);
     if (!r.success) { res.status(failureStatus(r.error)).json({ error: r.error }); return; }
     res.json(r);
 });

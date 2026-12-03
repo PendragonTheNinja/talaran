@@ -78,3 +78,26 @@ export function StoreNoMatch({ items, sort }: { items: SortableItem[]; sort: Sto
     if (filterItems(items, sort.filter, { kind: sort.kind }).length) return null
     return <p className="store-empty">Nothing here matches.</p>
 }
+
+/**
+ * "Store all shown" (Nathan, 2026-12-03): with a filter on, every stack of the
+ * pack it shows goes into storage whole, in one request (server depositMany in
+ * services/property.ts). Shown only while a filter is on, so a stray tap never
+ * empties the whole pack; locked items are left behind by the server.
+ */
+export function StoreAllShown<T extends SortableItem & { locked?: boolean }>({ items, sort, idOf, onStore, disabled }: {
+    items: T[]
+    sort: StoreSort
+    idOf: (item: T) => number
+    onStore: (itemIds: number[]) => void
+    disabled?: boolean
+}) {
+    if (!filterActive(sort.filter, { kind: sort.kind })) return null
+    const shown = filterItems(items, sort.filter, { kind: sort.kind }).filter(i => !i.locked)
+    if (!shown.length) return null
+    return (
+        <button type="button" className="store-all-btn" disabled={disabled} onClick={() => onStore(shown.map(idOf))}>
+            Store all shown ({shown.length.toLocaleString()})
+        </button>
+    )
+}

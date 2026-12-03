@@ -10,6 +10,7 @@ import { ensureEquipmentRow, restoreDeathLoadoutWithin } from '../services/equip
 import { pushToPlayer } from '../lib/realtime';
 import { settleBeforeGearChange } from '../services/combatFights';
 import { noteDropTaken } from '../services/muleWatch';
+import { isItemLocked, LOCKED_REFUSAL } from '../services/itemLocks';
 
 const router = Router();
 
@@ -56,6 +57,12 @@ router.post('/drop', requireAuth, requireTrusted, async (req: AuthRequest, res: 
     const { itemId, quantity } = req.body;
 
     try {
+        // A locked item stays in the pack (services/itemLocks.ts).
+        if (await isItemLocked(playerId, Number(itemId))) {
+            res.status(400).json({ error: LOCKED_REFUSAL });
+            return;
+        }
+
         const player = await db('players').where({ id: playerId }).first();
         const locationId = player.current_location_id;
 

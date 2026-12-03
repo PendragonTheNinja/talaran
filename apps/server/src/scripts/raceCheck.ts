@@ -765,6 +765,20 @@ const SCENARIOS: Scenario[] = [
         },
     },
     {
+        id: 'store-all', name: '"Store all shown" with two stacks five times at once', rounds: 10,
+        run: async (ctx) => {
+            // Each request moves both whole stacks; a later one finds them gone
+            // and stores nothing, so every one answers 200. Only the totals tell.
+            const w = await world(ctx);
+            const home = await homestead(ctx, w.player.id, w.town.id);
+            await ctx.seed.row('property_storage', { property_id: home.id, item_id: w.plank.id, quantity: 5 });
+            await inPack(ctx, w.player.id, w.plank.id, 100);
+            await inPack(ctx, w.player.id, w.hatchet.id, 1);
+            await ctx.burst(w.player.id, 5, () => ctx.post(w.player.id, '/property/storage/deposit-many', { itemIds: [w.hatchet.id, w.plank.id] }));
+            return changed('planks', 105, await ctx.itemTotal(w.plank.id)) ?? changed('hatchets', 1, await ctx.itemTotal(w.hatchet.id));
+        },
+    },
+    {
         id: 'share', name: 'owner and partner each take a shared full stack three times at once', rounds: 10,
         run: async (ctx) => {
             // A shared homestead (services/propertyPartners.ts): the owner's

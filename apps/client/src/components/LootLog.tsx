@@ -128,6 +128,9 @@ export default function LootLog({ refreshKey }: LootLogProps) {
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
     const [sort, setSort] = useState<'recent' | 'largest'>('recent')
     const [confirmClear, setConfirmClear] = useState(false)
+    // Search (Nathan, 2026-12-03): words, all of which must match a source's
+    // name or something it brought in. Not remembered.
+    const [query, setQuery] = useState('')
     // The totals at the top fold down to their first line, remembered on this device.
     const [summaryShut, setSummaryShut] = useState(() => {
         try { return localStorage.getItem(SUMMARY_KEY) === '1' } catch { return false }
@@ -197,7 +200,13 @@ export default function LootLog({ refreshKey }: LootLogProps) {
         )
     }
 
-    const sources = [...data.sources].sort((a, b) => (
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    const matches = (s: Source) => {
+        if (!words.length) return true
+        const hay = [s.source, ...s.items.map(i => i.name), ...s.xp.map(x => x.name)].join(' | ').toLowerCase()
+        return words.every(w => hay.includes(w))
+    }
+    const sources = data.sources.filter(matches).sort((a, b) => (
         sort === 'recent'
             ? b.lastAt.localeCompare(a.lastAt)
             : b.items.reduce((n, i) => n + i.amount, 0) - a.items.reduce((n, i) => n + i.amount, 0)
@@ -247,6 +256,16 @@ export default function LootLog({ refreshKey }: LootLogProps) {
                     )}
                 </div>}
             </div>
+
+            <input
+                className="loot-search"
+                type="text"
+                placeholder="Search the log…"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Escape') setQuery('') }}
+            />
+            {sources.length === 0 && <p className="loot-empty">Nothing in the log matches.</p>}
 
             {sources.map(s => {
                 const shut = collapsed[s.source]

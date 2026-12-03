@@ -7,6 +7,7 @@
 ## ⚔️ Fighting
 
 - [Fix] **Eating in a fight is instant.** Every click on a food is eaten at once, with no wait between bites, so you can eat as fast as you can click.
+- [UI] **Running low on food in a fight?** At three bites or fewer, your food pulses red and the fight says how many are left.
 - [Fix] **Game trails on the islets can be hunted.** The Hunting Grounds window opened empty; it now shows the animal the trail brought, and how many hunts are left on it.
 
 ## 🌀 Invasions
@@ -29,6 +30,7 @@
 - [Feature] **Share a loot log to chat.** A **Share** button now sits beside **Clear this** on each activity in your loot log. It posts that haul to the chat channel you have open, and anyone can hover over it, or tap it on a phone, to see the full card: every item and all the experience, just as you see it.
 - [Fix] **Opening things has its own place in the loot log.** Bird nests, mussels, and chests each get their own heading, such as **Opening Rusty Chests**, with everything that came out and the experience added up. They no longer land under fishing or woodcutting.
 - [UI] **The loot log is roomier**, and its totals fold away to a single line.
+- [Feature] **Search the loot log** by activity or by anything it brought in.
 
 ## 🎒 Your Pack and Storage
 
@@ -39,6 +41,11 @@
 - [UI] **Category sort puts things in a sensible order**: gear, tools, food, provisions, materials, then seeds, lowest tier first within each.
 - [UI] **A filtered pack says so.** The Sort button shows how many items are showing, and **Clear filter** sits in the drawer. In storage, the count and a **Clear** sit inside the search box.
 - [UI] **Homestead, shop, and guild hall storage get the same chips, sorts, and searches.**
+- [Feature] **Store all shown.** Turn on a filter in your homestead or shop storage, say the **Materials** chip, and one tap puts every stack it shows into storage.
+- [Feature] **Lock an item.** **Lock** in an item's menu puts a small padlock on it. A locked item cannot be dropped or sold to a merchant, and **Store all shown** leaves it in your pack. You can still trade it, store it by hand, and use it. **Unlock** is in the same menu.
+- [UI] **New things glow in your pack** until you point at them or tap them, so a find never gets lost in a full bag.
+- [UI] **What your pack is worth, and how much its food heals.** Both sit at the foot of the Sort drawer, and in the Sort button's hover text.
+- [UI] **A tidier item menu**, with the item's picture, how many you carry, and what they are worth at the top.
 
 ## 🌾 The Homestead
 
