@@ -20,6 +20,7 @@ import ShowcaseSettings from './ShowcaseSettings'
 import ChatMessageLine from './ChatMessageLine'
 import BellSetting from './BellSetting'
 import NotificationSetting from './NotificationSetting'
+import IgnoreListSetting from './IgnoreListSetting'
 import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../lib/chatSize'
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
@@ -462,6 +463,8 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                                 timestamp: '12:04', rawTimestamp: 0,
                             }} />
                         </div>
+
+                        <IgnoreListSetting />
                     </div>
                 )}
 

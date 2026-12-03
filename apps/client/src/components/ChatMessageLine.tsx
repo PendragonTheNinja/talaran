@@ -18,6 +18,8 @@ export interface ChatMessage {
     /** What a server line is about, where a player may hide that kind ('museum'; Settings > Chat). */
     topic?: string | null
     playerName: string
+    /** Who sent a public line, for the ignore list (lib/ignores.ts). Absent on whispers and server lines. */
+    playerId?: number | null
     guildTag: string | null
     badge?: string | null
     badgeKey?: string | null

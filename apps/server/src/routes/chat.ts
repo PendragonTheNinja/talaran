@@ -11,6 +11,7 @@ import { pushToAll, pushToPlayer, pushToRoom } from '../lib/realtime';
 import { cleanPublicText, FilterRefusal, SWEAR_NOTICE } from '../services/wordFilter';
 import { isMutedNow } from '../lib/mute';
 import { shareLootSource, LootShareRefusal, LOOT_SHARE_CHANNELS } from '../services/lootShares';
+import { isIgnoring, ignoredIds, IGNORED_REFUSAL } from '../services/ignores';
 
 // Channels a guest may post in.
 const GUEST_CHAT_CHANNELS = ['help'];
@@ -198,6 +199,11 @@ router.get('/archive', chatReadLimit, requireAuth, async (req: AuthRequest, res:
 
     if (channel === 'whisper') {
       query = query.where('player_id', playerId);
+    } else {
+      // Not the lines of anyone this reader ignores (services/ignores.ts).
+      // Server lines have no player, and NOT IN would drop them too.
+      const ignored = await ignoredIds(playerId);
+      if (ignored.length) query = query.where((q) => q.whereNull('player_id').orWhereNotIn('player_id', ignored));
     }
 
     const rows = await query;
@@ -330,6 +336,12 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
         return;
       }
 
+      // Ignored by them (services/ignores.ts): nothing is stored or sent.
+      if (await isIgnoring(targetPlayer.id, playerId)) {
+        res.status(400).json({ error: IGNORED_REFUSAL.whisper });
+        return;
+      }
+
       // Use the stored spelling from here on, so the whisper is labelled and
       // filed under the player's real name rather than however it was typed.
       const targetName = targetPlayer.username;
@@ -440,6 +452,9 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
     const messageData = {
       id: chatMessage[0].id,
       channel,
+      // Who sent it, so a chat box can hide a player its reader ignores
+      // (services/ignores.ts). By id, which survives a name change.
+      playerId,
       playerName: player.username,
       guildTag: player.guild_tag || null,
       badgeKey: player.worn_badge || null,

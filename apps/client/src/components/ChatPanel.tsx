@@ -8,6 +8,7 @@ import ChatMessageLine, { CHANNEL_COLORS, CHANNEL_SHORT, renderMessageText, type
 import ChatHistoryPanel from './ChatHistoryPanel'
 import { RulesModal } from './RulesPage'
 import ChatEmojiPicker from './ChatEmojiPicker'
+import { useIgnores, loadIgnores } from '../lib/ignores'
 
 interface ChatPanelProps {
   onOpenForum?: (threadId: number) => void
@@ -81,6 +82,10 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
   // back sent the line twice (forum, 2026-11-22).
   const sendingRef = useRef(false)
   const [mutedChannels, setMutedChannels] = useState<string[]>([])
+  const ignored = useIgnores()
+  useEffect(() => { loadIgnores() }, [])
+  const ignoredRef = useRef(ignored.ids)
+  useEffect(() => { ignoredRef.current = ignored.ids }, [ignored])
   // Read by the socket handlers, which are bound once on mount and would
   // otherwise only ever see the first render's values.
   const mutedRef = useRef<string[]>([])
@@ -115,6 +120,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
       isLiveMessage.current = true
       const seen = newMsgs.filter(m =>
         !mutedRef.current.includes(m.channel)
+        && !(m.playerId && ignoredRef.current.has(m.playerId))
         && m.playerName !== 'You'
         && m.playerName !== selfRef.current).length
       if (seen > 0) window.dispatchEvent(new CustomEvent(CHAT_UNSEEN_EVENT, { detail: { count: seen } }))
@@ -178,6 +184,8 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
             id: m.id,
             channel: m.channel,
             playerName: m.player_name,
+            // A whisper row belongs to its reader, so its player_id is not the sender.
+            playerId: m.channel === 'whisper' ? null : (m.player_id ?? null),
             guildTag: m.guild_tag,
             topic: m.topic ?? null,
             // Joined in by the history query. ChatPanel rebuilds every message
@@ -269,6 +277,7 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           id: data.id || Date.now(),
           channel: data.channel,
           playerName: data.playerName || data.player_name,
+          playerId: data.playerId ?? null,
           guildTag: data.guildTag || data.guild_tag || null,
           topic: data.topic ?? null,
           badgeKey: data.badgeKey ?? null,
@@ -457,8 +466,15 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
 
   // A muted channel hides its lines; a muted topic ("topic:museum") hides
   // server lines about that one thing (Settings > Chat).
+  const ignoredNames = new Set(ignored.list.map(p => p.username.toLowerCase()))
+  // An ignored player's lines are hidden too (lib/ignores.ts); unignoring
+  // brings back what is still in the box.
   const visibleMessages = allMessages.filter(msg =>
-    !mutedChannels.includes(msg.channel) && !(msg.topic && mutedChannels.includes(`topic:${msg.topic}`)))
+    !mutedChannels.includes(msg.channel) && !(msg.topic && mutedChannels.includes(`topic:${msg.topic}`))
+    && !(msg.playerId && ignored.ids.has(msg.playerId))
+    // A whisper line names its sender but carries no id; an older whisper from
+    // someone since ignored is hidden by their current name.
+    && !(msg.channel === 'whisper' && ignoredNames.has(msg.playerName.toLowerCase())))
 
   return (
     <div className="chat-panel panel">

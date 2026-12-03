@@ -6,6 +6,7 @@ import { logger } from '../lib/logger';
 import { pushToPlayer } from '../lib/realtime';
 import { readText, TEXT_LIMITS } from '../lib/textLimits';
 import { isMutedNow } from '../lib/mute';
+import { isIgnoring, IGNORED_REFUSAL } from '../services/ignores';
 
 const router = Router();
 
@@ -106,6 +107,12 @@ router.post('/send', requireAuth, requireTrusted, async (req: AuthRequest, res: 
 
     if (recipient.id === playerId) {
       res.status(400).json({ error: 'You cannot message yourself.' });
+      return;
+    }
+
+    // Ignored by them (services/ignores.ts).
+    if (await isIgnoring(recipient.id, playerId)) {
+      res.status(400).json({ error: IGNORED_REFUSAL.message });
       return;
     }
 

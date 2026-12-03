@@ -8,6 +8,7 @@ import { getGold, lockPlayersInOrder, transferGoldWithin } from '../services/gol
 import { pushToPlayer } from '../lib/realtime';
 import { isTradingPlace, tradingPlaces } from '../services/islands';
 import { noteTrade } from '../services/muleWatch';
+import { isIgnoring, IGNORED_REFUSAL } from '../services/ignores';
 
 const router = Router();
 
@@ -94,6 +95,12 @@ router.post('/request', requireAuth, requireTrusted, async (req: AuthRequest, re
         // one side) and only ties you up until cancelled (audit L-3).
         if (target.id === playerId) {
             res.status(400).json({ error: 'You cannot trade with yourself.' });
+            return;
+        }
+
+        // Either way round (services/ignores.ts): nobody trades with someone they ignore.
+        if (await isIgnoring(target.id, playerId) || await isIgnoring(playerId, target.id)) {
+            res.status(400).json({ error: IGNORED_REFUSAL.trade });
             return;
         }
 

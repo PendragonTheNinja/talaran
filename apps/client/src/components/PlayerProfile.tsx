@@ -12,6 +12,7 @@ import { avatarSrc } from '../lib/avatar'
 import { backdropClose } from '../lib/backdrop'
 import ReportPlayer from './ReportPlayer'
 import './ReportPlayer.css'
+import { useIgnores, loadIgnores, ignorePlayer, unignorePlayer } from '../lib/ignores'
 
 interface ProfileSkill {
     name: string
@@ -403,6 +404,7 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
                             means to press (Nathan, 2026-12-02). */}
                         {selfName && profile.player.username !== selfName && (
                             <div className="profile-footer">
+                                <IgnoreButton playerId={profile.player.id} username={profile.player.username} />
                                 <button className="profile-report-btn" onClick={() => setReporting(true)}>Report this player</button>
                             </div>
                         )}
@@ -411,5 +413,33 @@ export default function PlayerProfile({ playerId, onClose, onWhisper, onMessage,
             </div>
             {tooltipEl}
         </div>
+    )
+}
+/** Ignore or unignore this player (lib/ignores.ts): their chat is hidden, and
+ *  they cannot whisper, message, trade with, or befriend you. */
+function IgnoreButton({ playerId, username }: { playerId: number; username: string }) {
+    const { ids } = useIgnores()
+    const [busy, setBusy] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+    useEffect(() => { loadIgnores() }, [])
+    const on = ids.has(playerId)
+    const toggle = async () => {
+        setBusy(true); setError(null)
+        try {
+            if (on) await unignorePlayer(playerId)
+            else await ignorePlayer({ playerId })
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'That did not work.')
+        } finally {
+            setBusy(false)
+        }
+    }
+    return (
+        <>
+            <button className="profile-report-btn" disabled={busy} onClick={toggle}>
+                {on ? `Stop ignoring ${username}` : `Ignore ${username}`}
+            </button>
+            {error && <span className="profile-ignore-error">{error}</span>}
+        </>
     )
 }
