@@ -595,6 +595,9 @@ export default function GameView({
       }
 
       on('action_complete', (data: { result: ActionResult; timerSeconds: number; nextCompletes: string; xpInfo: XpInfo }) => {
+        // The newest card this page has had, so the watchdog replays only one it missed.
+        const at = (data as { completedAt?: number }).completedAt
+        if (at && at > lastCompletionAtRef.current) lastCompletionAtRef.current = at
         // The timer bell (lib/bell.ts) rings at the end of each countdown, or
         // as "work stops" when this was the last one (out of materials, the
         // node gone). At the Rift the countdown on screen runs to the stone
@@ -1324,6 +1327,8 @@ export default function GameView({
   // past the action's own length is being resolved now, so look again later.
   const STUCK_MS = 10_000
   const [watchdogPass, setWatchdogPass] = useState(0)
+  // The completedAt of the newest action_complete this page has handled.
+  const lastCompletionAtRef = useRef(0)
   useEffect(() => {
     if (!currentAction || currentAction === 'combat' || timerSeconds > 0 || botCheckPending) return
     const t = setTimeout(async () => {
@@ -1331,7 +1336,18 @@ export default function GameView({
         const me = await apiFetch<{ currentAction: { completes_at: string; last_timer_seconds?: number | null; bot_check_pending?: boolean; action_type: string } | null }>('/api/player/me')
         const a = me.currentAction
         if (!a) {
-          // The server finished or stopped it and this page never heard.
+          // The server finished or stopped it and this page never heard (a
+          // phone that put the game in the background). If it finished, the
+          // card it missed is still on the server for a few minutes: hand it
+          // to the same listeners the live push would have reached, so the
+          // result shows (Nathan, 2026-12-02), then settle the page as before.
+          try {
+            const missed = await apiFetch<{ at: number | null; payload: unknown }>('/api/actions/last-result')
+            if (missed.at && missed.payload && missed.at > lastCompletionAtRef.current) {
+              const socket = getSocket()
+              for (const listener of socket?.listeners('action_complete') ?? []) listener(missed.payload)
+            }
+          } catch { /* no card to show; the page still settles */ }
           setCurrentAction(null)
           setActiveNodeId(null)
           if (timerRef.current) clearInterval(timerRef.current)

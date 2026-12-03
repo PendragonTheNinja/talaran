@@ -31,6 +31,7 @@ import { canMineHere, canMineVein, getActiveVeins } from '../services/mining';
 import { isBotCheckDue, issueBotCheck } from './botCheck';
 import { noteTick, noteTickSkipped } from './serverHealth';
 import { shouldCancelForAbsence } from '../lib/presence';
+import { rememberCompletion } from '../lib/lastCompletion';
 import { recordLoot } from './lootLog';
 import { noteFinds, type Find } from './chronicle';
 import { FOOT_XP_RATE, MOUNT_XP_RATE, TRAVEL_SKILL } from './travel'
@@ -172,6 +173,10 @@ async function emitActionComplete(io: Server | null, action: any, payload: any):
     payload.timerSeconds = 0;
   }
 
+  // Stamped and kept, so a page that slept through this push can still show
+  // the card (lib/lastCompletion.ts, the client's timer watchdog).
+  payload.completedAt = Date.now();
+  rememberCompletion(action.player_id, payload.completedAt, payload);
   pushToPlayer(action.player_id, 'action_complete', payload);
 
   if (handBroke) {

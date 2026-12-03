@@ -10,10 +10,18 @@ import { botCheckGate, issueBotCheck } from '../services/botCheck';
 import { endFightIfAny } from '../services/combatFights';
 import { clearStrandedVoyageWithin } from '../services/voyages';
 import { pushToPlayer } from '../lib/realtime';
+import { lastCompletion } from '../lib/lastCompletion';
 import { inputMsFrom, noteBehaviour } from '../services/behaviour';
 import { raiseAlert } from '../services/staffAlerts';
 
 const router = Router();
+
+// The last finished-action card, for a page that slept through its push
+// (lib/lastCompletion.ts). Null when there is none from the last few minutes.
+router.get('/last-result', requireAuth, (req: AuthRequest, res: Response) => {
+    const c = lastCompletion(req.player!.playerId);
+    res.json(c ? { at: c.at, payload: c.payload } : { at: null, payload: null });
+});
 
 /**
  * GET /api/actions/presentation - what the scene says, and what stops it.
