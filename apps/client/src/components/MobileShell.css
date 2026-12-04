@@ -290,6 +290,17 @@
     width: 100%;
 }
 
+/* View Full Map and Travel, side by side under the map. */
+.mobile-map-btns {
+    display: flex;
+    gap: var(--space-xs);
+    flex-shrink: 0;
+}
+.mobile-map-btns .mobile-map-fullbtn {
+    flex: 1;
+    width: auto;
+}
+
 .mobile-shell .minimap-location-img {
     object-fit: contain !important;
 }

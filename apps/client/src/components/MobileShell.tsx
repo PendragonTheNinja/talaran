@@ -5,6 +5,7 @@ import './MobileShell.css'
 import { CHAT_UNSEEN_EVENT, CHAT_SHOWN_EVENT, CHAT_OPEN_EVENT } from './ChatPanel'
 import { PACK_OPEN_EVENT } from '../lib/tradeOffer'
 import { backdropClose } from '../lib/backdrop'
+import TravelTo from './TravelTo'
 
 type MobileView = 'action' | 'inventory' | 'skills' | 'chat' | 'map'
 
@@ -133,9 +134,12 @@ export default function MobileShell({ menuItems, actionScene, locationPanel, inv
                 {view === 'map' && (
                     <div className="mobile-map-view">
                         <div className="mobile-map-canvas">{miniMap}</div>
-                        <button className="btn mobile-map-fullbtn" onClick={() => setShowFullMap(true)}>
-                            View Full Map
-                        </button>
+                        <div className="mobile-map-btns">
+                            <button className="btn mobile-map-fullbtn" onClick={() => setShowFullMap(true)}>
+                                View Full Map
+                            </button>
+                            {onRoute && <TravelTo onRoute={onRoute} className="btn mobile-map-fullbtn" label="Travel" />}
+                        </div>
                     </div>
                 )}
             </div>

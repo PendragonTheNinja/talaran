@@ -49,6 +49,19 @@
   width: 100%;
 }
 
+/* Island Map, World Map, and Travel share the row evenly, each on one line. */
+.minimap-btns .minimap-btn-travel {
+  flex: 1;
+}
+.minimap-btns .btn {
+  white-space: nowrap;
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  min-width: 0;
+}
+
 /* Player stats */
 .player-stats {
   overflow: hidden;

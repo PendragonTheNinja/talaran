@@ -9,6 +9,7 @@ import SkillsPanel from './SkillsPanel'
 import TabbedPanel from './TabbedPanel'
 import { backdropClose } from '../lib/backdrop'
 import IslandMap from './IslandMap'
+import TravelTo from './TravelTo'
 
 interface Location {
   id: number
@@ -88,6 +89,8 @@ export default function RightPanel({ player, playerData, currentLocationId, loca
             <div className="minimap-btns">
               <button className="btn" style={{ flex: 1 }} onClick={() => setShowMap(true)}>Island Map</button>
               <button className="btn" style={{ flex: 1 }}>World Map</button>
+              {/* A journey of several roads (TravelTo.tsx): beside the map buttons, never under the minimap's picture. */}
+              {onRoute && <TravelTo onRoute={onRoute} className="btn minimap-btn-travel" label="Travel" />}
             </div>
           </>
         )}
