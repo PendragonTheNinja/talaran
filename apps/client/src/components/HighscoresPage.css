@@ -20,50 +20,6 @@
     z-index: 10;
 }
 
-.hs-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: #c8922a;
-    transition: opacity 0.2s;
-}
-
-.hs-brand:hover {
-    opacity: 0.7;
-}
-
-.hs-brand-mark {
-    font-size: 18px;
-}
-
-.hs-brand-name {
-    font-family: var(--font-heading);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
-.hs-nav {
-    display: flex;
-    gap: 24px;
-}
-
-.hs-nav-link {
-    font-family: var(--font-heading);
-    font-size: 12.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #4a3820;
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.hs-nav-link:hover,
-.hs-nav-link.active {
-    color: #c8922a;
-}
-
 /* Hero */
 .hs-hero {
     padding: 60px 8vw 40px;

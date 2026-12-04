@@ -5,6 +5,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { RulesAgree } from './RulesPage'
 import ErrorLine from './ErrorLine'
 import { deviceHeaders } from '../lib/device'
+import SiteMasthead from './SiteMasthead'
+import { DISCORD_URL } from '../lib/links'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -46,7 +48,6 @@ function orderTrades(names: string[]): string[] {
     return [...known, ...added]
 }
 
-const DISCORD_URL = 'https://discord.gg/ceHFe8nEAB'
 
 interface AuthScreenProps {
     onLogin: (token: string, player: { id: number; username: string; email: string }) => void
@@ -250,24 +251,7 @@ export default function AuthScreen({ onLogin }: AuthScreenProps) {
     return (
         <div className="home">
             {/* ── Masthead ────────────────────────────────────── */}
-            <header className="home-masthead">
-                <div className="home-masthead-in">
-                    <span className="home-brand">Talaran</span>
-                    <nav className="home-mast-nav">
-                        <button className="home-mast-link is-play" onClick={play}>Play</button>
-                        <Link to="/manual" className="home-mast-link">Manual</Link>
-                        <Link to="/news" className="home-mast-link">News</Link>
-                        <Link to="/highscores" className="home-mast-link">Highscores</Link>
-                        <Link to="/chronicle" className="home-mast-link">Chronicle</Link>
-                        <a
-                            href={DISCORD_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="home-mast-link is-discord"
-                        >Discord</a>
-                    </nav>
-                </div>
-            </header>
+            <SiteMasthead here="home" onPlay={play} />
 
             {/* ── Hero ────────────────────────────────────────── */}
             <section className="home-hero">

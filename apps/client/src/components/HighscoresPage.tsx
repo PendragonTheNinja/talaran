@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import './HighscoresPage.css'
 import RecordsBoard from './RecordsBoard'
+import SiteMasthead from './SiteMasthead'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -96,17 +97,7 @@ export default function HighscoresPage() {
 
     return (
         <div className="hs-page">
-            {/* Header */}
-            <div className="hs-header">
-                <Link to="/" className="hs-brand">
-                    <span className="hs-brand-name">Talaran</span>
-                </Link>
-                <nav className="hs-nav">
-                    <Link to="/" className="hs-nav-link">Play</Link>
-                    <Link to="/news" className="hs-nav-link">News</Link>
-                    <Link to="/highscores" className="hs-nav-link active">Highscores</Link>
-                </nav>
-            </div>
+            <SiteMasthead here="highscores" />
 
             {/* Hero */}
             <div className="hs-hero">

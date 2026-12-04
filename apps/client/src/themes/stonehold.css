@@ -752,6 +752,105 @@
   border-color: rgba(220, 220, 220, 0.1);
 }
 
+/* ---- The other public pages ------------------------------------------- */
+
+/* News, the Manual, Highscores, the Chronicle, the Store, the rules and the
+   legal pages share the home page's masthead (SiteMasthead.tsx) and, in
+   Stonehold, its stone: the same washed wall behind, and the reading matter
+   on a framed slab like the home page's ledger (Nathan, 2026-12-04). */
+:root[data-theme='stonehold'] .news-page,
+:root[data-theme='stonehold'] .manual-page-shell,
+:root[data-theme='stonehold'] .hs-page,
+:root[data-theme='stonehold'] .legal-page,
+:root[data-theme='stonehold'] .supportus-page {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+    var(--sh-stone) repeat;
+  background-size: auto, 262px auto;
+  background-attachment: fixed;
+}
+
+:root[data-theme='stonehold'] .news-page-hero,
+:root[data-theme='stonehold'] .hs-hero,
+:root[data-theme='stonehold'] .manual-page-hero {
+  background: none;
+  border-bottom-color: rgba(201, 161, 74, 0.25);
+}
+
+:root[data-theme='stonehold'] .news-page-body,
+:root[data-theme='stonehold'] .manual--page,
+:root[data-theme='stonehold'] .hs-table-wrap,
+:root[data-theme='stonehold'] .legal-content,
+:root[data-theme='stonehold'] .supportus-content {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+    var(--sh-stone) repeat;
+  background-size: auto, 262px auto;
+  border: 16px solid transparent;
+  border-image: var(--sh-frame-stone) 20 / 16px round;
+  border-radius: 0;
+  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.85);
+}
+
+:root[data-theme='stonehold'] .news-page-body,
+:root[data-theme='stonehold'] .hs-table-wrap {
+  width: min(1180px, calc(100% - 32px));
+  margin: 24px auto 48px;
+  box-sizing: border-box;
+}
+
+:root[data-theme='stonehold'] .hs-table-wrap { padding: 20px 24px; }
+
+:root[data-theme='stonehold'] .manual--page {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto 48px;
+  padding: 24px 28px 60px;
+}
+
+:root[data-theme='stonehold'] .legal-content,
+:root[data-theme='stonehold'] .supportus-content {
+  margin: 28px auto 48px;
+  width: calc(100% - 32px);
+  box-sizing: border-box;
+}
+
+/* Things that stick under the masthead paint over the text that scrolls
+   beneath them: a dark plate, not the plain page color, on the stone. */
+:root[data-theme='stonehold'] .manual--page .manual-article-head {
+  background: rgba(18, 18, 18, 0.94);
+}
+
+:root[data-theme='stonehold'] .news-page-sidebar {
+  border-right-color: rgba(220, 220, 220, 0.12);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='stonehold'] .news-page-sidebar-label {
+  color: var(--color-text-muted);
+  border-bottom-color: rgba(220, 220, 220, 0.12);
+}
+
+@media (max-width: 680px) {
+  :root[data-theme='stonehold'] .news-page-body,
+  :root[data-theme='stonehold'] .hs-table-wrap,
+  :root[data-theme='stonehold'] .manual--page,
+  :root[data-theme='stonehold'] .legal-content,
+  :root[data-theme='stonehold'] .supportus-content {
+    width: calc(100% - 16px);
+    border-width: 12px;
+    border-image-width: 12px;
+  }
+
+  :root[data-theme='stonehold'] .manual--page,
+  :root[data-theme='stonehold'] .hs-table-wrap {
+    padding: 12px 10px 40px;
+  }
+}
+
+:root[data-theme='stonehold'] .hs-row:hover {
+  background: rgba(201, 161, 74, 0.08);
+}
+
 /* Narrower screens: the middle bar is narrower, so the buttons give up some
    of their side room before they wrap to a second row. */
 @media (min-width: 768px) and (max-width: 1440px) {

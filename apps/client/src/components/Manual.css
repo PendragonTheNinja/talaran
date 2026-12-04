@@ -8,58 +8,6 @@
     color: var(--color-text-bright);
 }
 
-.manual-page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 24px 8vw;
-    border-bottom: 1px solid rgba(200, 146, 42, 0.15);
-    position: sticky;
-    top: 0;
-    background: rgba(26, 21, 16, 0.96);
-    backdrop-filter: blur(8px);
-    z-index: 10;
-}
-
-.manual-page-back {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: #c8922a;
-    transition: opacity 0.2s;
-}
-
-.manual-page-back:hover {
-    opacity: 0.7;
-}
-
-.manual-page-wordmark {
-    font-family: var(--font-heading);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
-.manual-page-nav {
-    display: flex;
-    gap: 24px;
-    align-items: center;
-}
-
-.manual-page-nav-link {
-    color: #9a8060;
-    text-decoration: none;
-    font-size: 14px;
-    letter-spacing: 0.05em;
-    transition: color 0.2s;
-}
-
-.manual-page-nav-link:hover,
-.manual-page-nav-link.active {
-    color: #e8b84b;
-}
-
 .manual-page-hero {
     text-align: center;
     padding: 56px 8vw 32px;
@@ -247,7 +195,6 @@
 .manual-open {
     margin: 1em 0;
 }
-
 
 .manual-message {
     color: var(--color-text-muted, #9a8060);
@@ -679,10 +626,6 @@
 @media (max-width: 900px) {
     .manual--page {
         padding: 8px 5vw 60px;
-    }
-
-    .manual-page-nav {
-        gap: 14px;
     }
 
     .manual {
@@ -1328,7 +1271,6 @@
     }
 }
 
-
 /* ── Room for the tables ──────────────────────────────────
    .manual-article is capped at 74ch, which is right for
    reading prose and far too narrow for a nine-column
@@ -1419,7 +1361,6 @@
     opacity: 1;
 }
 
-
 /* The outer shell caps at 1180px, which the article then sits inside along
    with the navigation rail. Reference tables need more than what is left over,
    so both shells widen on the standalone page. The in-game panel is left as it
@@ -1450,7 +1391,6 @@
     border-bottom-style: solid;
     border-bottom-color: var(--color-gold, #c8922a);
 }
-
 
 /* The in-game panel on a narrow screen (2026-11-03). The Contents button
    floated over the page's top-right corner, under the article's sticky header

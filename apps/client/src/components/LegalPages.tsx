@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import './LegalPages.css'
+import SiteMasthead from './SiteMasthead'
 
 // Legal pages required for Paddle domain verification (docs/support-spec.md).
 // DRAFTS — review before going live, and replace the placeholders:
@@ -12,8 +13,8 @@ const EFFECTIVE_DATE = 'July 18, 2026'
 function LegalShell({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div className="legal-page">
+            <SiteMasthead />
             <div className="legal-content">
-                <Link to="/" className="legal-home gold-text">← Talaran</Link>
                 <h1>{title}</h1>
                 <p className="legal-date">Effective {EFFECTIVE_DATE}</p>
                 {children}

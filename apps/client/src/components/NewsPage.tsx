@@ -3,6 +3,7 @@ import { formatGameDateLong } from '../lib/time'
 import './NewsPage.css'
 import { Link } from 'react-router-dom'
 import MarkdownRenderer from './MarkdownRenderer'
+import SiteMasthead from './SiteMasthead'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
@@ -34,16 +35,7 @@ export default function NewsPage() {
     const formatDate = (str: string) => formatGameDateLong(new Date(str))
     return (
         <div className="news-page">
-            {/* Header */}
-            <div className="news-page-header">
-                <Link to="/" className="news-page-back">
-                    <span className="news-page-wordmark">Talaran</span>
-                </Link>
-                <nav className="news-page-nav">
-                    <Link to="/" className="news-page-nav-link">Play</Link>
-                    <Link to="/news" className="news-page-nav-link active">News</Link>
-                </nav>
-            </div>
+            <SiteMasthead here="news" />
 
             <div className="news-page-hero">
                 <p className="news-page-eyebrow">Updates &amp; Patch Notes</p>

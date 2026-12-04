@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import './LegalPages.css'
 import './RulesPage.css'
 import { backdropClose } from '../lib/backdrop'
+import SiteMasthead from './SiteMasthead'
 
 // The rules (docs/rules-draft.md, agreed with Nathan 2026-11-08). One text,
 // shown two ways: the public /rules page, linked from the home page and the
@@ -109,8 +110,8 @@ export function RulesAgree({ checked, onChange, id }: { checked: boolean; onChan
 export function RulesPage() {
     return (
         <div className="legal-page">
+            <SiteMasthead />
             <div className="legal-content rules-content">
-                <Link to="/" className="legal-home gold-text">← Talaran</Link>
                 <h1>Rules</h1>
                 <p className="legal-date">Updated {UPDATED}</p>
                 <RulesText />

@@ -2,12 +2,15 @@
     min-height: 100vh;
     overflow-y: auto;
     background: var(--color-bg-deepest);
-    padding: var(--space-xl);
 }
 
 .supportus-content {
     max-width: 720px;
     margin: 0 auto;
+    /* The page's own padding lives here, so the shared masthead runs edge to edge. */
+    padding-top: var(--space-xl);
+    padding-left: var(--space-xl);
+    padding-right: var(--space-xl);
     color: var(--color-text-base);
     font-size: 15px;
     line-height: 1.65;
@@ -93,14 +96,6 @@
     text-decoration: none;
     font-size: 16px;
     padding: 10px 26px;
-}
-
-/* Reuse of legal-home link style without importing that sheet */
-.supportus-content .legal-home {
-    font-family: var(--font-heading);
-    text-decoration: none;
-    font-size: 14px;
-    letter-spacing: 0.06em;
 }
 
 .supportus-content .legal-footer {

@@ -1,0 +1,130 @@
+/* The masthead every public page shares (SiteMasthead.tsx): the home page,
+   News, the Manual, Highscores, the Chronicle, the Store, and the legal pages
+   (Nathan, 2026-12-04). It was the home page's own; the class names are kept,
+   so Stonehold's carved bar (themes/stonehold.css, .home-masthead) follows it. */
+
+.home-masthead {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-bg-dark);
+    border-bottom: 2px solid var(--color-border-gold);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.home-masthead-in {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    padding: 9px 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.home-brand {
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 30px;
+    color: var(--color-gold-bright);
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+.home-mast-nav {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    align-items: baseline;
+}
+
+.home-mast-link {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    color: var(--color-text-base);
+    padding: 3px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.home-mast-link:hover {
+    color: var(--color-gold-bright);
+    border-color: var(--color-border-gold);
+    background: var(--color-bg-raised);
+}
+
+.home-mast-link.is-play {
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-heading);
+    color: var(--color-gold-bright);
+    border-color: var(--color-border-gold);
+}
+
+.home-mast-link.is-play:hover {
+    background: var(--color-bg-hover);
+    border-color: var(--color-gold);
+}
+
+.home-mast-link.is-discord {
+    color: var(--color-text-muted);
+}
+
+.home-mast-link.is-discord:hover {
+    color: var(--color-gold-bright);
+}
+
+
+.home-mast-link {
+    text-decoration: none;
+}
+
+/* The page you are on. */
+.home-mast-link.is-here {
+    color: var(--color-gold-bright);
+    border-color: var(--color-border-gold);
+    background: var(--color-bg-raised);
+}
+
+@media (max-width: 680px) {
+    .home-masthead-in {
+        padding-left: 20px;
+        padding-right: 20px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .home-brand {
+        font-size: 25px;
+    }
+
+    .home-mast-nav {
+        gap: 2px;
+        flex-wrap: wrap;
+    }
+
+    .home-mast-link {
+        font-size: 15px;
+        padding: 3px 8px;
+    }
+}
+
+/* A phone: all six links on one row under the name. */
+@media (max-width: 480px) {
+    .home-masthead-in {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .home-mast-nav {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+    }
+
+    .home-mast-link {
+        font-size: 13px;
+        padding: 2px 5px;
+    }
+}

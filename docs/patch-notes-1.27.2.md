@@ -69,6 +69,7 @@
 - [Fix] **Guild tags are letters, numbers, and symbols only.** New tags and changed tags can no longer hold emoji or spaces. Tags already standing are left as they are.
 - [UI] Every "are you sure?" box is the game's own now, framed in stone and rope in Stonehold, instead of the browser's plain grey box.
 - [UI] If part of the screen ever fails to draw, only that part says so, with Try again and Reload, and the rest of the game carries on.
+- [UI] The website's pages (News, the Manual, Highscores, the Chronicle, the Store, the rules, and the legal pages) share the home page's top bar, with every link on every page and the page you are on marked. In Stonehold they are set in the same stone as the home page.
 
 ---
 

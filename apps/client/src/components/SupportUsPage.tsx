@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import './SupportUsPage.css'
+import SiteMasthead from './SiteMasthead'
 
 // Public /store page: explains the cosmetic store to logged-out visitors and
 // to payment/domain reviewers. Talaran is a game its operator owns and runs;
@@ -18,8 +19,8 @@ const TIERS = [
 export default function SupportUsPage() {
     return (
         <div className="supportus-page">
+            <SiteMasthead />
             <div className="supportus-content">
-                <Link to="/" className="legal-home gold-text">← Talaran</Link>
                 <h1>Talaran Store</h1>
                 <p className="supportus-lede">
                     Talaran is a browser MMORPG that I build and operate myself. The store is where

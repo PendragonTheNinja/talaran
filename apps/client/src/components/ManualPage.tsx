@@ -1,6 +1,7 @@
-import { Link, useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import ManualBrowser from './ManualBrowser'
 import './Manual.css'
+import SiteMasthead from './SiteMasthead'
 
 /**
  * Public /manual route. Chrome mirrors NewsPage so the two public pages read as
@@ -12,16 +13,7 @@ export default function ManualPage() {
 
     return (
         <div className="manual-page-shell">
-            <div className="manual-page-header">
-                <Link to="/" className="manual-page-back">
-                    <span className="manual-page-wordmark">Talaran</span>
-                </Link>
-                <nav className="manual-page-nav">
-                    <Link to="/" className="manual-page-nav-link">Play</Link>
-                    <Link to="/news" className="manual-page-nav-link">News</Link>
-                    <Link to="/manual" className="manual-page-nav-link active">Manual</Link>
-                </nav>
-            </div>
+            <SiteMasthead here="manual" />
 
             <div className="manual-page-hero">
                 <p className="manual-page-eyebrow">A Guide to Talaran</p>

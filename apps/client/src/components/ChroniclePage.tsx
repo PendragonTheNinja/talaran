@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import './NewsPage.css'
 import './TavernPanel.css'
 import BalladRest from './BalladRest'
+import SiteMasthead from './SiteMasthead'
 
 // talaran.net/chronicle (docs/chronicle-spec.md §2, step 4): Wenna's book,
 // read-only, for anyone, one link per day (/chronicle/2026-11-04). Plain
@@ -49,16 +50,7 @@ export default function ChroniclePage() {
 
     return (
         <div className="news-page">
-            <div className="news-page-header">
-                <Link to="/" className="news-page-back">
-                    <span className="news-page-wordmark">Talaran</span>
-                </Link>
-                <nav className="news-page-nav">
-                    <Link to="/" className="news-page-nav-link">Play</Link>
-                    <Link to="/news" className="news-page-nav-link">News</Link>
-                    <Link to="/chronicle" className="news-page-nav-link active">Chronicle</Link>
-                </nav>
-            </div>
+            <SiteMasthead here="chronicle" />
 
             <div className="news-page-hero">
                 <p className="news-page-eyebrow">As told at the Salty Sloth, Talador</p>
