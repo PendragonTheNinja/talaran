@@ -1,0 +1,73 @@
+# Talaran Alpha 1.27.2: A Tidier Pack, and the Long Road
+
+> Finding things in a full pack, and putting them away, got a good deal easier. Filter by kind in one tap, lock what you never want to lose, store a whole kind at once, and see at a glance what is new and what it is all worth. Past the pack: travel to anywhere on the island from the map, make friends, ignore anyone who will not let you be, and come back to a note of everything your work brought in while you were gone.
+
+---
+
+## 🎒 Your Pack
+
+- [Feature] Filter your pack by kind in one tap. The Sort drawer has chips for Gear, Tools, Food, Provisions, Materials, and Seeds.
+- [Feature] Not yet given. A chip in the Sort drawer shows only what you carry that a museum still wants from you.
+- [Feature] The filter takes several words, all of which must match, so "lanai log" finds Lanai logs and nothing else. Type t2 or tier 2 to see a single tier.
+- [Feature] Two new sorts: Tier and Value. Value ranks each stack by what the whole stack is worth.
+- [UI] Category sort puts things in a sensible order: gear, tools, food, provisions, materials, then seeds, lowest tier first within each.
+- [UI] A filtered pack says so without moving anything: the Sort button shows how many items are showing, and Clear filter sits in the drawer.
+- [Feature] Lock an item. Lock in an item's menu puts a small padlock on it. A locked item cannot be dropped or sold to a merchant, and Store all shown leaves it in your pack. You can still trade it, store it by hand, and use it. Remove Lock is in the same menu.
+- [UI] New things glow in your pack until you point at them or tap them, so a find never gets lost in a full bag.
+- [UI] What your pack is worth, and how much its food heals, sit at the foot of the Sort drawer and in the Sort button's hover text.
+- [UI] A tidier item menu, with the item's picture, how many you carry, and what they are worth at the top. Drop stands apart, in red.
+
+## 🏠 Storage
+
+- [Feature] Store all shown. Turn on a filter in your homestead or shop storage, say the Materials chip, and one tap puts every stack it shows into storage. Anything that would not fit is named.
+- [UI] Homestead, shop, and guild hall storage get the same chips, sorts, and search as your pack. While a filter is on, the count and a Clear sit inside the search box.
+
+## 🗺️ Travel
+
+- [Feature] **Travel to anywhere on the island.** "Travel to…" under the minimap lists every place a road reaches, with the way there and how long it takes at your speed. Pick one and you set off, road after road, without stopping to click.
+- [Feature] **Tap a place on the island map.** Every place has a pin on the Island Map. Tap one to see the way and the time, then Go.
+- [Feature] **How far you can go at a stretch.** Mounted, anywhere on the island. On foot, one road at a time to begin with, and one more at **Wayfaring 13, 25, 37, 50, 62, 75, 87, and 100**. A place out of reach says why.
+- [Feature] **Every road is still walked in full.** Each one takes its own time, pays its own Wayfaring, and rolls its own road finds, so a long journey trains exactly what clicking each road would. Stop at any time and you stay where you got to. Get down from your mount partway and the journey ends where you stand. Journeys never cross water.
+
+## 🤝 Other Players
+
+- [Feature] **Friends.** Ask someone from their profile or by name, and they become your friend when they accept. A Friends tab sits beside Skills, Stats, Quests, and Feats (in the menu on a phone), shows which friends are online and where, and has a Whisper button for each. A red mark on the tab counts requests waiting.
+- [Feature] **Ignore a player.** From their profile, or by name in Settings > Chat. Their lines disappear from your chat, and they cannot whisper you, send you messages, trade with you, or ask to be your friend. Ignoring someone ends any friendship with them. Staff cannot be ignored. Settings > Chat lists everyone you ignore, with Unignore beside each.
+- [Feature] **Your name, marked.** A chat line that says your name is marked in gold. Switch it off in Settings > Chat.
+- [Feature] **The bell can ring for chat.** Two new moments in the bell's list: Someone says your name, and A whisper. Both start off. Neither spends the bell's "ring once", which waits for your work.
+
+## 🌾 Farming
+
+- [Feature] **Till All.** With two or more untilled fields and a hoe in hand, one button tills them all, one field after another.
+- [Feature] **Sow All.** With two or more tilled fields, pick a crop and how many seeds a field, and one button sows every field your seed will fill. It starts on the crop you hold most seed for.
+- [Feature] Both work like Harvest All: each field pays and wears your tools exactly as working it by hand, Till All finds gold field by field as tilling always has, and stopping partway keeps every field already done.
+
+## ⏳ While You Were Away
+
+- [Feature] **A note of what your work brought in while you were gone.** Close the game with work running and it carries on for up to 30 minutes, as before. When you come back, a note shows everything it brought in (items, gold, and experience) and the reason it stopped. Put it away when you have read it.
+- [Feature] **A Session tab in the log.** Each skill's experience since you opened the game, your pace an hour, and how long the next level is at that pace. It keeps its count through a refresh; Reset starts it again.
+- [Feature] **New phone notifications**, all off until you switch them on in Settings: Crops ready, Pens need you (your animals ran out of feed or need mucking out, and have stopped growing), Ale ready, Tanning done, Kiln done, and Shop trade. Several fields ripening together send one notice, not several.
+
+## ⚔️ Fighting
+
+- [UI] Running low on food? At three bites or fewer, your food pulses red and the fight says how many are left.
+
+## 📖 The Manual
+
+- [Fix] **Every tool now says what it is for.** Pickaxes, hoes, axes, rods, knives, and the rest name the work they do; anvils, tongs, cauldrons, and every other bench tool name the bench they fit. Tool pages used to claim they were "an end in itself".
+- [Fix] **Serph Arrows say they are shot**, as Ambren Arrows always did.
+- [Content] **Any Cooked Fish has a page of its own**, listing every fish that counts in the order a recipe takes them: the one that heals least first, so your best are kept back. Recipes that want any cooked fish named it "undefined"; they name it properly now, and each cooked fish's page lists the dishes it can go into.
+
+---
+
+## 🧰 Smaller Things
+
+- [Feature] Search the loot log by activity, or by anything it brought in.
+- [Fix] **[B] in the tab title is back** for a check that came while the game sat in a background tab. A tab that slept through the check now notices it within seconds of its timer running out.
+- [Fix] **One window, not two**, when you are signed out for being idle while a bot check waits. The bot check says you were signed out, and answering brings you back. "Welcome back" no longer sits on top of it.
+- [UI] Every "are you sure?" box is the game's own now, framed in stone and rope in Stonehold, instead of the browser's plain grey box.
+- [UI] If part of the screen ever fails to draw, only that part says so, with Try again and Reload, and the rest of the game carries on.
+
+---
+
+*Thank you for playing. Keep the feedback coming on the forum.*
