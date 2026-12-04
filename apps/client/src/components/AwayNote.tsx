@@ -57,7 +57,7 @@ export default function AwayNote() {
         <div className="crier-notice crier-card away-note" role="dialog" aria-label="While you were away">
             <div className="crier-head">
                 <span className="crier-kicker">While you were away</span>
-                <button className="crier-x" onClick={dismiss} aria-label="Put it away">×</button>
+                <button className="crier-x" onClick={dismiss} aria-label="Close">×</button>
             </div>
             <div className="crier-body">
                 <p className="away-note-line">
@@ -69,7 +69,7 @@ export default function AwayNote() {
                 {(items.length > 0 || xp.length > 0) && <LootCardGrid items={items} xp={xp} />}
             </div>
             <div className="away-note-actions">
-                <button className="btn btn-gold" onClick={dismiss}>Put it away</button>
+                <button className="btn btn-gold" onClick={dismiss}>Got it</button>
             </div>
         </div>
     )
