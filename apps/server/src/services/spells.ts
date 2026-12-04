@@ -993,7 +993,7 @@ export function spellCostWords(spell: Pick<SpellRow, 'key' | 'cost'>): string {
  */
 export function spellTermsWords(spell: Pick<SpellRow, 'key'>): string | null {
     if (spell.key === 'kindle') {
-        return `${KINDLE_POOL} boosted actions over ${KINDLE_MINUTES / 60} hours, at most ${KINDLE_SHARE} for any one person, each worth ${Math.round((KINDLE_MULTIPLIER - 1) * 100)}% more XP. `
+        return `${KINDLE_POOL} boosted gathering actions (${listWords(KINDLE_SKILLS, 'or')}, whichever the place offers) over ${KINDLE_MINUTES / 60} hours, at most ${KINDLE_SHARE} for any one person, each worth ${Math.round((KINDLE_MULTIPLIER - 1) * 100)}% more XP. `
             + `It may be lit over an event for the same work, and the two add together. You earn Talar XP for every boosted action by someone else.`
     }
     if (spell.key === 'larder_ward') {

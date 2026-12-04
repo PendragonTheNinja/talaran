@@ -66,6 +66,9 @@
 
 ## 🧰 Smaller Things
 
+- [Fix] On a short or narrow game window (a split screen), the result card no longer slides under the bell and log buttons, so its experience line can be read.
+- [UI] **Kindle says what it does.** It raises the experience of gathering where it is lit: chopping, mining, fishing, foraging, or hunting, whichever the place offers. The spellbook card now says so.
+- [UI] **Held the Line says what it asks.** It counts tears that were held, with the whole horde brought down, where you made your share of the kills.
 - [UI] **The Events button counts what is on.** A number on it shows how many events are running across Talaran: one for each skill event or merchant visit, and one for each creature that has come through an open tear. A tear that has only been warned of counts nothing until it opens.
 - [Feature] Search the loot log by activity, or by anything it brought in.
 - [Fix] **[B] in the tab title is back** for a check that came while the game sat in a background tab. A tab that slept through the check now notices it within seconds of its timer running out.

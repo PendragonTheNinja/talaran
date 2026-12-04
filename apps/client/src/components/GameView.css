@@ -119,6 +119,16 @@
   scrollbar-width: thin;
 }
 
+/* The scene's corner buttons (the log scroll at left, the bell and bot check at
+   right, 12px up and about 40px tall) stand over its bottom 64px. On a short or
+   narrow scene (a split screen) the result card slid under them and its XP line
+   could not be read (forum, 2026-12-04). The overlay is centred in the scene
+   above that strip instead, and scrolls there when taller. */
+.scene-action-overlay {
+  top: calc(50% - 32px);
+  max-height: calc(100% - 64px);
+}
+
 /* The fight's own overlay: the whole scene, no transform, so FightView can
    fill the height and lay itself out without a scrollbar. */
 .scene-fight-overlay {
