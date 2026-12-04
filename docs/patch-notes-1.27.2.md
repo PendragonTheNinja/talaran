@@ -37,6 +37,7 @@
 - [Feature] **Ignore a player.** From their profile, or by name in Settings > Chat. Their lines disappear from your chat, and they cannot whisper you, send you messages, trade with you, or ask to be your friend. Ignoring someone ends any friendship with them. Staff cannot be ignored. Settings > Chat lists everyone you ignore, with Unignore beside each.
 - [Feature] **Your name, marked.** A chat line that says your name is marked in gold. Switch it off in Settings > Chat.
 - [Feature] **The bell can ring for chat.** Two new moments in the bell's list: Someone says your name, and A whisper. Both start off. Neither spends the bell's "ring once", which waits for your work.
+- [Feature] **Bug Reports has its own forum category.** Feedback is now for your thoughts on the game, good or bad, and ideas to make it better. Bug Reports sits just below it, without votes: a bug is real or it isn't. A new report starts with four short prompts to fill in: what happened, what you expected, how to make it happen again, and your device and browser. If someone has already reported your bug, reply there with where it happened to you.
 
 ## 🌾 Farming
 

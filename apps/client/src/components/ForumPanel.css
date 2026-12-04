@@ -288,6 +288,14 @@
     margin-top: var(--space-sm);
 }
 
+/* Staff: move a thread to another category (ForumPanel.tsx). */
+.forum-mod-actions .forum-move-select {
+    width: auto;
+    max-width: 200px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
 .forum-post {
     display: flex;
     gap: var(--space-lg);

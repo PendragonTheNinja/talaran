@@ -28,6 +28,8 @@ interface ForumCategory {
     guild_id?: number | null
     admin_post_only: boolean
     has_voting: boolean
+    /** What a new thread's box starts with here (Bug Reports' prompts), or null. */
+    post_template?: string | null
     threadCount: number
     /** Threads here with something new since this player last opened them (server UNREAD_SQL). */
     unreadCount?: number
@@ -190,6 +192,21 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
     const [newTitle, setNewTitle, clearNewTitle] = useDraft('forum:new-thread:title')
     const [newContent, setNewContent, clearNewContent] = useDraft('forum:new-thread:body')
     const [newCategoryId, setNewCategoryId] = useState<number | null>(null)
+    // A category's template (Bug Reports, Nathan 2026-12-04) fills an empty box,
+    // or one still holding another category's untouched template; anything
+    // the player has written stays. Leaving for a category with none clears an
+    // untouched template away.
+    useEffect(() => {
+        if (view !== 'new_thread') return
+        const bare = (t: string) => t.replace(/\s+/g, ' ').trim()
+        const templates = categories.map(c => c.post_template).filter((t): t is string => !!t).map(bare)
+        const untouched = !newContent.trim() || templates.includes(bare(newContent))
+        if (!untouched) return
+        const template = categories.find(c => c.id === newCategoryId)?.post_template ?? ''
+        if (bare(template) !== bare(newContent)) setNewContent(template)
+        // Only the category or the view changing refills the box, never typing.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [view, newCategoryId, categories])
     // The poll is a draft too (forum, 2026-11-03): it was plain state, so a
     // half-written thread came back without it. Kept as one JSON draft.
     const [savedPoll] = useState<{ on?: boolean; question?: string; options?: string[] } | null>(() => {
@@ -428,6 +445,26 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
             await loadCategory(currentCategory)
         } catch (err: any) {
             setError(err.message)
+        }
+    }
+
+    // Staff: move a thread to another category (server POST /threads/:id/move, logged).
+    const [moveTo, setMoveTo] = useState<number | ''>('')
+    const handleMove = async (threadId: number) => {
+        if (!moveTo) return
+        try {
+            const data = await apiFetch<{ categoryName: string }>(`/api/forum/threads/${threadId}/move`, {
+                method: 'POST',
+                body: JSON.stringify({ categoryId: moveTo }),
+            })
+            const cat = categories.find(c => c.id === moveTo)
+            if (cat) setCurrentCategory(cat)
+            setMoveTo('')
+            setSuccess(`Moved to ${data.categoryName}.`)
+            setTimeout(() => setSuccess(null), 3000)
+            await loadThread(threadId, page)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Could not move it.')
         }
     }
 
@@ -797,6 +834,20 @@ export default function ForumPanel({ onClose, playerUsername, isAdmin, isMod, ca
                                     <button className="btn" style={{ fontSize: '12px' }} onClick={() => handleLock(currentThread.id)}>
                                         {currentThread.is_locked ? 'Unlock' : 'Lock'}
                                     </button>
+                                    <select
+                                        className="forum-select forum-move-select"
+                                        value={moveTo}
+                                        onChange={e => setMoveTo(e.target.value ? Number(e.target.value) : '')}
+                                        aria-label="Move to category"
+                                    >
+                                        <option value="">Move to…</option>
+                                        {categories.filter(c => !c.guild_id && c.id !== currentThread.category_id).map(c => (
+                                            <option key={c.id} value={c.id}>{c.name}</option>
+                                        ))}
+                                    </select>
+                                    {moveTo !== '' && (
+                                        <button className="btn" style={{ fontSize: '12px' }} onClick={() => handleMove(currentThread.id)}>Move</button>
+                                    )}
                                 </div>
                             )}
                         </div>

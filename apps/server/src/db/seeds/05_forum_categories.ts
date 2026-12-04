@@ -16,7 +16,7 @@ export async function seed(knex: Knex): Promise<void> {
     },
     {
       name: 'Feedback',
-      description: 'Share your thoughts on the game. Upvote ideas you love, downvote ones you disagree with.',
+      description: 'Your thoughts on the game, good or bad, and ideas to make it better. Upvote ideas you love, downvote ones you disagree with. Found a bug? Bug Reports is the place.',
       sort_order: 2,
       staff_only: false,
       admin_post_only: false,
@@ -25,9 +25,21 @@ export async function seed(knex: Knex): Promise<void> {
       has_voting: true,
     },
     {
+      name: 'Bug Reports',
+      description: 'Something broken? Say what happened, what you expected, and how to make it happen again. If someone has already reported it, reply there with where it happened to you.',
+      sort_order: 3,
+      staff_only: false,
+      admin_post_only: false,
+      auto_lock_days: false,
+      lock_after_days: null,
+      has_voting: false,
+      // The box a new thread starts with (migration 20261204100000).
+      post_template: '**What happened:**\n\n\n**What you expected:**\n\n\n**How to make it happen again:**\n1. \n2. \n3. \n\n**Phone or computer, and which browser:**\n',
+    },
+    {
       name: 'General',
       description: 'General discussion about Talaran. If it relates to the game and doesn\'t fit elsewhere, it goes here.',
-      sort_order: 3,
+      sort_order: 4,
       staff_only: false,
       admin_post_only: false,
       auto_lock_days: false,
@@ -37,7 +49,7 @@ export async function seed(knex: Knex): Promise<void> {
     {
       name: 'Guides',
       description: 'Player-written guides to help you get the most out of Talaran.',
-      sort_order: 4,
+      sort_order: 5,
       staff_only: false,
       admin_post_only: false,
       auto_lock_days: false,
@@ -47,7 +59,7 @@ export async function seed(knex: Knex): Promise<void> {
     {
       name: 'Guilds',
       description: 'Guild recruitment, guild news, and guild discussion.',
-      sort_order: 5,
+      sort_order: 6,
       staff_only: false,
       admin_post_only: false,
       auto_lock_days: false,
@@ -57,7 +69,7 @@ export async function seed(knex: Knex): Promise<void> {
     {
       name: 'Market',
       description: 'Buy, sell, and auction items with other players. Listings auto-lock after 30 days.',
-      sort_order: 6,
+      sort_order: 7,
       staff_only: false,
       admin_post_only: false,
       auto_lock_days: true,
@@ -67,7 +79,7 @@ export async function seed(knex: Knex): Promise<void> {
     {
       name: 'Off-Topic',
       description: 'For discussion of anything outside the game, within the rules.',
-      sort_order: 7,
+      sort_order: 8,
       staff_only: false,
       admin_post_only: false,
       auto_lock_days: false,
@@ -77,7 +89,7 @@ export async function seed(knex: Knex): Promise<void> {
     {
       name: 'Staff Forum',
       description: 'Internal staff discussion. Not visible to regular players.',
-      sort_order: 8,
+      sort_order: 9,
       staff_only: true,
       admin_post_only: false,
       auto_lock_days: false,

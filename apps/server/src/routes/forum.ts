@@ -7,6 +7,7 @@ import { hasPermission } from '../lib/staffPermissions';
 import { pushToAll, pushToPlayer } from '../lib/realtime';
 import { readText, TEXT_LIMITS } from '../lib/textLimits';
 import { cleanPublicText, FilterRefusal, SWEAR_NOTICE } from '../services/wordFilter';
+import { logStaffAction } from '../services/staffLog';
 
 const router = Router();
 
@@ -439,6 +440,12 @@ router.post('/threads', requireAuth, requireTrusted, async (req: AuthRequest, re
         if (!cleanTitle.ok) { res.status(400).json({ error: cleanTitle.error }); return; }
         const cleanContent = readText(content, { label: 'Post', max: TEXT_LIMITS.forumPost });
         if (!cleanContent.ok) { res.status(400).json({ error: cleanContent.error }); return; }
+        // A category's starting template (Bug Reports) sent back untouched says nothing.
+        const bare = (t: string) => t.replace(/\s+/g, ' ').trim();
+        if (category.post_template && bare(cleanContent.value ?? '') === bare(category.post_template)) {
+            res.status(400).json({ error: 'Fill in the report before posting it.' });
+            return;
+        }
 
         // A poll is asked for when either half of it is sent. Asking for one and
         // then leaving it half-filled is refused rather than quietly dropped.
@@ -857,6 +864,42 @@ router.post('/threads/:id/lock', requireAuth, async (req: AuthRequest, res: Resp
         });
         res.json({ success: true, locked: nowLocked });
     } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Move a thread to another category (forum moderators; Nathan, 2026-12-04):
+// a bug report posted in Feedback, a sale posted in General. Logged as a staff
+// action, with where it came from and where it went.
+router.post('/threads/:id/move', requireAuth, async (req: AuthRequest, res: Response) => {
+    const playerId = req.player!.playerId;
+    const threadId = Math.floor(Number(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id));
+    const categoryId = Math.floor(Number(req.body?.categoryId));
+
+    try {
+        if (!(await hasPermission(playerId, 'can_moderate_forum'))) {
+            res.status(403).json({ error: 'No permission.' });
+            return;
+        }
+        if (!Number.isFinite(threadId) || threadId <= 0 || !Number.isFinite(categoryId) || categoryId <= 0) {
+            res.status(400).json({ error: 'Choose a thread and a category.' });
+            return;
+        }
+
+        const thread = await db('forum_threads').where({ id: threadId, is_deleted: false }).first('id', 'title', 'category_id', 'author_id');
+        if (!thread) { res.status(404).json({ error: 'Thread not found.' }); return; }
+        const to = await db('forum_categories').where({ id: categoryId }).first('id', 'name');
+        if (!to) { res.status(404).json({ error: 'Category not found.' }); return; }
+        if (Number(thread.category_id) === to.id) { res.status(400).json({ error: `It is already in ${to.name}.` }); return; }
+        const from = await db('forum_categories').where({ id: thread.category_id }).first('name');
+
+        await db('forum_threads').where({ id: threadId }).update({ category_id: to.id });
+        await logStaffAction(playerId, thread.author_id ?? null, 'forum_move', {
+            threadId, title: thread.title, from: from?.name ?? null, to: to.name,
+        });
+        res.json({ success: true, categoryId: to.id, categoryName: to.name });
+    } catch (err) {
+        logger.error(`Forum move error: ${err}`);
         res.status(500).json({ error: 'Server error' });
     }
 });
