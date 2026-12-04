@@ -998,8 +998,9 @@ export default function GameView({
         }
       })
 
-      on('travel_complete', (data: { result: any }) => {
-        ringFor('arrived')
+      on('travel_complete', (data: { result: any; next?: unknown }) => {
+        // A journey of several roads rings once, at its end (Nathan, 2026-12-04).
+        if (!data?.next) ringFor('arrived')
         setJourneysEnded(n => n + 1)
         setJewelryLines(Array.isArray(data?.result?.jewelry) ? data.result.jewelry : [])
         setToolLines([])

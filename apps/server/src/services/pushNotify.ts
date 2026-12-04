@@ -111,6 +111,9 @@ export function noticeFor(event: string, payload: any): Notice | null {
         case 'action_limit_reached':
             return { type: 'action_stopped', title: 'Talaran', body: clip(payload?.message || 'You have done as many as you asked.'), tag: 'action-stopped' };
         case 'travel_complete': {
+            // A journey of several roads is told once, at its end, never at
+            // each place it passes (Nathan, 2026-12-04): `next` means it goes on.
+            if (payload?.next) return null;
             const where = payload?.result?.destination;
             return { type: 'journey', title: 'Talaran', body: where ? `You have arrived at ${where}.` : 'You have arrived.', tag: 'journey' };
         }

@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api'
 import ZoomableMap from './ZoomableMap'
 import './IslandMap.css'
 import TravelTo from './TravelTo'
+import { MAP_PINS_EVENT, mapPinsOn } from '../lib/mapPins'
 
 /**
  * The island's map with a pin at every place a road reaches (Nathan,
@@ -42,6 +43,13 @@ export default function IslandMap({ src, alt, onRoute, locationId }: {
 }) {
     const [routes, setRoutes] = useState<Routes | null>(null)
     const [picked, setPicked] = useState<Place | null>(null)
+    // Settings > Game Options, this device only (lib/mapPins.ts).
+    const [pinsOn, setPinsOn] = useState(mapPinsOn)
+    useEffect(() => {
+        const onChange = (e: Event) => { setPinsOn((e as CustomEvent<boolean>).detail); setPicked(null) }
+        window.addEventListener(MAP_PINS_EVENT, onChange)
+        return () => window.removeEventListener(MAP_PINS_EVENT, onChange)
+    }, [])
 
     // Whether the pins are wanted, not the function: a parent makes a new one every render.
     const wanted = !!onRoute
@@ -54,7 +62,7 @@ export default function IslandMap({ src, alt, onRoute, locationId }: {
 
     const stop = (e: React.PointerEvent | React.MouseEvent) => e.stopPropagation()
 
-    const pins = routes && onRoute ? (scale: number) => (
+    const pins = routes && onRoute && pinsOn ? (scale: number) => (
         <>
             {routes.here && (
                 <span className="map-pin here" style={{ left: `${routes.here.x}%`, top: `${routes.here.y}%`, transform: `translate(-50%, -50%) scale(${1 / scale})` }}

@@ -24,6 +24,7 @@ import IgnoreListSetting from './IgnoreListSetting'
 import { useHighlightName, setHighlightName } from '../lib/chatMention'
 import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../lib/chatSize'
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
+import { mapPinsOn, setMapPins } from '../lib/mapPins'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
 import ErrorLine from './ErrorLine'
 
@@ -80,6 +81,8 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
     const [chatSize, setChatSizeState] = useState<ChatSizeId>(currentChatSize)
     // Place pictures behind the scene: this device only (lib/scenePictures.ts).
     const [placePictures, setPlacePictures] = useState(scenePicturesOn)
+    // Pins on the Island Map: this device only (lib/mapPins.ts).
+    const [mapPins, setMapPinsState] = useState(mapPinsOn)
     // Which channel chat opens on: this device only (lib/chatChannel.ts).
     const [chatStart, setChatStartState] = useState<ChatStartId>(chatStartChoice)
     const chooseChatSize = (id: ChatSizeId) => { setChatSize(id); setChatSizeState(id) }
@@ -584,6 +587,21 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                                 onClick={handleTravelLogToggle}
                             >
                                 {showTravelLog ? 'On' : 'Off'}
+                            </button>
+                        </div>
+
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Island Map Pins</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>
+                                    Mark every place on the Island Map, to tap and travel there. Off, the map is bare, and its List button still lists every place. Saved on this device only.
+                                </span>
+                            </div>
+                            <button
+                                className={`settings-toggle-btn ${mapPins ? 'active' : 'muted'}`}
+                                onClick={() => { setMapPins(!mapPins); setMapPinsState(!mapPins) }}
+                            >
+                                {mapPins ? 'On' : 'Off'}
                             </button>
                         </div>
 
