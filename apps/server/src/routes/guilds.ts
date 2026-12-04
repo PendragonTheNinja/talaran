@@ -14,6 +14,7 @@ import {
 import { guildStorehousesHoldAnything } from '../services/guildHall';
 import { namesRefusal, cleanPublicText, FilterRefusal } from '../services/wordFilter';
 import { noteDeed } from '../services/chronicle';
+import { cleanGuildTag } from '../lib/credentials';
 
 const router = Router();
 
@@ -158,20 +159,18 @@ router.post('/create', requireAuth, async (req: AuthRequest, res: Response) => {
         const cleanDescription = readText(description, { label: 'Description', max: TEXT_LIMITS.guildDescription, required: false });
         if (!cleanDescription.ok) { res.status(400).json({ error: cleanDescription.error }); return; }
 
-        if (typeof tag !== 'string' || tag.trim().length === 0 || tag.trim().length > 5) {
-            res.status(400).json({ error: 'Guild tag must be 1-5 characters.' });
-            return;
-        }
+        const cleanTag = cleanGuildTag(tag);
+        if (!cleanTag.ok) { res.status(400).json({ error: cleanTag.error }); return; }
         // The language filter (services/wordFilter.ts): the name and tag are
         // refused with a swear or slur in them; the description is cleaned.
-        const badGuildName = await namesRefusal(cleanName.value, tag);
+        const badGuildName = await namesRefusal(cleanName.value, cleanTag.value);
         if (badGuildName) { res.status(400).json({ error: badGuildName }); return; }
         if (cleanDescription.value) cleanDescription.value = (await cleanPublicText(playerId, 'guild:description', cleanDescription.value)).text;
 
         // Check name and tag uniqueness
         const existing = await db('guilds')
             .where({ name: cleanName.value })
-            .orWhere({ tag: tag.trim().toUpperCase() })
+            .orWhere({ tag: cleanTag.value })
             .first();
 
         if (existing) {
@@ -186,7 +185,7 @@ router.post('/create', requireAuth, async (req: AuthRequest, res: Response) => {
         const guild = await db.transaction(async (trx) => {
             const [created] = await trx('guilds').insert({
                 name: cleanName.value,
-                tag: tag.trim().toUpperCase(),
+                tag: cleanTag.value,
                 founder_id: playerId,
                 leader_id: playerId,
                 description: cleanDescription.value,
@@ -784,11 +783,9 @@ router.put('/settings', requireAuth, async (req: AuthRequest, res: Response) => 
                     return;
                 }
             }
-            const newTag = tag.trim().toUpperCase();
-            if (newTag.length < 2 || newTag.length > 5) {
-                res.status(400).json({ error: 'Guild tag must be 2-5 characters.' });
-                return;
-            }
+            const cleanTag = cleanGuildTag(tag);
+            if (!cleanTag.ok) { res.status(400).json({ error: cleanTag.error }); return; }
+            const newTag = cleanTag.value;
             const badTag = await namesRefusal(newTag);
             if (badTag) { res.status(400).json({ error: badTag }); return; }
             const existingTag = await db('guilds').where({ tag: newTag }).whereNot({ id: guild.id }).first();

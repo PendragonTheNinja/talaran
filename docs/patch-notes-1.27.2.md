@@ -56,6 +56,7 @@
 
 - [Fix] **Every tool now says what it is for.** Pickaxes, hoes, axes, rods, knives, and the rest name the work they do; anvils, tongs, cauldrons, and every other bench tool name the bench they fit. Tool pages used to claim they were "an end in itself".
 - [Fix] **Serph Arrows say they are shot**, as Ambren Arrows always did.
+- [Fix] **Granite drops say where.** Underway's granite has odds of its own, and pages like the Writ of Kindling's listed "working Granite" twice. Each line now names its places: Granite at Grundagr and Origrund, or Granite at Underway.
 - [Content] **Any Cooked Fish has a page of its own**, listing every fish that counts in the order a recipe takes them: the one that heals least first, so your best are kept back. Recipes that want any cooked fish named it "undefined"; they name it properly now, and each cooked fish's page lists the dishes it can go into.
 
 ---
@@ -65,6 +66,7 @@
 - [Feature] Search the loot log by activity, or by anything it brought in.
 - [Fix] **[B] in the tab title is back** for a check that came while the game sat in a background tab. A tab that slept through the check now notices it within seconds of its timer running out.
 - [Fix] **One window, not two**, when you are signed out for being idle while a bot check waits. The bot check says you were signed out, and answering brings you back. "Welcome back" no longer sits on top of it.
+- [Fix] **Guild tags are letters, numbers, and symbols only.** New tags and changed tags can no longer hold emoji or spaces. Tags already standing are left as they are.
 - [UI] Every "are you sure?" box is the game's own now, framed in stone and rope in Stonehold, instead of the browser's plain grey box.
 - [UI] If part of the screen ever fails to draw, only that part says so, with Try again and Reload, and the rest of the game carries on.
 

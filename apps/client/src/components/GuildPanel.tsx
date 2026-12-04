@@ -465,7 +465,7 @@ export default function GuildPanel({ onClose, closing, playerUsername, onViewPro
                             </div>
                             <div className="guild-form-group">
                                 <label className="muted-text">Guild Tag (1–5 characters)</label>
-                                <input className="chat-input" type="text" value={createTag} onChange={e => setCreateTag(e.target.value.toUpperCase())} placeholder="TAG" maxLength={5} style={{ width: '80px' }} />
+                                <input className="chat-input" type="text" value={createTag} onChange={e => setCreateTag(tagChars(e.target.value))} placeholder="TAG" maxLength={5} style={{ width: '80px' }} />
                             </div>
                             <div className="guild-form-group">
                                 <label className="muted-text">Description (optional)</label>
@@ -708,7 +708,7 @@ export default function GuildPanel({ onClose, closing, playerUsername, onViewPro
                                     className="chat-input"
                                     type="text"
                                     value={settingsTag}
-                                    onChange={e => setSettingsTag(e.target.value.toUpperCase())}
+                                    onChange={e => setSettingsTag(tagChars(e.target.value))}
                                     maxLength={5}
                                     style={{ textTransform: 'uppercase' }}
                                 />
@@ -841,4 +841,8 @@ export default function GuildPanel({ onClose, closing, playerUsername, onViewPro
             )}
         </>
     )
+}
+/** What a guild tag may hold, kept as typed (server cleanGuildTag): printable ASCII, upper-cased; emoji and spaces are dropped. */
+function tagChars(raw: string): string {
+    return raw.toUpperCase().replace(/[^!-~]/g, '')
 }

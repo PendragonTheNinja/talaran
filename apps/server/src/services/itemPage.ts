@@ -17,6 +17,9 @@ import { provisionSeconds } from '../lib/provisionSeconds';
 import { HAND_TOOLS_BY_ACTION, TOOL_ACTION_WORDS, CARRIED_TOOLS } from './toolWear';
 import { stationWord } from './workstations';
 import { HUNT_AMMO } from './hunting';
+import { rockSubtypeFor } from './mining';
+import { listWords } from '../lib/listWords';
+import { givenIsletNames } from './isletNames';
 
 // Item pages.
 //
@@ -598,6 +601,28 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
             'drop_table_entries.max_qty as maxq',
         );
 
+    // Which places roll each mining table, keyed as mining keys them (services/mining.ts:
+    // a node's own drop_source_key, else its rock's). Two granites with different odds
+    // read the same without it (forum, 2026-12-03: the Writ of Kindling's page listed
+    // "working Granite" twice, Taiar's and Underway's).
+    const placesByKey = new Map<string, string[]>();
+    if (secondary.some((d: any) => String(d.key).startsWith('mining:'))) {
+        const nodes = await db('resource_nodes as n').join('locations as l', 'l.id', 'n.location_id')
+            .where('n.skill', 'mining').where('n.is_active', true)
+            .select('n.name', 'n.ore_subtype', 'n.drop_source_key', 'l.id as locationId', 'l.name as place');
+        // An islet goes by the name its players gave it, once it has one.
+        const given = await givenIsletNames();
+        for (const n of nodes) {
+            const rock = rockSubtypeFor(n);
+            const key = n.drop_source_key || (rock ? `mining:rock:${rock}` : null);
+            if (!key) continue;
+            const place = String(given.get(Number(n.locationId)) ?? n.place);
+            const list = placesByKey.get(key) ?? [];
+            if (!list.includes(place)) list.push(place);
+            placesByKey.set(key, list);
+        }
+    }
+
     for (const d of secondary) {
         // 'woodcutting:lanai' and 'mining:rock:granite' are readable already;
         // they just need the punctuation turning into words.
@@ -625,7 +650,8 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
         }
         sources.push({
             kind: skill.charAt(0).toUpperCase() + skill.slice(1),
-            from: pretty ? `While working ${pretty}` : 'While working',
+            from: (pretty ? `While working ${pretty}` : 'While working')
+                + (placesByKey.get(String(d.key))?.length ? ` at ${listWords(placesByKey.get(String(d.key))!.sort())}` : ''),
             detail: [
                 odds,
                 range(d.minq ?? 1, d.maxq ?? 1) === '1' ? '' : range(d.minq ?? 1, d.maxq ?? 1),

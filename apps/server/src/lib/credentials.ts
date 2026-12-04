@@ -82,6 +82,21 @@ export function cleanUsername(raw: unknown): { ok: true; value: string } | { ok:
     return { ok: true, value: name };
 }
 
+/**
+ * A guild tag being chosen (Nathan, 2026-12-04): 1 to 5 of the printable ASCII
+ * characters, so letters, digits, and symbols, never an emoji or a space, and
+ * never a look-alike letter from another alphabet (cleanUsername's reason).
+ * Upper-cased here. One rule for founding a guild and for changing its tag;
+ * existing tags are untouched until changed.
+ */
+export const GUILD_TAG_MAX = 5;
+export function cleanGuildTag(raw: unknown): { ok: true; value: string } | { ok: false; error: string } {
+    const tag = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+    if (tag.length < 1 || tag.length > GUILD_TAG_MAX) return { ok: false, error: `A guild tag is 1 to ${GUILD_TAG_MAX} characters.` };
+    if (!/^[!-~]+$/.test(tag)) return { ok: false, error: 'A guild tag can use letters, numbers, and symbols such as - _ . or *, but no spaces or emoji.' };
+    return { ok: true, value: tag };
+}
+
 /** Postgres unique_violation. A clash that slipped past the check-then-write. */
 export function isUniqueViolation(err: unknown): boolean {
     return (err as { code?: string } | null)?.code === '23505';
