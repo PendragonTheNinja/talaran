@@ -68,6 +68,7 @@
 
 - [Fix] On a short or narrow game window (a split screen), the result card no longer slides under the bell and log buttons, so its experience line can be read.
 - [Balance] **Kindle lights any trade but fighting.** Name the work as you light it, from whatever the place offers: gathering where there is gathering, Smithing at a forge, Carpentry at a workshop, Talar at the rift, and so on. Melee, Defense, and Constitution cannot be kindled. The spellbook card now says plainly what it does.
+- [Fix] The Tarnished Coin and the Chipped Arrowhead are found only on Taiar's roads again. Antura's roads have finds of their own.
 - [Fix] Reaching a new Wayfaring level now shows its level-up window, from a journey or an errand alike.
 - [UI] **Held the Line says what it asks.** It counts tears that were held, with the whole horde brought down, where you made your share of the kills.
 - [UI] **The Events button counts what is on.** A number on it shows how many events are running across Talaran: one for each skill event or merchant visit, and one for each creature that has come through an open tear. A tear that has only been warned of counts nothing until it opens.
