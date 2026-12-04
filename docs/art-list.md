@@ -172,7 +172,7 @@ The store sells starry-hills as "Moonlit Night"; its key is unchanged.
 | `tab-stats.png` | Desktop side tab Stats (📊) | a tally stick or a small ledger with marks |
 | `tab-quests.png` | Desktop side tab Quests (❗) | a wax-sealed letter or a pinned notice |
 | `tab-feats.png` | Desktop side tab Feats (✦) | a laurel wreath or a medal on a ribbon |
-| `tab-friends.png` | Desktop side tab Friends (👥), added 2026-12-03 | two clasped hands, or two tankards raised together |
+| `tab-friends.png` | Desktop side tab Friends (👥). **Done 2026-12-04**: Nathan's two hooded friends, cut from white to 128×128 transparent | two clasped hands, or two tankards raised together |
 | `settings.png` | Top bar Settings (⚙️) | an iron cog or a pair of crossed tools |
 | `drop.png` | Pack button Drop (🗑) | an open hand letting something fall, or a sack tipped out |
 | `sort.png` | Pack button Sort (⇅) | two small arrows up and down, or a set of scales |

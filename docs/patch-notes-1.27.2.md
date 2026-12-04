@@ -24,8 +24,8 @@
 
 ## 🗺️ Travel
 
-- [Feature] **Travel to anywhere on the island.** "Travel to…" under the minimap lists every place a road reaches, with the way there and how long it takes at your speed. Pick one and you set off, road after road, without stopping to click.
-- [Feature] **Tap a place on the island map.** Every place has a pin on the Island Map. Tap one to see the way and the time, then Go.
+- [Feature] **Travel to anywhere on the island from the Island Map.** Every place has a pin: tap one to see the way there and how long it takes at your speed, then Go, and you set off road after road without stopping to click.
+- [Feature] **Rather read than look?** The List button in the map's corner lists every place a road reaches, nearest first, with its way and its time.
 - [Feature] **How far you can go at a stretch.** Mounted, anywhere on the island. On foot, one road at a time to begin with, and one more at **Wayfaring 13, 25, 37, 50, 62, 75, 87, and 100**. A place out of reach says why.
 - [Feature] **Every road is still walked in full.** Each one takes its own time, pays its own Wayfaring, and rolls its own road finds, so a long journey trains exactly what clicking each road would. Stop at any time and you stay where you got to. Get down from your mount partway and the journey ends where you stand. Journeys never cross water.
 

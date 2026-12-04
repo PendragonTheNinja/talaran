@@ -1063,7 +1063,6 @@ export default function GameLayout({
       locationName={locationData?.location?.name || ''}
       connections={locationData?.connections || []}
       onTravel={handleTravel}
-      onRoute={handleRoute}
       region={locationData?.location?.region}
     />
   )

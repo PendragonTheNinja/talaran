@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { apiFetch } from '../lib/api'
 import { backdropClose } from '../lib/backdrop'
 import './TravelTo.css'
 
 /**
  * "Travel to…" (server routes/travel.ts /routes and /route; Nathan,
- * 2026-12-03): every place on the island a road reaches, its way and its time
+ * 2026-12-03): the Island Map's List button (IslandMap.tsx), never on the
+ * minimap, where it shrank the picture and moved its exits off their roads
+ * (Nathan, 2026-12-04). Every place on the island a road reaches, its way and its time
  * at the player's speed. Mounted, any of them; on foot, as many roads as
  * Wayfaring allows, the rest shown with the reason. Each road is still
  * travelled in full; the minimap's own exits still take one road.
@@ -29,7 +32,7 @@ function fmt(s: number): string {
     return m ? `${m}m ${sec}s` : `${sec}s`
 }
 
-export default function TravelTo({ onRoute }: { onRoute: (toLocationId: number) => void }) {
+export default function TravelTo({ onRoute, className = 'travel-to-btn', label = 'Travel to…' }: { onRoute: (toLocationId: number) => void; className?: string; label?: string }) {
     const [open, setOpen] = useState(false)
     const [data, setData] = useState<Routes | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -45,9 +48,13 @@ export default function TravelTo({ onRoute }: { onRoute: (toLocationId: number) 
 
     return (
         <>
-            <button className="minimap-travel-btn travel-to-btn" onClick={show}>Travel to…</button>
-            {open && (
-                <div className="modal-overlay" {...backdropClose(() => setOpen(false))}>
+            <button className={className} onClick={show} onPointerDown={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>{label}</button>
+            {/* At the page's root: inside the map's frame, the frame would take its wheel and drags. */}
+            {/* React carries a portal's events up its own tree, to the map's frame,
+                which would take the pointer from the list: stopped at the root. */}
+            {open && createPortal(
+                <div style={{ display: 'contents' }} onPointerDown={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                <div className="modal-overlay travel-to-overlay" {...backdropClose(() => setOpen(false))}>
                     <div className="travel-to-modal" onClick={e => e.stopPropagation()}>
                         <button className="modal-close-btn" onClick={() => setOpen(false)} aria-label="Close">✕</button>
                         <h3 className="gold-text travel-to-title">Travel to…</h3>
@@ -74,6 +81,8 @@ export default function TravelTo({ onRoute }: { onRoute: (toLocationId: number) 
                         </div>
                     </div>
                 </div>
+                </div>,
+                document.body,
             )}
         </>
     )

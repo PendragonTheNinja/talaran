@@ -81,7 +81,6 @@ export default function RightPanel({ player, playerData, currentLocationId, loca
                   locationName={locationName}
                   connections={connections}
                   onTravel={onTravel}
-                  onRoute={onRoute}
                   region={locationData?.location?.region}
                 />
               </div>

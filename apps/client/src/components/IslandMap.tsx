@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import ZoomableMap from './ZoomableMap'
 import './IslandMap.css'
+import TravelTo from './TravelTo'
 
 /**
  * The island's map with a pin at every place a road reaches (Nathan,
@@ -76,6 +77,8 @@ export default function IslandMap({ src, alt, onRoute, locationId }: {
 
     return (
         <ZoomableMap src={src} alt={alt} pins={pins}>
+            {/* The same places as a list, for those who would rather read than look (TravelTo.tsx). */}
+            {onRoute && routes && routes.places.length > 0 && !picked && <TravelTo onRoute={onRoute} className="map-list-btn" label="List" />}
             {picked && onRoute && (
                 <div className="map-pin-card" onPointerDown={stop} onDoubleClick={stop}>
                     <button className="map-pin-card-x" onClick={() => setPicked(null)} aria-label="Close">×</button>

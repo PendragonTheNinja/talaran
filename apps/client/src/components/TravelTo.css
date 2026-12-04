@@ -56,3 +56,24 @@
 
 .travel-to-row.out-of-reach { cursor: default; opacity: 0.6; }
 .travel-to-row.out-of-reach .travel-to-name { color: var(--color-text-muted); }
+
+/* Over the island map's own pop-up, which sits above the game. */
+.modal-overlay.travel-to-overlay { z-index: 1200; }
+
+/* The Island Map's List button (IslandMap.tsx): the map's bottom-right corner,
+   facing the zoom buttons in the left; it never takes room from the picture. */
+.map-list-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--color-text-bright);
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--color-border-gold);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.map-list-btn:hover { color: var(--color-gold); background: rgba(0, 0, 0, 0.75); }
