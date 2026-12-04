@@ -56,6 +56,26 @@ export function dueIn(at: string, now: number): string {
     if (hours < 36) return `in about ${Math.round(hours)} hour${Math.round(hours) === 1 ? '' : 's'}`
     return `in about ${Math.round(hours / 24)} days`
 }
+/**
+ * How many events are running across Talaran now, for the Events button's
+ * number (Nathan, 2026-12-04): one for each skill event or merchant visit
+ * under way, and one for EACH creature come through an open tear, however
+ * many share a place. A tear only warned of, or an event still to start,
+ * counts nothing.
+ */
+export function runningEventCount(live: WorldEvent[], now: number = Date.now()): number {
+    let n = 0
+    for (const e of live) {
+        if (e.endedAt) continue
+        if (isTear(e)) {
+            if (e.opened) n += Math.max(1, e.creatures?.length ?? 0)
+        } else if (new Date(e.startsAt).getTime() <= now) {
+            n += 1
+        }
+    }
+    return n
+}
+
 /** A pool's count changes with every boosted action; it is re-read this often rather than pushed each time. */
 const REFRESH_MS = 30_000
 

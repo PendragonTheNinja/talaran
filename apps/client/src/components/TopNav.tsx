@@ -21,6 +21,8 @@ interface TopNavProps {
   unreadMessages: number
   /** New replies on threads this player started (routes/forum.ts). */
   unreadForum?: number
+  /** Events running across Talaran now (lib/worldEvents.ts runningEventCount). */
+  runningEvents?: number
   isAdmin?: boolean
   isMod?: boolean
   onAdminClick?: () => void
@@ -29,7 +31,7 @@ interface TopNavProps {
   onManualClick: () => void
 }
 
-export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJournalClick, onForumClick, onNewsClick, onHighscoresClick, onEventsClick, unreadMessages, unreadForum = 0, isAdmin, isMod, onAdminClick, onSettingsClick, onSupportClick, onManualClick }: TopNavProps) {
+export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJournalClick, onForumClick, onNewsClick, onHighscoresClick, onEventsClick, unreadMessages, unreadForum = 0, runningEvents = 0, isAdmin, isMod, onAdminClick, onSettingsClick, onSupportClick, onManualClick }: TopNavProps) {
   const navigate = useNavigate()
   return (
     <nav className="top-nav">
@@ -63,6 +65,9 @@ export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJour
             )}
             {item === 'Forum' && unreadForum > 0 && (
               <span className="nav-unread-badge" title="New replies to your threads">{unreadForum > 99 ? '99+' : unreadForum}</span>
+            )}
+            {item === 'Events' && runningEvents > 0 && (
+              <span className="nav-unread-badge" title="Events running now">{runningEvents > 99 ? '99+' : runningEvents}</span>
             )}
           </button>
         ))}

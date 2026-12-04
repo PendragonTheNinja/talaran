@@ -19,6 +19,7 @@ import MessagesPanel from './MessagesPanel'
 import NewsPanel from './NewsPanel'
 import HighscoresPanel from './HighscoresPanel'
 import EventsPanel from './EventsPanel'
+import { useWorldEvents, runningEventCount } from '../lib/worldEvents'
 import SettingsPanel from './SettingsPanel'
 import PlayerProfile from './PlayerProfile'
 import TavernPanel from './TavernPanel'
@@ -731,6 +732,8 @@ export default function GameLayout({
   // New replies on threads this player started (routes/forum.ts): read on
   // load, every 30 seconds, and whenever the server says it changed.
   const [unreadForum, setUnreadForum] = useState(0)
+  // Events running across Talaran, on the Events button (Nathan, 2026-12-04).
+  const runningEvents = runningEventCount(useWorldEvents().live)
   const loadForumCount = useCallback(() => {
     apiFetch<{ count: number }>('/api/forum/replies/count')
       .then(data => setUnreadForum(data.count))
@@ -1084,7 +1087,7 @@ export default function GameLayout({
     { label: 'Highscores', onClick: () => { closeAllPanels(); setShowHighscores(true) } },
     // In the drawer from the start: the Manual and Feats both shipped without
     // one and were unreachable on a phone.
-    { label: 'Events', onClick: () => { closeAllPanels(); setShowEvents(true) } },
+    { label: 'Events', onClick: () => { closeAllPanels(); setShowEvents(true) }, badge: runningEvents, badgeIsNews: true },
     // Was desktop-only: the top nav has a Manual button and the mobile drawer
     // simply never got one, so the manual was unreachable on a phone.
     { label: 'Manual', onClick: () => { closeAllPanels(); setManualTarget(null); setShowManual(true) } },
@@ -1749,6 +1752,7 @@ export default function GameLayout({
         onLogout={onLogout}
         unreadMessages={unreadMessages}
         unreadForum={unreadForum}
+        runningEvents={runningEvents}
         onGuildClick={() => { closeAllPanels(); setShowGuildPanel(true) }}
         onMessagesClick={() => {
           if (showMessages) closePanel(setMessagesClosing, setShowMessages)

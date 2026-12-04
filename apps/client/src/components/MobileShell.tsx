@@ -10,7 +10,7 @@ import TravelTo from './TravelTo'
 type MobileView = 'action' | 'inventory' | 'skills' | 'chat' | 'map'
 
 interface MobileShellProps {
-    menuItems: { label: string; onClick: () => void; badge?: number; danger?: boolean }[]
+    menuItems: { label: string; onClick: () => void; badge?: number; danger?: boolean; /** A count of what is going on, not of what waits for the player: kept out of the menu button's total. */ badgeIsNews?: boolean }[]
     actionScene: React.ReactNode
     locationPanel: React.ReactNode
     inventoryPanel: React.ReactNode
@@ -37,7 +37,7 @@ const NAV: { key: MobileView; label: string; icon: string }[] = [
 ]
 
 export default function MobileShell({ menuItems, actionScene, locationPanel, inventoryPanel, equipmentPanel, skillsPanel, chatPanel, miniMap, mapSrc, onRoute, locationId, focusAction = 0 }: MobileShellProps) {
-    const menuWaiting = menuItems.reduce((n, item) => n + (item.badge ?? 0), 0)
+    const menuWaiting = menuItems.reduce((n, item) => n + (item.badgeIsNews ? 0 : item.badge ?? 0), 0)
     const [view, setView] = useState<MobileView>('action')
     const [showFullMap, setShowFullMap] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)

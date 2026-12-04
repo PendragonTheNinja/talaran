@@ -66,6 +66,7 @@
 
 ## 🧰 Smaller Things
 
+- [UI] **The Events button counts what is on.** A number on it shows how many events are running across Talaran: one for each skill event or merchant visit, and one for each creature that has come through an open tear. A tear that has only been warned of counts nothing until it opens.
 - [Feature] Search the loot log by activity, or by anything it brought in.
 - [Fix] **[B] in the tab title is back** for a check that came while the game sat in a background tab. A tab that slept through the check now notices it within seconds of its timer running out.
 - [Fix] **One window, not two**, when you are signed out for being idle while a bot check waits. The bot check says you were signed out, and answering brings you back. "Welcome back" no longer sits on top of it.
