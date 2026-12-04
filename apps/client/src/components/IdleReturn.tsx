@@ -18,8 +18,15 @@ export default function IdleReturn({ onReturn }: { onReturn: () => void }) {
 
     useEffect(() => {
         const onIdle = () => { if (!isBotCheckShown()) setAway(true) }
-        // The check went away while still signed out (a layout switch remounts it): say so here.
-        const onShown = () => { if (!isBotCheckShown() && isIdleSignedOut()) setAway(true) }
+        // One window, whichever arrives first (forum, 2026-12-04: a background
+        // tab heard the sign-out before the check, and showed this alone). The
+        // check arriving takes over: it says the player was signed out, and
+        // answering brings them back. The check going away while still signed
+        // out (a layout switch remounts it) brings this back.
+        const onShown = () => {
+            if (isBotCheckShown()) setAway(false)
+            else if (isIdleSignedOut()) setAway(true)
+        }
         const onResumed = () => { setAway(false); onReturn() }
         window.addEventListener(IDLE_SIGNED_OUT_EVENT, onIdle)
         window.addEventListener(BOT_CHECK_SHOWN_EVENT, onShown)
