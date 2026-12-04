@@ -1173,10 +1173,12 @@ export default function GameView({
       // Every settle of a fight: the swings since the last one, any kills,
       // where both sides stand, and whether it ended.
       // Defense and Constitution level from a kill, but the kill card speaks
-      // for Melee alone, so their level-ups come from awardXp's push. (Every
-      // other skill's popup rides on its own result card.)
+      // for Melee alone, so their level-ups come from awardXp's push. So does
+      // Wayfaring: the arrival card never carried a level-up, and errands pay it
+      // through an NPC (Nathan, 2026-12-04: its popup never showed). Every
+      // other skill's popup rides on its own result card.
       const onSkillXp = (p: { skillName: string; level: number; leveledUp: boolean }) => {
-        if (p.leveledUp && (p.skillName === 'Defense' || p.skillName === 'Constitution')) {
+        if (p.leveledUp && (p.skillName === 'Defense' || p.skillName === 'Constitution' || p.skillName === 'Wayfaring')) {
           setLevelUpSkill({ name: p.skillName, level: p.level })
         }
       }

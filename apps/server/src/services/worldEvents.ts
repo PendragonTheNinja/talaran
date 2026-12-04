@@ -295,6 +295,9 @@ async function skillLocations(skill: string): Promise<number[]> {
             const station = PUBLIC_STATIONS[skill.toLowerCase()];
             return station ? named([station.location]) : [];
         }
+        case 'talar':
+            // Filling a stone is Talar's repeating work, and it is done only at a rift.
+            return ids(await db('locations').where({ is_rift: true }).select('id as location_id'));
         case 'crafting':
             // Crafting has no public bench: it is done at players' own racks and
             // hearths, which can be anywhere. Towns and workshops are where

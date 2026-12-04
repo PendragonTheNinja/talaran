@@ -1128,6 +1128,8 @@ async function processCompletedAction(io: Server, action: any): Promise<void> {
           jewelry: wayfinder && rolledEvents.length ? [`Your ${wayfinder.name} kept your eyes on the verge.`] : [],
           events: rolledEvents,  // ← full event log for this walk (message + item)
         },
+        // Wayfaring's level-up popup comes from awardXp's skill_xp_changed
+        // push (client GameView onSkillXp), not from this card.
         xpInfo: travelSkill ? {
           skillName,
           leveledUp: false,

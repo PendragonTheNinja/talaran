@@ -710,8 +710,10 @@ const sending: SpellEffect = {
 // A small skill event where the caster stands, on the world-events machinery
 // (applyEventBonus in services/worldEvents.ts, inside awardXp). A smaller pool
 // than a scheduled event, and nobody draws more than a quarter of it, so it
-// takes four people to empty. Gathering skills only, from what can be done at
-// that spot. One per place. It may be lit over a scheduled event for the same
+// takes four people to empty. Any skill but the three of combat, from what can
+// be done at that spot (skillLocations in services/worldEvents.ts, the one
+// answer to "where is this work done", shared with scheduled events; Nathan,
+// 2026-12-04, widened from gathering alone). One per place. It may be lit over a scheduled event for the same
 // skill, and the two stack: +25% and +25% make +50% (Nathan, 2026-11-12).
 //
 // Sized up on 2026-11-12 (forum; Nathan): it was 80 actions over 45 minutes,
@@ -720,7 +722,8 @@ const sending: SpellEffect = {
 // Whoever lit it earns Talar XP for every boosted action by someone else
 // (payKindler): the reward is for bringing people together.
 
-const KINDLE_SKILLS = ['Woodcutting', 'Mining', 'Fishing', 'Foraging', 'Hunting']
+/** Never kindled: fighting (Nathan, 2026-12-04). Every other skill may be, where its work is done. */
+const KINDLE_NEVER_TYPE = 'combat'
 const KINDLE_POOL = 400
 const KINDLE_SHARE = 100
 const KINDLE_MINUTES = 180
@@ -728,16 +731,17 @@ const KINDLE_MULTIPLIER = 1.25
 /** Talar XP to the kindler per boosted action by someone else: this many seconds of the spell's band. */
 const KINDLE_REWARD_SECONDS = 30
 
-/** The gathering skills that can be worked where this player stands. */
+/** The skills, all but combat's, whose work can be done where this player stands. */
 async function kindleSkillsHere(conn: any, playerId: number): Promise<{ locationId: number; place: string; skills: string[] }> {
     const here = await conn('players as p').join('locations as l', 'l.id', 'p.current_location_id')
         .where('p.id', playerId).first('l.id', 'l.name')
     if (!here) throw new SpellAbort('You are nowhere the light can be kindled.')
+    const candidates: string[] = (await conn('skills').whereNot('type', KINDLE_NEVER_TYPE).orderBy('name').pluck('name'))
     const skills: string[] = []
-    for (const skill of KINDLE_SKILLS) {
+    for (const skill of candidates) {
         if ((await eligibleLocations({ skill, location_ids: null })).includes(Number(here.id))) skills.push(skill)
     }
-    if (!skills.length) throw new SpellAbort(`There is no gathering to be done at ${here.name}, so nothing to kindle.`)
+    if (!skills.length) throw new SpellAbort(`There is no work at ${here.name} the light can kindle.`)
     return { locationId: Number(here.id), place: here.name, skills }
 }
 
@@ -993,7 +997,7 @@ export function spellCostWords(spell: Pick<SpellRow, 'key' | 'cost'>): string {
  */
 export function spellTermsWords(spell: Pick<SpellRow, 'key'>): string | null {
     if (spell.key === 'kindle') {
-        return `${KINDLE_POOL} boosted gathering actions (${listWords(KINDLE_SKILLS, 'or')}, whichever the place offers) over ${KINDLE_MINUTES / 60} hours, at most ${KINDLE_SHARE} for any one person, each worth ${Math.round((KINDLE_MULTIPLIER - 1) * 100)}% more XP. `
+        return `${KINDLE_POOL} boosted actions of the one skill you choose (any but Melee, Defense, and Constitution, from what the place offers) over ${KINDLE_MINUTES / 60} hours, at most ${KINDLE_SHARE} for any one person, each worth ${Math.round((KINDLE_MULTIPLIER - 1) * 100)}% more XP. `
             + `It may be lit over an event for the same work, and the two add together. You earn Talar XP for every boosted action by someone else.`
     }
     if (spell.key === 'larder_ward') {
