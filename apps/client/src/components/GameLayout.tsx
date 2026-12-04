@@ -193,7 +193,13 @@ export default function GameLayout({
     syncThemeFromServer()
   }, [])
 
-  // Restore travel status on refresh
+  // Restore travel status on refresh. Only when nothing is shown: the player
+  // data is re-read on every arrival, and on a journey of several roads the
+  // next road is already on screen with the last road's card kept up
+  // (onContinueTravel). Replacing it here cleared that card a moment after it
+  // appeared, and lost the "on the way to" line (Nathan, 2026-12-04).
+  const keepShownJourney = (prev: { message: string; seconds: number; keepResult?: boolean } | null) =>
+    prev && prev.seconds > 0 ? prev : null
   useEffect(() => {
     if (!playerData?.currentAction) return
     if (playerData.currentAction.action_type !== 'traveling') return
@@ -215,13 +221,13 @@ export default function GameLayout({
       // Fetch destination name
       apiFetch<{ location: { name: string } }>(`/api/location/${destination}`)
         .then(data => {
-          setTravelStatus({
+          setTravelStatus(prev => keepShownJourney(prev) ?? {
             message: `Traveling to ${data.location?.name || 'destination'}...`,
             seconds: secondsLeft,
           })
         })
         .catch(() => {
-          setTravelStatus({
+          setTravelStatus(prev => keepShownJourney(prev) ?? {
             message: 'Traveling...',
             seconds: secondsLeft,
           })
