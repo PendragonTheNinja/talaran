@@ -72,9 +72,7 @@ export default function BellSetting({ hasCustomPerk, hasBellPack = false }: { ha
                     ))}
                 </div>
 
-                <span className="settings-toggle-label bell-setting-sub">Ring for</span>
-                <BellEventsPicker sounds={[...BELL_SOUNDS.filter(s => s.id !== 'custom' || (hasCustomPerk && customName)), ...(hasBellPack ? PACK_SOUNDS : [])]} />
-
+                {/* The bell's own sound first: each moment below may keep it ("Bell's sound") or pick another. */}
                 <span className="settings-toggle-label bell-setting-sub">Sound</span>
                 <div className="settings-size-row" role="radiogroup" aria-label="Bell sound">
                     {[...BELL_SOUNDS.filter(s => s.id !== 'custom' || (hasCustomPerk && customName)), ...(hasBellPack ? PACK_SOUNDS : [])].map(s => (
@@ -129,6 +127,9 @@ export default function BellSetting({ hasCustomPerk, hasBellPack = false }: { ha
                         <button className="btn" onClick={() => openSupport('perks')}>See perks</button>
                     </div>
                 )}
+
+                <span className="settings-toggle-label bell-setting-sub">Ring for</span>
+                <BellEventsPicker sounds={[...BELL_SOUNDS.filter(s => s.id !== 'custom' || (hasCustomPerk && customName)), ...(hasBellPack ? PACK_SOUNDS : [])]} />
                 <ErrorLine message={error} className="guild-error" />
             </div>
         </div>

@@ -330,7 +330,7 @@ export const BELL_EVENTS: { id: BellEvent; label: string; hint: string }[] = [
     { id: 'finished', label: 'A one-off job is done', hint: 'Mucking every pen, spreading manure, collecting the kiln: nothing follows it' },
     { id: 'botcheck', label: 'Bot check', hint: 'The game asks if you are there' },
     { id: 'fallen', label: 'Fallen in a fight', hint: 'You were carried back to Talador' },
-    { id: 'arrived', label: 'Journey\'s end', hint: 'You arrive somewhere' },
+    { id: 'arrived', label: 'Journey\'s end', hint: 'You reach the last stop of a journey' },
     // Chat (Nathan, 2026-12-03): off until chosen, even for a player who never
     // chose, since a busy channel would ring all evening.
     { id: 'mentioned', label: 'Someone says your name', hint: 'Your name in world, region, trade, help, or guild chat' },

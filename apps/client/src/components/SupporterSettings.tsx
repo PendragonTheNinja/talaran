@@ -5,9 +5,10 @@ import { PetBadge } from './Cosmetics'
 
 /**
  * Supporter choices in Settings > Profile: the name color (perk:name_color;
- * server services/store.ts NAME_COLORS) and whether to support anonymously
- * (player_settings.hide_from_patrons; services/supporter.ts): off the Patrons
- * plaque, and an unnamed thank-you in chat.
+ * server services/store.ts NAME_COLORS), the profile's frame and backdrop,
+ * the worn pet and the pets found, the shop's sign and awning, and the chat
+ * emotes owned. Supporting anonymously is a privacy choice, in
+ * PrivacySettings.tsx (Nathan, 2026-12-04).
  */
 
 const LABELS: Record<string, string> = {
@@ -51,7 +52,6 @@ export default function SupporterSettings() {
     const [colors, setColors] = useState<string[]>([])
     const [color, setColor] = useState<string | null>(null)
     const [hasColor, setHasColor] = useState(false)
-    const [hidden, setHidden] = useState(false)
     const [error, setError] = useState('')
     const [cos, setCos] = useState<Cosmetics | null>(null)
     const [pets, setPets] = useState<Pets | null>(null)
@@ -61,9 +61,6 @@ export default function SupporterSettings() {
             .then(s => { setColors(s.nameColors ?? []); setColor(s.nameColor ?? null); setHasColor(s.unlocks.includes('perk:name_color')); setCos(s.cosmetics ?? null) })
             .catch(() => { })
         apiFetch<Pets>('/api/store/pets').then(setPets).catch(() => { })
-        apiFetch<{ hideFromPatrons?: boolean }>('/api/settings')
-            .then(s => setHidden(!!s.hideFromPatrons))
-            .catch(() => { })
     }, [])
 
     const chooseColor = async (next: string | null) => {
@@ -97,16 +94,6 @@ export default function SupporterSettings() {
         }
     }
 
-    const togglePatrons = async () => {
-        const next = !hidden
-        setHidden(next)
-        try {
-            await apiFetch('/api/settings/patrons-plaque', { method: 'POST', body: JSON.stringify({ hide: next }) })
-        } catch {
-            setHidden(!next)
-        }
-    }
-
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', marginTop: 'var(--space-lg)' }}>
             {hasColor && (
@@ -121,6 +108,15 @@ export default function SupporterSettings() {
                             </button>
                         ))}
                     </div>
+                </>
+            )}
+            {/* The profile's own look first, then pets, then the shop, then chat. */}
+            {cos && (
+                <>
+                    <Picker label="Avatar Frame" hint="Around your picture on your profile." none="None"
+                        options={cos.frames} value={cos.frame} onPick={k => wear('frame', k)} />
+                    <Picker label="Profile Backdrop" hint="The picture behind the top of your profile." none="None"
+                        options={cos.backdrops} value={cos.backdrop} onPick={k => wear('backdrop', k)} />
                 </>
             )}
             {pets && pets.pets.some(p => p.owned) && (
@@ -156,10 +152,6 @@ export default function SupporterSettings() {
             )}
             {cos && (
                 <>
-                    <Picker label="Avatar Frame" hint="Around your picture on your profile." none="None"
-                        options={cos.frames} value={cos.frame} onPick={k => wear('frame', k)} />
-                    <Picker label="Profile Backdrop" hint="The picture behind the top of your profile." none="None"
-                        options={cos.backdrops} value={cos.backdrop} onPick={k => wear('backdrop', k)} />
                     <Picker label="Shop Sign" hint="Behind your shop's name in the list of shopfronts, on every island." none="Plain"
                         options={cos.signs} value={cos.sign} onPick={k => wear('sign', k)} />
                     <Picker label="Shop Awning" hint="A striped awning over your shop's name." none="None"
@@ -174,16 +166,6 @@ export default function SupporterSettings() {
                     )}
                 </>
             )}
-            <label className="settings-toggle" style={{ display: 'flex', gap: 'var(--space-sm)', alignItems: 'center', cursor: 'pointer' }}>
-                <input type="checkbox" checked={hidden} onChange={togglePatrons} />
-                <span>
-                    <span className="settings-toggle-label">Support anonymously</span>
-                    <span className="muted-text" style={{ fontSize: '13px', display: 'block' }}>
-                        When you buy Talers, chat thanks you by name, and each museum keeps a plaque of the ten who have given most
-                        (by name and place, never by how much). Tick this and chat thanks an anonymous friend instead, and the plaque leaves you off.
-                    </span>
-                </span>
-            </label>
             {error && <span className="guild-error">{error}</span>}
         </div>
     )

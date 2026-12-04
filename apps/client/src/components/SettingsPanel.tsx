@@ -316,6 +316,36 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                 {tab === 'account' && (
                     <div className="settings-section-group">
                         <div className="settings-section">
+                            <h4 className="settings-section-title">Change Email</h4>
+                            <div className="settings-field">
+                                <label className="muted-text">New Email</label>
+                                <input
+                                    className="chat-input"
+                                    type="email"
+                                    value={newEmail}
+                                    onChange={e => setNewEmail(e.target.value)}
+                                    placeholder="New email address"
+                                />
+                            </div>
+                            <div className="settings-field">
+                                <label className="muted-text">Current Password</label>
+                                <input
+                                    className="chat-input"
+                                    type="password"
+                                    value={emailPassword}
+                                    onChange={e => setEmailPassword(e.target.value)}
+                                    onKeyDown={e => e.key === 'Enter' && handleEmailChange()}
+                                    placeholder="Confirm with your password"
+                                />
+                            </div>
+                            <button className="btn btn-gold" onClick={handleEmailChange}>
+                                Update Email
+                            </button>
+                        </div>
+
+                        <div className="settings-divider" />
+
+                        <div className="settings-section">
                             <h4 className="settings-section-title">Change Password</h4>
                             <div className="settings-field">
                                 <label className="muted-text">Current Password</label>
@@ -366,35 +396,6 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                             </button>
                         </div>
 
-                        <div className="settings-divider" />
-
-                        <div className="settings-section">
-                            <h4 className="settings-section-title">Change Email</h4>
-                            <div className="settings-field">
-                                <label className="muted-text">New Email</label>
-                                <input
-                                    className="chat-input"
-                                    type="email"
-                                    value={newEmail}
-                                    onChange={e => setNewEmail(e.target.value)}
-                                    placeholder="New email address"
-                                />
-                            </div>
-                            <div className="settings-field">
-                                <label className="muted-text">Current Password</label>
-                                <input
-                                    className="chat-input"
-                                    type="password"
-                                    value={emailPassword}
-                                    onChange={e => setEmailPassword(e.target.value)}
-                                    onKeyDown={e => e.key === 'Enter' && handleEmailChange()}
-                                    placeholder="Confirm with your password"
-                                />
-                            </div>
-                            <button className="btn btn-gold" onClick={handleEmailChange}>
-                                Update Email
-                            </button>
-                        </div>
                     </div>
                 )}
 
@@ -425,19 +426,6 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                                 </button>
                             </div>
                         ))}
-
-                        <div className="settings-toggle-row">
-                            <div className="settings-toggle-info">
-                                <span className="settings-toggle-label">Mark My Name</span>
-                                <span className="muted-text" style={{ fontSize: '13px' }}>A line that says your name is marked in gold. The bell can ring for it too: choose "Someone says your name" in the bell's list. Saved on this device only.</span>
-                            </div>
-                            <button
-                                className={`settings-toggle-btn ${highlightName ? 'active' : 'muted'}`}
-                                onClick={() => setHighlightName(!highlightName)}
-                            >
-                                {highlightName ? 'On' : 'Off'}
-                            </button>
-                        </div>
 
                         <h4 className="settings-section-title settings-section-gap">Opening Channel</h4>
                         <p className="muted-text" style={{ fontSize: '14px', marginBottom: '12px' }}>
@@ -482,11 +470,25 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                             }} />
                         </div>
 
+                        <h4 className="settings-section-title settings-section-gap">Your Name in Chat</h4>
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Mark My Name</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>A line that says your name is marked in gold. The bell can ring for it too: choose "Someone says your name" in the bell's list. Saved on this device only.</span>
+                            </div>
+                            <button
+                                className={`settings-toggle-btn ${highlightName ? 'active' : 'muted'}`}
+                                onClick={() => setHighlightName(!highlightName)}
+                            >
+                                {highlightName ? 'On' : 'Off'}
+                            </button>
+                        </div>
+
                         <IgnoreListSetting />
                     </div>
                 )}
 
-                {/* Game tab */}
+                {/* Themes tab */}
                 {tab === 'themes' && (
                     <div className="settings-section">
                         <h4 className="settings-section-title">Theme</h4>
@@ -573,20 +575,18 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                 {tab === 'game' && (
                     <div className="settings-section">
                         <h4 className="settings-section-title">Game Options</h4>
-                        <BellSetting hasCustomPerk={owns('perk:custom_sound')} hasBellPack={owns('perk:bell_pack')} />
-                        <NotificationSetting />
                         <div className="settings-toggle-row">
                             <div className="settings-toggle-info">
-                                <span className="settings-toggle-label">Travel Log</span>
+                                <span className="settings-toggle-label">Item Animation</span>
                                 <span className="muted-text" style={{ fontSize: '13px' }}>
-                                    Show your journey log automatically when you find an item while traveling.
+                                    Fly found items into your pack. Turn this off for a quieter screen.
                                 </span>
                             </div>
                             <button
-                                className={`settings-toggle-btn ${showTravelLog ? 'active' : 'muted'}`}
-                                onClick={handleTravelLogToggle}
+                                className={`settings-toggle-btn ${showItemAnimation ? 'active' : 'muted'}`}
+                                onClick={handleItemAnimationToggle}
                             >
-                                {showTravelLog ? 'On' : 'Off'}
+                                {showItemAnimation ? 'On' : 'Off'}
                             </button>
                         </div>
 
@@ -607,31 +607,16 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
 
                         <div className="settings-toggle-row">
                             <div className="settings-toggle-info">
-                                <span className="settings-toggle-label">Manual: Reference Mode</span>
+                                <span className="settings-toggle-label">Travel Log</span>
                                 <span className="muted-text" style={{ fontSize: '13px' }}>
-                                    Show skill pages as tables and headings only, without the written explanations. Getting Started pages are unaffected.
+                                    Show your journey log automatically when you find an item while traveling.
                                 </span>
                             </div>
                             <button
-                                className={`settings-toggle-btn ${manualReferenceMode ? 'active' : 'muted'}`}
-                                onClick={handleManualModeToggle}
+                                className={`settings-toggle-btn ${showTravelLog ? 'active' : 'muted'}`}
+                                onClick={handleTravelLogToggle}
                             >
-                                {manualReferenceMode ? 'On' : 'Off'}
-                            </button>
-                        </div>
-
-                        <div className="settings-toggle-row">
-                            <div className="settings-toggle-info">
-                                <span className="settings-toggle-label">Item Animation</span>
-                                <span className="muted-text" style={{ fontSize: '13px' }}>
-                                    Fly found items into your pack. Turn this off for a quieter screen.
-                                </span>
-                            </div>
-                            <button
-                                className={`settings-toggle-btn ${showItemAnimation ? 'active' : 'muted'}`}
-                                onClick={handleItemAnimationToggle}
-                            >
-                                {showItemAnimation ? 'On' : 'Off'}
+                                {showTravelLog ? 'On' : 'Off'}
                             </button>
                         </div>
 
@@ -650,6 +635,25 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                                 {hideTallyWhenBuilt ? 'On' : 'Off'}
                             </button>
                         </div>
+
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Manual: Reference Mode</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>
+                                    Show skill pages as tables and headings only, without the written explanations. Getting Started pages are unaffected.
+                                </span>
+                            </div>
+                            <button
+                                className={`settings-toggle-btn ${manualReferenceMode ? 'active' : 'muted'}`}
+                                onClick={handleManualModeToggle}
+                            >
+                                {manualReferenceMode ? 'On' : 'Off'}
+                            </button>
+                        </div>
+
+                        <h4 className="settings-section-title settings-section-gap">Bell and Notifications</h4>
+                        <BellSetting hasCustomPerk={owns('perk:custom_sound')} hasBellPack={owns('perk:bell_pack')} />
+                        <NotificationSetting />
                     </div>
                 )}
             </div>
