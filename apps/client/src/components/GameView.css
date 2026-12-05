@@ -119,42 +119,73 @@
   scrollbar-width: thin;
 }
 
-/* The strip the corner buttons stand on (Nathan, 2026-12-05): the bottom 78px
-   of the scene, darkened under a thin gilt line, so the log scroll, the bell,
-   and the bot check read as part of the frame and not as stickers on the
-   picture. Nothing but them is ever drawn there (the overlays below keep
-   clear of it). A fight lays itself out over the whole scene, so it goes then. */
-.game-scene::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 78px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.3));
-  border-top: 1px solid rgba(201, 161, 74, 0.28);
-  pointer-events: none;
-  z-index: 1;
+/* The scene's corner buttons, small at rest (Nathan, 2026-12-05: a darkened
+   strip across the scene for them looked cheap). The log scroll, the bell,
+   and the bot check sit tucked into the bottom corners at about three
+   quarters size and a little faded, and grow to full size under the pointer,
+   from their own corner. The `scale` property, not `transform`, so the raised
+   buttons' own lift on hover (lib/raised.css) still works. A touch screen has
+   no hover, so there they stay full size. */
+.game-scene {
+  --scene-foot: 78px;
 }
 
-.game-scene:has(.scene-fight-overlay)::after {
-  display: none;
+@media (hover: hover) and (pointer: fine) {
+  .game-scene {
+    --scene-foot: 52px;
+  }
+
+  .game-scene .log-panel-icon,
+  .game-scene .botcheck-fab,
+  .game-scene .bell-stack {
+    bottom: 10px;
+    scale: 0.72;
+    opacity: 0.72;
+    transition: scale 0.16s ease, opacity 0.16s ease;
+  }
+
+  .game-scene .log-panel-icon {
+    left: 14px;
+    transform-origin: bottom left;
+  }
+
+  .game-scene .botcheck-fab {
+    right: 14px;
+    transform-origin: bottom right;
+  }
+
+  /* Beside the bot check's small self, not its full width. */
+  .game-scene .bell-stack {
+    right: 48px;
+    transform-origin: bottom right;
+  }
+
+  .game-scene .log-panel-icon:hover,
+  .game-scene .log-panel-icon:focus-visible,
+  .game-scene .botcheck-fab:hover,
+  .game-scene .botcheck-fab:focus-visible,
+  .game-scene .bell-stack:hover,
+  .game-scene .bell-stack:focus-within {
+    scale: 1;
+    opacity: 1;
+  }
 }
 
-/* The place's own words and tables, at rest, keep above the strip too. */
+/* The place's own words and tables, at rest, keep clear of the corners. */
 .scene-idle {
-  top: calc(50% - 39px);
-  max-height: calc(100% - 78px);
+  top: calc(50% - var(--scene-foot) / 2);
+  max-height: calc(100% - var(--scene-foot));
 }
 
-/* The scene's corner buttons (the log scroll at left, the bell and bot check at
-   right, 12px up; the bell with its list arrow is the tallest) stand on its bottom 78px. On a short or
-   narrow scene (a split screen) the result card slid under them and its XP line
-   could not be read (forum, 2026-12-04). The overlay is centred in the scene
-   above that strip instead, and scrolls there when taller. */
+/* The corner buttons take the scene's bottom corners: 52px of room with a
+   pointer, where they rest small, and 78px on a touch screen, where they stay
+   full size (--scene-foot). On a short or narrow scene (a split screen) the
+   result card slid under them and its XP line could not be read (forum,
+   2026-12-04). The overlay is centred above that room instead, and scrolls
+   there when taller. */
 .scene-action-overlay {
-  top: calc(50% - 39px);
-  max-height: calc(100% - 78px);
+  top: calc(50% - var(--scene-foot) / 2);
+  max-height: calc(100% - var(--scene-foot));
 }
 
 /* The fight's own overlay: the whole scene, no transform, so FightView can
