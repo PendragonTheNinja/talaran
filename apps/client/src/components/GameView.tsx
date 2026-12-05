@@ -8,7 +8,8 @@ import { serverNow } from '../lib/serverClock'
 import { flyItemToPack, setItemAnimationEnabled } from '../lib/itemFly'
 import { getSocket, setBotCheckShown, isIdleSignedOut, resumeFromIdle, IDLE_SIGNED_OUT_EVENT, IDLE_RESUMED_EVENT } from '../lib/socket'
 import './GameView.css'
-import LogPanel from './LogPanel'
+import LogPanel, { LogPanelButton } from './LogPanel'
+import SceneDrawer from './SceneDrawer'
 import './TravelLog.css'
 import { scenePicturesOn, scenePictureSrc, SCENE_PICTURES_EVENT } from '../lib/scenePictures'
 import BotCheckFab from './BotCheckFab'
@@ -2696,10 +2697,15 @@ export default function GameView({
             travelRefreshKey={travelLogKey}
             lootRefreshKey={actionsCompleted + journeysEnded}
             forceTravelTab={travelFindKey}
+            iconless
           />
 
-          {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
-          <BellButton />
+          {/* The log, bot check, and bell, in a drawer at the scene's foot (SceneDrawer.tsx). */}
+          <SceneDrawer>
+            {!travelLogOpen && <LogPanelButton onOpen={() => setTravelLogOpen(true)} />}
+            {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
+            <BellButton />
+          </SceneDrawer>
           <CrierNotice />
           <ChronicleNotice />
           {/* Last: it waits behind the Crier's and Wenna's cards, which share its place. */}

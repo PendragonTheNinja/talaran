@@ -68,7 +68,7 @@
 
 - [UI] **A tidier top bar.** Log Out has moved into the Settings window, beside its close button, so the bar stays one row on most screens. Counts on the buttons are no longer cut off at the top, and the Events count is a gold ring, since nothing there is waiting on you.
 - [UI] **Choose how tall your pack is.** Settings > Game Options > Pack Rows shows 3 to 10 rows at once on this device. Fewer leave more room below it; more show more without scrolling.
-- [UI] The log, bell, and bot check buttons rest small in the scene's corners and grow when you point at them, and nothing on the scene is drawn underneath them any more.
+- [UI] **The log, bell, and bot check now live in a drawer.** Pull the small handle at the bottom middle of the scene to bring them up, and push it back down to put them away; the game remembers which you prefer. While it is shut, a little bell on the handle shows when your bell is set to ring.
 - [UI] Highscores, News, and the Chronicle pages: the skill tabs, dates, and page footers are readable again in every theme.
 - [Fix] On a short or narrow game window (a split screen), the result card no longer slides under the bell and log buttons, so its experience line can be read.
 - [Balance] **Kindle lights any trade but fighting.** Name the work as you light it, from whatever the place offers: gathering where there is gathering, Smithing at a forge, Carpentry at a workshop, Talar at the rift, and so on. Melee, Defense, and Constitution cannot be kindled. The spellbook card now says plainly what it does.

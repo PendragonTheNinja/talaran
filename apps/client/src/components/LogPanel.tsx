@@ -25,10 +25,21 @@ interface LogPanelProps {
     lootRefreshKey: number
     /** Set when a journey turns something up, so the travel tab opens itself. */
     forceTravelTab?: number
+    /** Its button lives elsewhere (the scene drawer, SceneDrawer.tsx): closed, draw nothing. */
+    iconless?: boolean
+}
+
+/** The button that opens the logs, wherever it is drawn. */
+export function LogPanelButton({ onOpen }: { onOpen: () => void }) {
+    return (
+        <button className="log-panel-icon" onClick={onOpen} title="Logs" aria-label="Open logs">
+            <img className="ui-icon" src="/images/ui/icons/travel-log.png" alt="" draggable={false} />
+        </button>
+    )
 }
 
 export default function LogPanel({
-    open, onOpen, onClose, travelRefreshKey, lootRefreshKey, forceTravelTab,
+    open, onOpen, onClose, travelRefreshKey, lootRefreshKey, forceTravelTab, iconless,
 }: LogPanelProps) {
     const [tab, setTab] = useState<Tab>('loot')
     const [lastForced, setLastForced] = useState(forceTravelTab)
@@ -62,11 +73,7 @@ export default function LogPanel({
     }
 
     if (!open && !closing) {
-        return (
-            <button className="log-panel-icon" onClick={onOpen} title="Logs" aria-label="Open logs">
-                <img className="ui-icon" src="/images/ui/icons/travel-log.png" alt="" draggable={false} />
-            </button>
-        )
+        return iconless ? null : <LogPanelButton onOpen={onOpen} />
     }
 
     return (

@@ -1,0 +1,107 @@
+/* The scene's drawer (SceneDrawer.tsx): a handle at the bottom middle of the
+   scene, and above it, when pulled, a tray with the log, bell, and bot check. */
+
+.scene-drawer {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.scene-drawer-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 64px;
+    height: 18px;
+    padding: 0 12px;
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border-gold);
+    border-bottom: none;
+    border-radius: 9px 9px 0 0;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.15s, background 0.15s;
+}
+
+.scene-drawer-handle:hover,
+.scene-drawer.open .scene-drawer-handle {
+    opacity: 1;
+    background: var(--color-bg-hover);
+}
+
+/* Up to pull it out, down to put it away. */
+.scene-drawer-chevron {
+    width: 7px;
+    height: 7px;
+    border-left: 2px solid var(--color-gold);
+    border-top: 2px solid var(--color-gold);
+    transform: translateY(2px) rotate(45deg);
+}
+
+.scene-drawer.open .scene-drawer-chevron {
+    transform: translateY(-2px) rotate(225deg);
+}
+
+/* The bell's state while the drawer is shut: amber once, green every time. */
+.scene-drawer-bell {
+    width: 13px;
+    height: 13px;
+}
+.scene-drawer-bell.bell-once { filter: drop-shadow(0 0 2px #d9a520) drop-shadow(0 0 1px #d9a520); }
+.scene-drawer-bell.bell-always { filter: drop-shadow(0 0 2px #4caf50) drop-shadow(0 0 1px #4caf50); }
+
+.scene-drawer-tray {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 8px 12px 6px;
+    background: var(--color-bg-dark);
+    border: 1px solid var(--color-border-gold);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+    animation: scene-drawer-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Pulled out, the handle rides on the tray's top edge, joined to it. */
+.scene-drawer.open .scene-drawer-handle {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -1px;
+    background: var(--color-bg-dark);
+}
+
+@keyframes scene-drawer-in {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* In the tray the three buttons stand in a row, not pinned to the corners. */
+.scene-drawer-tray .log-panel-icon,
+.scene-drawer-tray .botcheck-fab,
+.scene-drawer-tray .bell-stack {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+}
+
+/* The bell's list of what rings it opens above the tray, centred on it. */
+.scene-drawer-tray .bell-events-popover {
+    bottom: calc(100% + 26px);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-height: 60vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-drawer-tray { animation: none; }
+}
