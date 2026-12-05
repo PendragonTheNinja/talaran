@@ -70,6 +70,9 @@ export const EMAIL_PROBLEM = 'That does not look like an email address';
  * alphabets, which let one player pass as another in chat. Existing names are
  * untouched; this governs names being chosen.
  */
+/** What a deleted account's name starts with (services/accountDeletion.ts), lower-cased. */
+export const DEPARTED_PREFIX = 'departed-';
+
 export function cleanUsername(raw: unknown): { ok: true; value: string } | { ok: false; error: string } {
     if (typeof raw !== 'string') return { ok: false, error: 'Username must be between 3 and 32 characters' };
     const name = raw.trim();
@@ -79,6 +82,8 @@ export function cleanUsername(raw: unknown): { ok: true; value: string } | { ok:
     }
     // Guest names end in this, so a chosen name may not (it would pass for one).
     if (name.toLowerCase().endsWith(GUEST_SUFFIX)) return { ok: false, error: `Usernames cannot end in "${GUEST_SUFFIX}"` };
+    // A deleted account is renamed Departed-<id> (services/accountDeletion.ts), so a chosen name may not start so.
+    if (name.toLowerCase().startsWith(DEPARTED_PREFIX)) return { ok: false, error: 'Usernames cannot start with "Departed-"' };
     return { ok: true, value: name };
 }
 

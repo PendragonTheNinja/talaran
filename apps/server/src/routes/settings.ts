@@ -13,7 +13,8 @@ import { OFFLINE_GRACE_MS } from '../lib/presence';
 import { DEATH_PILE_PRIVATE_MINUTES } from '../services/groundItems';
 import { COMBAT_BOT_CHECK_MINUTES, DEFAULT_COMBAT_BOT_CHECK_MINUTES, botCheckProgress } from '../services/botCheck';
 import express from 'express';
-import { avatarLimit } from '../middleware/rateLimit';
+import { avatarLimit, authLimit } from '../middleware/rateLimit';
+import { deleteOwnAccount } from '../services/accountDeletion';
 import { AVATAR_MAX_UPLOAD_BYTES, clearAvatar, setAvatar } from '../services/avatars';
 import { failureStatus } from '../lib/serviceResult';
 import { premiumThemeIds, DEFAULT_THEME } from '../services/store';
@@ -153,6 +154,22 @@ router.post('/logout-others', requireAuth, async (req: AuthRequest, res: Respons
 // new address starts unverified, because verification is proof of THAT
 // mailbox, and a notice goes to the old address, which is the only place a
 // hijacked owner would hear about it once resets start going elsewhere.
+// Delete my account (services/accountDeletion.ts): the password, the
+// character's name typed out, and a tick. Immediate and for good. Behind the
+// login limiter, since it checks a password.
+router.post('/delete-account', authLimit, requireAuth, async (req: AuthRequest, res: Response) => {
+    const result = await deleteOwnAccount(req.player!.playerId, {
+        password: req.body?.password,
+        confirmName: req.body?.confirmName,
+        understood: req.body?.understood,
+    });
+    if (!result.ok) {
+        res.status(failureStatus(result.error)).json({ error: result.error });
+        return;
+    }
+    res.json({ success: true });
+});
+
 router.post('/email', requireAuth, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
     const { password } = req.body;

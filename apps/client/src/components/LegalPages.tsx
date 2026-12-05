@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './LegalPages.css'
 import SiteMasthead from './SiteMasthead'
 
@@ -165,9 +165,58 @@ export function PrivacyPage() {
 
             <h2>Your choices</h2>
             <p>
-                You can request a copy of your data or deletion of your account by emailing
-                support@talaran.net. Deleting your account removes your personal data; purchase records
-                are retained as required for accounting.
+                You can delete your account yourself in the game, under Settings, Account, or ask by
+                emailing support@talaran.net; <Link to="/delete-account">Deleting your account</Link> says
+                what is removed and what is kept. You can request a copy of your data the same way.
+            </p>
+        </LegalShell>
+    )
+}
+
+/**
+ * How to delete an account, and what deleting does (Google Play's account
+ * deletion policy asks for a web page; server services/accountDeletion.ts).
+ * DeleteAccountSetting.tsx sends a player here with ?done=1 once it is done.
+ */
+export function DeleteAccountPage() {
+    const [params] = useSearchParams()
+    const done = params.get('done') === '1'
+    return (
+        <LegalShell title="Deleting Your Account">
+            {done && (
+                <p className="legal-done">
+                    <strong>Your account has been deleted.</strong> You have been signed out everywhere.
+                    Thank you for the time you spent in Talaran.
+                </p>
+            )}
+
+            <h2>How to delete your account</h2>
+            <p>
+                Sign in, open <strong>Settings</strong>, then the <strong>Account</strong> tab, and choose{' '}
+                <strong>Delete my account</strong>. You will be asked for your password, to type your
+                character's name, and to confirm twice. It happens at once, on the website and in the
+                Android app alike.
+            </p>
+            <p>
+                If you cannot sign in, email <strong>support@talaran.net</strong> from the address on your
+                account, with your character's name, and it will be deleted for you within 30 days.
+            </p>
+
+            <h2>What is removed</h2>
+            <p>
+                Your email address, password, and avatar; your friends and ignore lists; the record of the
+                devices and internet addresses you played from; your behavior and anti-cheat logs; your
+                inbox, journal notes, and past names; and your notification subscriptions. You are signed
+                out everywhere and the account can never be signed in to again.
+            </p>
+
+            <h2>What is kept</h2>
+            <p>
+                Your character's game records (skills, items, highscores, museum gifts, and the like) stay
+                in the world under the name <strong>Departed</strong> followed by a number, with nothing
+                that links them to you. Chat lines, forum posts, and messages you sent to others stay under
+                that name. Purchase and Taler records are kept as the law requires for accounting, and
+                moderation records are kept for the game's security. Talers left in the account are lost.
             </p>
         </LegalShell>
     )

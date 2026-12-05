@@ -170,15 +170,22 @@ Multiplayer, Medieval.
   - Shared with third parties: none (hosting, email, and payments are service
     providers, which do not count as sharing).
   - Encrypted in transit: yes. Optional or required: required, except crash logs.
-  - **Account deletion:** Play requires a way to delete an account from inside the
-    app and a web page to request it. **Not built yet**; see below.
+  - **Data deletion:** users can delete their account in the app (Settings >
+    Account > Delete my account) and request it on the web at
+    `https://talaran.net/delete-account` (give that address where the form asks).
+    Data kept after deletion: game records under an anonymous name (not personal),
+    purchase records (legal and accounting), and moderation records (security
+    and fraud prevention).
 - **Government apps, financial features, health, news:** No to each.
 
-## Before submitting: account deletion
+## Account deletion
 
-Google Play requires every app where players can make an account to offer
-deletion in the app and on a web page. Talaran has neither today. Until it does,
-the app can go to closed testing (the 14-day clock) but not to production.
+Built (`services/accountDeletion.ts`, migration `20261205100000`): the password,
+the character's name typed out, a tick, and a last confirmation; then at once
+the account is renamed `Departed-<id>`, its email, password, avatar, logins,
+device and behavior logs, friends, ignores, notes, past names, and inbox are
+removed, and it can never be signed into again. Game records stay. The public
+page is `/delete-account`.
 
 ## Later
 

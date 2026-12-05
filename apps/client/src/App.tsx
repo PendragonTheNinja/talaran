@@ -7,7 +7,7 @@ import { coalesce } from './lib/coalesce'
 import { apiFetch } from './lib/api'
 import WelcomeModal from './components/WelcomeModal'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
-import { TermsPage, RefundPage, PrivacyPage } from './components/LegalPages'
+import { TermsPage, RefundPage, PrivacyPage, DeleteAccountPage } from './components/LegalPages'
 import { RulesPage } from './components/RulesPage'
 import TradeWindow from './components/TradeWindow'
 import GuestBanner, { ClaimSuccessModal } from './components/GuestBanner'
@@ -453,6 +453,7 @@ function App() {
       <Route path="/rules" element={<RulesPage />} />
       <Route path="/refunds" element={<RefundPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/delete-account" element={<DeleteAccountPage />} />
       <Route path="/highscores" element={<HighscoresPage />} />
       {/* Wenna's book, public (docs/chronicle-spec.md §2): the newest page, or one day's. */}
       <Route path="/chronicle" element={<ChroniclePage />} />

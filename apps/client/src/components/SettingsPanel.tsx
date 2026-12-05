@@ -21,6 +21,7 @@ import ChatMessageLine from './ChatMessageLine'
 import BellSetting from './BellSetting'
 import NotificationSetting from './NotificationSetting'
 import IgnoreListSetting from './IgnoreListSetting'
+import DeleteAccountSetting from './DeleteAccountSetting'
 import { useHighlightName, setHighlightName } from '../lib/chatMention'
 import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../lib/chatSize'
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
@@ -408,6 +409,10 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
                                 Log Out of Other Devices
                             </button>
                         </div>
+
+                        <div className="settings-divider" />
+
+                        <DeleteAccountSetting />
 
                     </div>
                 )}

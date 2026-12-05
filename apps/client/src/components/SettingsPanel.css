@@ -391,3 +391,30 @@
     padding: 6px 8px; font-size: 14px;
 }
 .ignore-error { color: #e66; font-size: 13px; margin: 0 0 var(--space-sm); }
+
+/* Delete my account (DeleteAccountSetting.tsx): plain until opened, then a red-edged box. */
+.delete-account-warning {
+    color: var(--color-text-bright);
+    border-left: 3px solid var(--color-red-bright, #b8262f);
+    padding-left: var(--space-sm);
+}
+.delete-account-list {
+    margin: 0 0 var(--space-md) 1.1em;
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+.delete-account-list li { margin-bottom: 6px; }
+.delete-account-tick {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: var(--space-sm) 0 var(--space-md);
+    font-size: 14px;
+    color: var(--color-text-base);
+    cursor: pointer;
+}
+.delete-account-tick input { margin-top: 3px; }
+.delete-account-actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.delete-account .btn-red:disabled { opacity: 0.45; cursor: not-allowed; }
