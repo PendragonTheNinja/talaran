@@ -187,8 +187,8 @@
   --color-red-glow: #b5372a;
 
   /* Text — iron-gall ink; "brighter" means stronger ink on parchment */
-  --color-text-dim: #716450;
-  --color-text-muted: #5c4e39;
+  --color-text-dim: #635540;
+  --color-text-muted: #4f412d;
   --color-text-base: #31261a;
   --color-text-bright: #241b10;
   --color-text-white: #1a130a;
@@ -698,8 +698,12 @@ body {
 }
 
 :root[data-theme='scriptorium'] .top-nav {
+  /* The page's head: the panels' paper, a shade deeper (2026-12-05). */
+  background:
+    linear-gradient(rgba(228, 216, 192, 0.9), rgba(228, 216, 192, 0.9)),
+    url('/images/ui/chronicle-paper.webp') center / 420px;
   border-bottom: 1px solid var(--color-border-gold);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(61, 40, 15, 0.25);
 }
 
 :root[data-theme='scriptorium'] .home-masthead {
@@ -814,6 +818,41 @@ body {
   background: var(--color-bg-raised);
   border-color: var(--color-border-gold);
   color: var(--color-gold-bright);
+}
+
+/* Depth (Nathan, 2026-12-05: "make it look nicer"; it read as one flat
+   cream sheet). The desk is the Chronicle's paper under a warm brown wash, so
+   the panels lie on it as lighter sheets: the same paper under a light cream
+   wash, and a soft ink-brown shadow. Words stay on the light plate (a thin
+   wash would bleach the grain into them). The scene is a page lit in the
+   middle and toned at its edges, never darkened enough to turn to mud. */
+:root[data-theme='scriptorium'] .game-root {
+  background:
+    linear-gradient(rgba(118, 90, 50, 0.42), rgba(118, 90, 50, 0.42)),
+    url('/images/ui/chronicle-paper.webp') center / 420px;
+}
+
+:root[data-theme='scriptorium'] .game-root .panel {
+  background:
+    linear-gradient(rgba(241, 234, 219, 0.86), rgba(241, 234, 219, 0.86)),
+    url('/images/ui/chronicle-paper.webp') center / 420px;
+  border-color: rgba(120, 91, 34, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 252, 244, 0.6) inset, 0 3px 10px rgba(61, 40, 15, 0.28);
+}
+
+:root[data-theme='scriptorium'] .game-scene {
+  background: radial-gradient(ellipse at 50% 42%,
+    rgba(255, 251, 240, 0.7) 0%,
+    rgba(255, 251, 240, 0.25) 45%,
+    rgba(120, 85, 40, 0.12) 80%,
+    rgba(100, 68, 30, 0.24) 100%);
+}
+
+/* The chat laid a pale glass over the desk; it is a sheet like the rest. */
+:root[data-theme='scriptorium'] .game-root .chat-panel.panel {
+  background:
+    linear-gradient(rgba(241, 234, 219, 0.9), rgba(241, 234, 219, 0.9)),
+    url('/images/ui/chronicle-paper.webp') center / 420px;
 }
 
 /* Station tags: the small parenthesised notes beside workstation links.

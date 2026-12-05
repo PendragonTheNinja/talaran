@@ -66,6 +66,7 @@
 
 ## 🧰 Smaller Things
 
+- [UI] **Scriptorium has more depth.** The panels now lie as cream sheets on a warm vellum desk, the scene is lit in the middle like an open page, and the fainter inks are a step darker and easier to read.
 - [UI] **A tidier top bar.** Log Out has moved into the Settings window, beside its close button, so the bar stays one row on most screens. Counts on the buttons are no longer cut off at the top, and the Events count is a gold ring, since nothing there is waiting on you.
 - [UI] **Choose how tall your pack is.** Settings > Game Options > Pack Rows shows 3 to 10 rows at once on this device. Fewer leave more room below it; more show more without scrolling.
 - [UI] **The log, bell, and bot check now live in a drawer.** Point at the small handle at the bottom middle of the scene, or click it, to bring them up; move away or click it again to put them away. On a phone, tap it. Rather have them in the corners as before? Settings > Game Options > Log, Bell, and Bot Check.
