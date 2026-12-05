@@ -17,11 +17,12 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
    renamed or missing image never shows a broken frame.
    ──────────────────────────────────────────────────────────────── */
 const SCREENSHOTS: { src: string; caption: string }[] = [
-    { src: '/images/home/fishing.jpg', caption: 'Luxmere: Freshwater fishing.' },
-    { src: '/images/home/forum.jpg', caption: 'The player forum, where the island argues about grain.' },
-    { src: '/images/home/market.jpg', caption: 'Talador Marketplace: Player shops line the quay.' },
-    { src: '/images/home/lanaivale.jpg', caption: 'Lanaivale: The lumberjack and forager\'s haven.' },
-    { src: '/images/home/smithing.jpg', caption: 'Emberra: Forge the world\'s tools.' },
+    { src: '/images/home/woodcutting.jpg', caption: 'Eld Grove: Deep Lanai, under a canopy that shuts out the sky.' },
+    { src: '/images/home/island-map.jpg', caption: 'Taiar Island, and every road across it.' },
+    { src: '/images/home/fight.jpg', caption: 'The Deep Wood: A Hodag, which shrugs off a blade.' },
+    { src: '/images/home/homestead.jpg', caption: 'Novita: A homestead\'s fields at harvest.' },
+    { src: '/images/home/museum.jpg', caption: 'The Taiar Museum: A case for every find, and a star for the first.' },
+    { src: '/images/home/bestiary.jpg', caption: 'The Bestiary: Kill enough of a thing and learn what it carries.' },
 ]
 
 const SLIDE_MS = 5000

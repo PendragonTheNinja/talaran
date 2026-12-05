@@ -67,6 +67,7 @@
 ## 🧰 Smaller Things
 
 - [UI] **Scriptorium has more depth.** The panels now lie as cream sheets on a warm vellum desk, the scene is lit in the middle like an open page, and the fainter inks are a step darker and easier to read.
+- [UI] **New pictures on the home page.** Six fresh views of the game: woodcutting at Eld Grove, the Island Map, a Hodag fight, a homestead at harvest, the Taiar Museum, and the Bestiary.
 - [UI] **A new picture for shared links.** A link to talaran.net now shows a wall of the game's own goods.
 - [UI] **Yuletide wears holly red.** The top bar is red velvet edged in gold, panels are bound in red ribbon with a gilt line inside, headings are trimmed in red, and an ember glows low in the scene beside the candlelight.
 - [UI] **A tidier top bar.** Log Out has moved into the Settings window, beside its close button, so the bar stays one row on most screens. Counts on the buttons are no longer cut off at the top, and the Events count is a gold ring, since nothing there is waiting on you.
