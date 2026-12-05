@@ -41,7 +41,7 @@
     font-family: var(--font-body);
     font-size: 18px;
     font-style: italic;
-    color: #6a5030;
+    color: var(--color-text-muted);
     margin: 0;
 }
 
@@ -68,7 +68,7 @@
     font-size: 9px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #3a2a18;
+    color: var(--color-text-muted);
     padding: 0 24px 16px;
     border-bottom: 1px solid rgba(200, 146, 42, 0.08);
     margin-bottom: 8px;
@@ -109,7 +109,7 @@
 .news-page-sidebar-date {
     font-family: var(--font-body);
     font-size: 12.5px;
-    color: #3a2a18;
+    color: var(--color-text-muted);
 }
 
 /* Content */
@@ -150,7 +150,7 @@
     font-size: 12px;
     letter-spacing: 0.11em;
     text-transform: uppercase;
-    color: #4a3820;
+    color: var(--color-text-muted);
     margin: 0;
 }
 
@@ -168,7 +168,7 @@
     font-family: var(--font-body);
     font-size: 14px;
     font-style: italic;
-    color: #4a3820;
+    color: var(--color-text-muted);
     margin: 0;
 }
 
@@ -176,7 +176,7 @@
     font-family: var(--font-heading);
     font-size: 12.5px;
     letter-spacing: 0.1em;
-    color: #6a5030;
+    color: var(--color-text-muted);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -222,7 +222,7 @@
     font-family: var(--font-heading);
     font-size: 14px;
     letter-spacing: 0.1em;
-    color: #3a2a18;
+    color: var(--color-text-muted);
     font-style: italic;
 }
 
@@ -237,11 +237,11 @@
     font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #2a1e10;
+    color: var(--color-text-muted);
 }
 
 .news-page-footer-link {
-    color: #4a3820;
+    color: var(--color-text-muted);
     text-decoration: none;
     transition: color 0.2s;
 }

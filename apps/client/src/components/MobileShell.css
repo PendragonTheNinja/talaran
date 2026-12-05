@@ -409,6 +409,14 @@
     text-align: center;
 }
 
+/* A count of what is going on (events running), not of what waits for the
+   player: a gold ring, never the red of something unread. */
+.mobile-menu-badge.is-news {
+    background: transparent;
+    color: var(--color-gold-bright);
+    border: 1px solid var(--color-gold);
+}
+
 /* ---- Full-screen panels on a phone ----
    Every one of these keeps its desktop position and width otherwise: a
    right-hand drawer 700-800px wide (max 95vw) that started below a desktop

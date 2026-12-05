@@ -1615,6 +1615,7 @@ export default function GameLayout({
           onClose={() => { closePanel(setSettingsClosing, setShowSettings); setSettingsTab(undefined) }}
           closing={settingsClosing}
           initialTab={settingsTab}
+          onLogout={onLogout}
         />
       )}
 
@@ -1749,7 +1750,6 @@ export default function GameLayout({
     <div className="game-root">
       <TopNav
         player={player}
-        onLogout={onLogout}
         unreadMessages={unreadMessages}
         unreadForum={unreadForum}
         runningEvents={runningEvents}

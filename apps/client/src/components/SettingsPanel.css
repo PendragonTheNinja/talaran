@@ -188,6 +188,13 @@
     align-items: center;
     gap: 6px;
 }
+
+/* Log Out, moved here from the top bar (SettingsPanel.tsx). */
+.settings-logout {
+    font-size: 12px;
+    padding: 3px 12px;
+    margin-right: 6px;
+}
 /* --- Theme picker --- */
 
 .settings-theme-grid {

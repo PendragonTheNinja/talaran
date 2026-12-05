@@ -28,6 +28,9 @@
   flex-wrap: nowrap;
   gap: var(--space-xs);
   overflow: hidden;
+  /* Room above the buttons for their count badges, which sit 4px over the
+     top edge: the row's overflow cut the top off them (2026-12-05). */
+  padding-top: 5px;
   flex: 1;
   justify-content: center;
   padding-right: 108px;
@@ -88,6 +91,14 @@
   justify-content: center;
   padding: 0 3px;
   line-height: 1;
+}
+
+/* Events running (TopNav runningEvents): a gold ring, not the solid dot of
+   something unread, since nothing is waiting on the player. */
+.nav-unread-badge.is-news {
+  background: var(--color-bg-deepest);
+  color: var(--color-gold-bright);
+  box-shadow: inset 0 0 0 1px var(--color-gold);
 }
 
 .top-nav-robot {

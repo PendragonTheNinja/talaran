@@ -187,7 +187,7 @@ export default function MobileShell({ menuItems, actionScene, locationPanel, inv
                                 onClick={() => { item.onClick(); setMenuOpen(false) }}
                             >
                                 <span>{item.label}</span>
-                                {item.badge ? <span className="mobile-menu-badge">{item.badge}</span> : null}
+                                {item.badge ? <span className={`mobile-menu-badge${item.badgeIsNews ? ' is-news' : ''}`}>{item.badge}</span> : null}
                             </button>
                         ))}
                     </div>

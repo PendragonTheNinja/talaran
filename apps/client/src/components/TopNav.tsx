@@ -10,7 +10,6 @@ const NAV_ITEMS = [
 
 interface TopNavProps {
   player: Player
-  onLogout: () => void
   onGuildClick: () => void
   onMessagesClick: () => void
   onJournalClick?: () => void
@@ -31,7 +30,7 @@ interface TopNavProps {
   onManualClick: () => void
 }
 
-export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJournalClick, onForumClick, onNewsClick, onHighscoresClick, onEventsClick, unreadMessages, unreadForum = 0, runningEvents = 0, isAdmin, isMod, onAdminClick, onSettingsClick, onSupportClick, onManualClick }: TopNavProps) {
+export default function TopNav({ onGuildClick, onMessagesClick, onJournalClick, onForumClick, onNewsClick, onHighscoresClick, onEventsClick, unreadMessages, unreadForum = 0, runningEvents = 0, isAdmin, isMod, onAdminClick, onSettingsClick, onSupportClick, onManualClick }: TopNavProps) {
   const navigate = useNavigate()
   return (
     <nav className="top-nav">
@@ -67,7 +66,7 @@ export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJour
               <span className="nav-unread-badge" title="New replies to your threads">{unreadForum > 99 ? '99+' : unreadForum}</span>
             )}
             {item === 'Events' && runningEvents > 0 && (
-              <span className="nav-unread-badge" title="Events running now">{runningEvents > 99 ? '99+' : runningEvents}</span>
+              <span className="nav-unread-badge is-news" title="Events running now">{runningEvents > 99 ? '99+' : runningEvents}</span>
             )}
           </button>
         ))}
@@ -76,9 +75,6 @@ export default function TopNav({ onLogout, onGuildClick, onMessagesClick, onJour
             ADMIN
           </button>
         )}
-        <button className="top-nav-btn btn btn-red" onClick={onLogout}>
-          Log Out
-        </button>
       </div>
     </nav>
   )

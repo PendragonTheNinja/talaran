@@ -163,7 +163,7 @@
   .inventory-grid {
     grid-template-columns: repeat(4, 44px);
     grid-auto-rows: 44px;
-    height: calc(44px * 4 + 3px * 3 + 4px * 2);
+    height: calc(44px * var(--pack-rows, 4) + 3px * (var(--pack-rows, 4) - 1) + 4px * 2);
   }
 
   .equipment-grid {
@@ -185,7 +185,7 @@
   padding: 4px;
   justify-content: center;
   align-content: start;
-  height: calc(64px * 4 + 3px * 3 + 4px * 2);
+  height: calc(64px * var(--pack-rows, 4) + 3px * (var(--pack-rows, 4) - 1) + 4px * 2);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -451,7 +451,7 @@
   .inventory-grid {
     grid-template-columns: repeat(4, 52px);
     grid-auto-rows: 52px;
-    height: calc(52px * 4 + 3px * 3 + 4px * 2);
+    height: calc(52px * var(--pack-rows, 4) + 3px * (var(--pack-rows, 4) - 1) + 4px * 2);
   }
 
   .equipment-grid {
@@ -932,7 +932,7 @@
   .inventory-grid {
     grid-template-columns: repeat(4, 44px);
     grid-auto-rows: 44px;
-    height: calc(44px * 4 + 3px * 3 + 4px * 2);
+    height: calc(44px * var(--pack-rows, 4) + 3px * (var(--pack-rows, 4) - 1) + 4px * 2);
   }
 
   .equipment-slot {

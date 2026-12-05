@@ -16,6 +16,7 @@ import LoadoutsModal from './LoadoutsModal'
 import { announceTalar, CHARGED_QUALITIES, type Talar } from '../lib/talar'
 import ErrorLine from './ErrorLine'
 import UiIcon from './UiIcon'
+import { PACK_ROWS_EVENT, packRows } from '../lib/packRows'
 
 interface InventoryItem {
   id: number
@@ -109,6 +110,13 @@ const PACK_SEEN_KEY = 'talaran_pack_seen'
 
 export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpdate, onInventoryUpdate, onDropItem, dropMode, onToggleDropMode, dropAmount, onDropAmountChange, tradeMode, tradeId, storeMode, storeAmount, onStoreItem, onOpenManualItem, hp, talar, combat }: LeftPanelProps) {
   const [error, setError] = useState<string | null>(null)
+  // Rows of the pack shown at once (Settings > Game Options, this device; lib/packRows.ts).
+  const [rows, setRows] = useState(packRows)
+  useEffect(() => {
+    const onRows = (e: Event) => setRows((e as CustomEvent<number>).detail)
+    window.addEventListener(PACK_ROWS_EVENT, onRows)
+    return () => window.removeEventListener(PACK_ROWS_EVENT, onRows)
+  }, [])
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; item: InventoryItem; mode?: 'drop' | 'trade' } | null>(null)
   // Set when eating would replace a running buff, so the player is warned first.
   const [confirmEat, setConfirmEat] = useState<{ item: string; running: string } | null>(null)
@@ -280,7 +288,8 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
   const packTotals = `Worth ${packWorth.toLocaleString()} gold · Food heals ${packHealing.toLocaleString()} HP`
   // Pinned tiles ignore both sort and filter: they are not items.
   const pinnedItems = inventoryData.filter(i => i.synthetic)
-  const INVENTORY_SLOTS = Math.max(16, realItems.length)
+  // Empty cells fill the rows chosen, and never fewer than the four rows it always had.
+  const INVENTORY_SLOTS = Math.max(16, rows * 4, realItems.length)
 
   // The tooltip itself is shared with every other surface that shows an item.
   const { hoverProps, tooltipEl, hideTooltip, placeBeside } = useItemTooltip()
@@ -510,7 +519,8 @@ export default function LeftPanel({ inventoryData, equipmentData, onEquipmentUpd
     <aside className="left-panel panel" ref={panelRef}>
 
       {/* Inventory */}
-      <div className={`inventory-grid panel-inset ${dropMode ? 'drop-mode-active' : ''} ${tradeMode ? 'trade-mode-active' : ''} ${storeMode ? 'store-mode-active' : ''}`}>        {Array.from({ length: INVENTORY_SLOTS }).map((_, i) => {
+      <div className={`inventory-grid panel-inset ${dropMode ? 'drop-mode-active' : ''} ${tradeMode ? 'trade-mode-active' : ''} ${storeMode ? 'store-mode-active' : ''}`}
+        style={{ '--pack-rows': rows } as React.CSSProperties}>        {Array.from({ length: INVENTORY_SLOTS }).map((_, i) => {
         const item = realItems[i]
         const qualityColor = item ? getQualityColor(item.quality) : null
 

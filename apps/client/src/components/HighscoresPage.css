@@ -53,7 +53,7 @@
     font-family: var(--font-body);
     font-size: 18px;
     font-style: italic;
-    color: #6a5030;
+    color: var(--color-text-muted);
     margin: 0;
 }
 
@@ -82,13 +82,13 @@
     font-family: var(--font-heading);
     font-size: 12px;
     letter-spacing: 0.08em;
-    color: #4a3820;
+    color: var(--color-text-muted);
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .hs-skill-tab:hover {
-    color: #9a7030;
+    color: var(--color-gold);
     border-color: rgba(200, 146, 42, 0.3);
 }
 
@@ -119,13 +119,13 @@
     font-size: 12.5px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #4a3820;
+    color: var(--color-text-muted);
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .hs-mode-btn:hover {
-    color: #9a7030;
+    color: var(--color-gold);
     background: rgba(200, 146, 42, 0.05);
 }
 
@@ -142,7 +142,7 @@
     font-family: var(--font-heading);
     font-size: 12.5px;
     letter-spacing: 0.08em;
-    color: #6a5030;
+    color: var(--color-text-muted);
     cursor: pointer;
     outline: none;
 }
@@ -165,7 +165,7 @@
     font-size: 12.5px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #4a3820;
+    color: var(--color-text-muted);
     padding: 12px 16px;
     text-align: left;
     border-bottom: 1px solid rgba(200, 146, 42, 0.2);
@@ -208,7 +208,7 @@
 .hs-rank-num {
     font-family: var(--font-heading);
     font-size: 14px;
-    color: #4a3820;
+    color: var(--color-text-muted);
 }
 
 .hs-medal {
@@ -230,7 +230,7 @@
 .hs-guild-tag {
     font-family: var(--font-heading);
     font-size: 12px;
-    color: #4a3820;
+    color: var(--color-text-muted);
 }
 
 .hs-level {
@@ -270,7 +270,7 @@
     padding: 6px 12px;
     font-family: var(--font-heading);
     font-size: 13px;
-    color: #4a3820;
+    color: var(--color-text-muted);
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -289,7 +289,7 @@
     font-family: var(--font-heading);
     font-size: 12px;
     letter-spacing: 0.08em;
-    color: #3a2a18;
+    color: var(--color-text-muted);
 }
 
 /* Loading / Empty */
@@ -299,7 +299,7 @@
     padding: 60px;
     font-family: var(--font-heading);
     font-size: 14px;
-    color: #3a2a18;
+    color: var(--color-text-muted);
     font-style: italic;
 }
 
@@ -314,11 +314,11 @@
     font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #2a1e10;
+    color: var(--color-text-muted);
 }
 
 .hs-footer-link {
-    color: #4a3820;
+    color: var(--color-text-muted);
     text-decoration: none;
     transition: color 0.2s;
 }
@@ -351,7 +351,7 @@
     letter-spacing: 0.08em;
     padding: 7px 18px;
     background: transparent;
-    color: #6a5434;
+    color: var(--color-text-muted);
     border: 1px solid rgba(200, 146, 42, 0.15);
     border-radius: 2px;
     cursor: pointer;
@@ -359,7 +359,7 @@
 }
 
 .hs-view-btn:hover {
-    color: #9a7030;
+    color: var(--color-gold);
     border-color: rgba(200, 146, 42, 0.3);
 }
 

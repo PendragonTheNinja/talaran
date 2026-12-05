@@ -624,6 +624,9 @@
     flex-wrap: wrap;
     justify-content: center;
     row-gap: 6px;
+    /* It wraps rather than spill, so nothing needs hiding; hidden, it cut the
+       top off the count badges that sit over the buttons (2026-12-05). */
+    overflow: visible;
   }
 }
 
@@ -851,6 +854,14 @@
   background: rgba(201, 161, 74, 0.08);
 }
 
+/* The plain themes shrink the bar's words to 11px and then 10px below 1200 to
+   stay one row; here the bar may wrap, so they stay readable instead. */
+@media (min-width: 768px) and (max-width: 1200px) {
+  :root[data-theme='stonehold'] .top-nav-links .top-nav-btn {
+    font-size: 12px;
+  }
+}
+
 /* Narrower screens: the middle bar is narrower, so the buttons give up some
    of their side room before they wrap to a second row. */
 @media (min-width: 768px) and (max-width: 1440px) {
@@ -858,6 +869,7 @@
     padding-left: 11px;
     padding-right: 11px;
   }
+
   :root[data-theme='stonehold'] .top-nav-links {
     gap: 3px;
   }

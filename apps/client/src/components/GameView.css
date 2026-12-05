@@ -119,14 +119,42 @@
   scrollbar-width: thin;
 }
 
+/* The strip the corner buttons stand on (Nathan, 2026-12-05): the bottom 78px
+   of the scene, darkened under a thin gilt line, so the log scroll, the bell,
+   and the bot check read as part of the frame and not as stickers on the
+   picture. Nothing but them is ever drawn there (the overlays below keep
+   clear of it). A fight lays itself out over the whole scene, so it goes then. */
+.game-scene::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.3));
+  border-top: 1px solid rgba(201, 161, 74, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-scene:has(.scene-fight-overlay)::after {
+  display: none;
+}
+
+/* The place's own words and tables, at rest, keep above the strip too. */
+.scene-idle {
+  top: calc(50% - 39px);
+  max-height: calc(100% - 78px);
+}
+
 /* The scene's corner buttons (the log scroll at left, the bell and bot check at
-   right, 12px up and about 40px tall) stand over its bottom 64px. On a short or
+   right, 12px up; the bell with its list arrow is the tallest) stand on its bottom 78px. On a short or
    narrow scene (a split screen) the result card slid under them and its XP line
    could not be read (forum, 2026-12-04). The overlay is centred in the scene
    above that strip instead, and scrolls there when taller. */
 .scene-action-overlay {
-  top: calc(50% - 32px);
-  max-height: calc(100% - 64px);
+  top: calc(50% - 39px);
+  max-height: calc(100% - 78px);
 }
 
 /* The fight's own overlay: the whole scene, no transform, so FightView can

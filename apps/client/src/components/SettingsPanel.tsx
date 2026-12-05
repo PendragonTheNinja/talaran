@@ -25,6 +25,7 @@ import { useHighlightName, setHighlightName } from '../lib/chatMention'
 import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../lib/chatSize'
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
 import { mapPinsOn, setMapPins } from '../lib/mapPins'
+import { PACK_ROWS_MAX, PACK_ROWS_MIN, packRows, setPackRows } from '../lib/packRows'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
 import ErrorLine from './ErrorLine'
 
@@ -35,9 +36,13 @@ interface SettingsPanelProps {
     closing?: boolean
     /** Open at this tab (lib/avatar.ts openSettings). */
     initialTab?: SettingsTab
+    /** Log Out lives here on a desktop (Nathan, 2026-12-05): in the top bar it
+     *  wrapped onto a second row on its own below about 1400px. The phone's
+     *  drawer keeps its own. */
+    onLogout?: () => void
 }
 
-export default function SettingsPanel({ onClose, closing, initialTab }: SettingsPanelProps) {
+export default function SettingsPanel({ onClose, closing, initialTab, onLogout }: SettingsPanelProps) {
     // GameLayout remounts the panel (key) when it is asked to open at a tab.
     const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'account')
     const highlightName = useHighlightName()
@@ -83,6 +88,8 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
     const [placePictures, setPlacePictures] = useState(scenePicturesOn)
     // Pins on the Island Map: this device only (lib/mapPins.ts).
     const [mapPins, setMapPinsState] = useState(mapPinsOn)
+    // Rows of the pack shown at once: this device only (lib/packRows.ts).
+    const [rows, setRowsState] = useState(packRows)
     // Which channel chat opens on: this device only (lib/chatChannel.ts).
     const [chatStart, setChatStartState] = useState<ChatStartId>(chatStartChoice)
     const chooseChatSize = (id: ChatSizeId) => { setChatSize(id); setChatSizeState(id) }
@@ -281,6 +288,9 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
             <div className="settings-header">
                 <h3 className="gold-text">Settings</h3>
                 <div className="settings-header-actions">
+                    {onLogout && (
+                        <button className="btn btn-red settings-logout" onClick={onLogout}>Log Out</button>
+                    )}
                     {!isMobile && (
                         <>
                             <button className="dock-btn" onClick={dock.togglePop} title={dock.isPopped ? 'Dock panel' : 'Pop out'}>
@@ -589,6 +599,30 @@ export default function SettingsPanel({ onClose, closing, initialTab }: Settings
                                 {showItemAnimation ? 'On' : 'Off'}
                             </button>
                         </div>
+
+                        {!isMobile && (
+                            <div className="settings-toggle-row">
+                                <div className="settings-toggle-info">
+                                    <span className="settings-toggle-label">Pack Rows</span>
+                                    <span className="muted-text" style={{ fontSize: '13px' }}>
+                                        How many rows of your pack show at once. Fewer leave more room below it; more show more without scrolling. Saved on this device only.
+                                    </span>
+                                    <div className="settings-size-row" role="radiogroup" aria-label="Pack rows">
+                                        {Array.from({ length: PACK_ROWS_MAX - PACK_ROWS_MIN + 1 }, (_, i) => PACK_ROWS_MIN + i).map(n => (
+                                            <button
+                                                key={n}
+                                                role="radio"
+                                                aria-checked={rows === n}
+                                                className={`settings-size-btn ${rows === n ? 'active' : ''}`}
+                                                onClick={() => { setPackRows(n); setRowsState(n) }}
+                                            >
+                                                {n}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         <div className="settings-toggle-row">
                             <div className="settings-toggle-info">
