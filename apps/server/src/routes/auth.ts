@@ -7,6 +7,7 @@ import { sendEmail, passwordResetEmail } from '../lib/email';
 import { requireAuth, requireAuthToClaim, AuthRequest } from '../middleware/auth';
 import { createGuest, GuestCapacityError, GUEST_SESSION_MINUTES } from '../services/guest';
 import { issueSession, endSessions } from '../lib/sessions';
+import { deletionDay } from '../services/accountDeletion';
 import {
   passwordProblem, hashPassword, passwordMatches, cleanEmail, cleanUsername, EMAIL_PROBLEM, isUniqueViolation,
 } from '../lib/credentials';
@@ -187,6 +188,14 @@ router.post('/login', async (req: Request, res: Response) => {
     // Staff-only mode: staff in, everyone else told why (after the password,
     // so the message is no clue to who is staff).
     if (!player.is_admin && !(player as any).is_mod && closedToPlayers(res)) return;
+
+    // Waiting to be deleted (services/accountDeletion.ts): told only once the
+    // password is proven, like a ban, and how to change their mind.
+    const pending = (player as Player & { delete_after?: Date | null }).delete_after;
+    if (pending) {
+      res.status(403).json({ error: `This account is set to be deleted on ${deletionDay(new Date(pending))}. To keep it, write to support@talaran.net from the email address on the account before then.` });
+      return;
+    }
 
     if (player.is_banned) {
       res.status(403).json({ error: 'This account has been permanently banned.' });

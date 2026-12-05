@@ -67,7 +67,7 @@
 ## 🧰 Smaller Things
 
 - [UI] **Scriptorium has more depth.** The panels now lie as cream sheets on a warm vellum desk, the scene is lit in the middle like an open page, and the fainter inks are a step darker and easier to read.
-- [Feature] **Delete your account.** Settings, Account has a Delete my account section. It asks for your password, your character's name, and two confirmations, then removes your email, password, and everything that says who you are; your character's records stay under the name Departed. The [Deleting Your Account](https://talaran.net/delete-account) page explains it.
+- [Feature] **Delete your account.** Settings, Account has a Delete my account section. It asks for your password, your character's name, and two confirmations, then locks the account at once. Thirty days later your email, password, and everything that says who you are are removed, and your character's records stay under the name Departed. Changed your mind? Write to support@talaran.net from your account's email address within those 30 days and we will restore it. The [Deleting Your Account](https://talaran.net/delete-account) page explains it.
 - [UI] **New pictures on the home page.** Six fresh views of the game: woodcutting at Eld Grove, the Island Map, a Hodag fight, a homestead at harvest, the Taiar Museum, and the Bestiary.
 - [UI] **A new picture for shared links.** A link to talaran.net now shows a wall of the game's own goods.
 - [UI] **Yuletide wears holly red.** The top bar is red velvet edged in gold, panels are bound in red ribbon with a gilt line inside, headings are trimmed in red, and an ember glows low in the scene beside the candlelight.

@@ -173,6 +173,8 @@ Multiplayer, Medieval.
   - **Data deletion:** users can delete their account in the app (Settings >
     Account > Delete my account) and request it on the web at
     `https://talaran.net/delete-account` (give that address where the form asks).
+    Deletion is carried out 30 days after it is asked for (the account is locked
+    meanwhile, and can be restored on request from its email address).
     Data kept after deletion: game records under an anonymous name (not personal),
     purchase records (legal and accounting), and moderation records (security
     and fraud prevention).
@@ -180,11 +182,12 @@ Multiplayer, Medieval.
 
 ## Account deletion
 
-Built (`services/accountDeletion.ts`, migration `20261205100000`): the password,
-the character's name typed out, a tick, and a last confirmation; then at once
-the account is renamed `Departed-<id>`, its email, password, avatar, logins,
-device and behavior logs, friends, ignores, notes, past names, and inbox are
-removed, and it can never be signed into again. Game records stay. The public
+Built (`services/accountDeletion.ts`, migrations `20261205100000` and
+`20261205110000`): the password, the character's name typed out, a tick, and a
+last confirmation. The account is locked at once and an email confirms it; 30
+days later its email, password, avatar, logins, device and behavior logs,
+friends, ignores, notes, past names, and inbox are removed and it is renamed
+`Departed-<id>`. Staff can restore it before then. Game records stay. The public
 page is `/delete-account`.
 
 ## Later

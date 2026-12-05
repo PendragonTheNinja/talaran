@@ -39,7 +39,7 @@ interface SessionRow {
     guest_expires_at: Date | null;
     /** An admin or a moderator: let in while staff-only mode is on. */
     is_staff: boolean;
-    /** Deleted by its owner (services/accountDeletion.ts): never let in again. */
+    /** Deleted, or waiting to be (services/accountDeletion.ts): not let in. */
     deleted: boolean;
 }
 
@@ -50,7 +50,7 @@ async function loadSessionRow(playerId: number): Promise<SessionRow | null> {
     if (hit && Date.now() - hit.at < SESSION_CACHE_MS) return hit.row;
 
     const row = await db('players')
-        .select('token_version', 'is_banned', 'banned_until', 'is_guest', 'guest_expires_at', 'is_admin', 'is_mod', 'deleted_at')
+        .select('token_version', 'is_banned', 'banned_until', 'is_guest', 'guest_expires_at', 'is_admin', 'is_mod', 'deleted_at', 'delete_after')
         .where({ id: playerId })
         .first();
     const value: SessionRow | null = row
@@ -61,7 +61,7 @@ async function loadSessionRow(playerId: number): Promise<SessionRow | null> {
             is_guest: !!row.is_guest,
             guest_expires_at: row.guest_expires_at ? new Date(row.guest_expires_at) : null,
             is_staff: !!row.is_admin || !!row.is_mod,
-            deleted: !!row.deleted_at,
+            deleted: !!row.deleted_at || !!row.delete_after,
         }
         : null;
     cache.set(playerId, { row: value, at: Date.now() });

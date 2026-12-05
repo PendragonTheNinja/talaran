@@ -16,6 +16,7 @@ import { onlinePlayers, pushToAll, pushToPlayer, announcePlayersHere } from '../
 import { endSessions, forgetSession } from '../lib/sessions';
 import { maskEmail } from '../lib/email';
 import { clearAvatar } from '../services/avatars';
+import { restoreAccount } from '../services/accountDeletion';
 import { hasPermission, STAFF_PERMISSIONS } from '../lib/staffPermissions';
 
 const router = Router();
@@ -156,6 +157,8 @@ router.get('/players/:id', requireAuth, async (req: AuthRequest, res: Response) 
                 'players.last_login',
                 'players.avatar_url',
                 'players.avatar_blocked',
+                'players.delete_after',
+                'players.deleted_at',
                 'locations.name as location_name',
             )
             .first();
@@ -765,6 +768,36 @@ router.post('/unban', requireAuth, async (req: AuthRequest, res: Response) => {
         logger.info(`${staff.username} unbanned ${targetId} (${type})`);
         res.json({ success: true });
     } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Restore an account waiting to be deleted (services/accountDeletion.ts), for
+// a player who wrote in from the account's own email address. Same permission
+// as lifting a ban.
+router.post('/restore-account', requireAuth, async (req: AuthRequest, res: Response) => {
+    const staffId = req.player!.playerId;
+    const targetId = Math.floor(Number(req.body?.targetId));
+    try {
+        const staff = await db('players').where({ id: staffId }).first('id', 'username', 'is_admin');
+        if (!staff?.is_admin && !await hasPermission(staffId, 'can_ban')) {
+            res.status(403).json({ error: 'No permission.' });
+            return;
+        }
+        if (!Number.isFinite(targetId) || targetId <= 0) {
+            res.status(400).json({ error: 'Bad request.' });
+            return;
+        }
+        const result = await restoreAccount(targetId);
+        if (!result.ok) {
+            res.status(failureStatus(result.error)).json({ error: result.error });
+            return;
+        }
+        await logStaffAction(staffId, targetId, 'restore_account', {});
+        logger.info(`${staff.username} restored account ${targetId} from deletion`);
+        res.json({ success: true });
+    } catch (err) {
+        logger.error(`restore-account error: ${err}`);
         res.status(500).json({ error: 'Server error' });
     }
 });

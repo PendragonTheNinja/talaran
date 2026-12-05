@@ -35,6 +35,9 @@ interface PlayerInfo {
     forum_banned_until: string | null
     banned_until: string | null
     ban_reason: string | null
+    /** Asked to be deleted; locked until then, and staff may restore it (services/accountDeletion.ts). */
+    delete_after?: string | null
+    deleted_at?: string | null
     strike_count: number
     created_at: string
     last_login: string
@@ -318,6 +321,20 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
             await loadPlayer(selectedPlayer.id)
         } catch (err: any) {
             setError(err.message)
+        }
+    }
+
+    const handleRestoreAccount = async () => {
+        if (!selectedPlayer) return
+        try {
+            await apiFetch('/api/admin/restore-account', {
+                method: 'POST',
+                body: JSON.stringify({ targetId: selectedPlayer.id }),
+            })
+            setSuccess('Account restored. They can sign in again as before.')
+            await loadPlayer(selectedPlayer.id)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'That did not work.')
         }
     }
 
@@ -650,6 +667,27 @@ export default function AdminPanel({ onClose, closing, isAdmin, isMod }: AdminPa
                             </div>
 
                             <div className="admin-divider" />
+
+                            {/* Deletion: waiting (restorable) or done (services/accountDeletion.ts). */}
+                            {selectedPlayer.deleted_at ? (
+                                <div className="admin-section">
+                                    <p className="admin-section-title">🗑 Deleted Account</p>
+                                    <p className="muted-text" style={{ fontSize: '14px' }}>
+                                        Deleted by its owner on {formatDate(selectedPlayer.deleted_at)}. Its personal data is gone; it cannot be restored.
+                                    </p>
+                                </div>
+                            ) : selectedPlayer.delete_after ? (
+                                <div className="admin-section">
+                                    <p className="admin-section-title">🗑 Waiting to Be Deleted</p>
+                                    <p className="muted-text" style={{ fontSize: '14px', marginBottom: '8px' }}>
+                                        Its owner asked to delete it. It is locked, and its personal data goes on {formatDate(selectedPlayer.delete_after)}.
+                                        Restore it only for a request from the account's own email address{selectedPlayer.email ? ` (${selectedPlayer.email})` : ''}.
+                                    </p>
+                                    <button className="btn btn-gold" style={{ fontSize: '12px' }} onClick={handleRestoreAccount}>
+                                        Restore Account
+                                    </button>
+                                </div>
+                            ) : null}
 
                             {/* Active restrictions */}
                             {(isBanned || selectedPlayer.is_chat_muted || selectedPlayer.is_forum_banned) && (

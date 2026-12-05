@@ -124,6 +124,31 @@ export function emailChangedEmail(username: string, newEmail: string): { subject
 }
 
 /**
+ * Sent when a player asks to delete their account (services/accountDeletion.ts).
+ * It is the record of the request, and the address a change of mind comes from.
+ */
+export function accountDeletionEmail(username: string, deleteOn: string): { subject: string; html: string; text: string } {
+    const subject = 'Your Talaran account will be deleted';
+    const text =
+        `Hello ${username},\n\n` +
+        `You asked to delete your Talaran account. It is locked now, and on ${deleteOn} ` +
+        `your email address, password, and everything else that says who you are will be removed for good.\n\n` +
+        `Changed your mind? Write to support@talaran.net from this address before then and we will restore it as it was.\n\n` +
+        `If you did not ask for this, write to us at once.\n\n` +
+        `Talaran`;
+    const html = `
+    <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 520px; margin: 0 auto; color: #2a2118;">
+      <h1 style="color: #8a6a28; font-size: 24px;">Talaran</h1>
+      <p>Hello ${escapeHtml(username)},</p>
+      <p>You asked to delete your Talaran account. It is locked now, and on <strong>${escapeHtml(deleteOn)}</strong> your email address, password, and everything else that says who you are will be removed for good.</p>
+      <p>Changed your mind? Write to <a href="mailto:support@talaran.net" style="color: #8a6a28;">support@talaran.net</a> from this address before then and we will restore it as it was.</p>
+      <p>If you did not ask for this, write to us at once.</p>
+      <p style="font-size: 13px; color: #6f5d40;">Talaran</p>
+    </div>`;
+    return { subject, html, text };
+}
+
+/**
  * The link that proves an inbox (services/emailVerification.ts). Plain words,
  * no em dashes: players read this.
  */

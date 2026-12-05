@@ -185,8 +185,10 @@ export function DeleteAccountPage() {
         <LegalShell title="Deleting Your Account">
             {done && (
                 <p className="legal-done">
-                    <strong>Your account has been deleted.</strong> You have been signed out everywhere.
-                    Thank you for the time you spent in Talaran.
+                    <strong>Your account is locked and will be deleted in 30 days.</strong> You have been
+                    signed out everywhere, and an email confirming it is on its way. Changed your mind? Write
+                    to support@talaran.net from your account's email address before then. Thank you for the
+                    time you spent in Talaran.
                 </p>
             )}
 
@@ -194,8 +196,14 @@ export function DeleteAccountPage() {
             <p>
                 Sign in, open <strong>Settings</strong>, then the <strong>Account</strong> tab, and choose{' '}
                 <strong>Delete my account</strong>. You will be asked for your password, to type your
-                character's name, and to confirm twice. It happens at once, on the website and in the
-                Android app alike.
+                character's name, and to confirm twice. It works the same on the website and in the
+                Android app.
+            </p>
+            <p>
+                Your account is locked at once: you are signed out everywhere and cannot sign in again.
+                It is deleted <strong>30 days</strong> later. Until then, if you change your mind, write to
+                support@talaran.net from the email address on the account and it will be restored as it
+                was. After 30 days it cannot be undone.
             </p>
             <p>
                 If you cannot sign in, email <strong>support@talaran.net</strong> from the address on your
@@ -206,8 +214,8 @@ export function DeleteAccountPage() {
             <p>
                 Your email address, password, and avatar; your friends and ignore lists; the record of the
                 devices and internet addresses you played from; your behavior and anti-cheat logs; your
-                inbox, journal notes, and past names; and your notification subscriptions. You are signed
-                out everywhere and the account can never be signed in to again.
+                inbox, journal notes, and past names; and your notification subscriptions. They are
+                removed when the 30 days are up.
             </p>
 
             <h2>What is kept</h2>

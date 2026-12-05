@@ -14,7 +14,7 @@ import { DEATH_PILE_PRIVATE_MINUTES } from '../services/groundItems';
 import { COMBAT_BOT_CHECK_MINUTES, DEFAULT_COMBAT_BOT_CHECK_MINUTES, botCheckProgress } from '../services/botCheck';
 import express from 'express';
 import { avatarLimit, authLimit } from '../middleware/rateLimit';
-import { deleteOwnAccount } from '../services/accountDeletion';
+import { requestAccountDeletion } from '../services/accountDeletion';
 import { AVATAR_MAX_UPLOAD_BYTES, clearAvatar, setAvatar } from '../services/avatars';
 import { failureStatus } from '../lib/serviceResult';
 import { premiumThemeIds, DEFAULT_THEME } from '../services/store';
@@ -155,10 +155,11 @@ router.post('/logout-others', requireAuth, async (req: AuthRequest, res: Respons
 // mailbox, and a notice goes to the old address, which is the only place a
 // hijacked owner would hear about it once resets start going elsewhere.
 // Delete my account (services/accountDeletion.ts): the password, the
-// character's name typed out, and a tick. Immediate and for good. Behind the
-// login limiter, since it checks a password.
+// character's name typed out, and a tick. Locks the account at once; the
+// personal data goes after DELETION_GRACE_DAYS unless staff restore it. Behind
+// the login limiter, since it checks a password.
 router.post('/delete-account', authLimit, requireAuth, async (req: AuthRequest, res: Response) => {
-    const result = await deleteOwnAccount(req.player!.playerId, {
+    const result = await requestAccountDeletion(req.player!.playerId, {
         password: req.body?.password,
         confirmName: req.body?.confirmName,
         understood: req.body?.understood,
@@ -167,7 +168,7 @@ router.post('/delete-account', authLimit, requireAuth, async (req: AuthRequest, 
         res.status(failureStatus(result.error)).json({ error: result.error });
         return;
     }
-    res.json({ success: true });
+    res.json({ success: true, deleteAfter: result.deleteAfter });
 });
 
 router.post('/email', requireAuth, async (req: AuthRequest, res: Response) => {
