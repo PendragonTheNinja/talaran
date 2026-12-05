@@ -664,6 +664,36 @@ body {
     radial-gradient(ellipse at center, var(--color-bg-mid) 0%, var(--color-bg-deepest) 100%);
 }
 
+/* Holly red (Nathan, 2026-12-05: the theme was green and gold, and read as a
+   forest more than as Yuletide). Red goes where a ribbon would: the top bar is
+   a band of red velvet with a gilt edge, each panel is bound in red with a
+   fine gilt line inside it, headings are trimmed in red, and a hearth's ember
+   glows low in the scene beside the candlelight. The pine stays the ground. */
+:root[data-theme='yuletide'] .top-nav {
+  background: linear-gradient(180deg, #6a1119 0%, #4a0b12 100%);
+  border-bottom: 2px solid var(--color-gold);
+  box-shadow: 0 2px 12px rgba(30, 2, 6, 0.8);
+}
+
+:root[data-theme='yuletide'] .game-root .panel {
+  border-color: #7a1a22;
+  box-shadow: inset 0 0 0 1px rgba(212, 166, 64, 0.28), var(--shadow-md);
+}
+
+:root[data-theme='yuletide'] .panel-title,
+:root[data-theme='yuletide'] .location-panel .panel-title {
+  border-bottom-color: #8a1a24;
+}
+
+:root[data-theme='yuletide'] .game-scene {
+  background:
+    radial-gradient(ellipse at 50% 115%, rgba(212, 166, 64, 0.12), transparent 60%),
+    radial-gradient(ellipse at 15% 110%, rgba(184, 38, 47, 0.14), transparent 45%),
+    radial-gradient(ellipse at 85% 110%, rgba(184, 38, 47, 0.1), transparent 45%),
+    radial-gradient(ellipse at 50% -20%, rgba(220, 235, 245, 0.06), transparent 55%),
+    radial-gradient(ellipse at center, var(--color-bg-mid) 0%, var(--color-bg-deepest) 100%);
+}
+
 /* A custom palette on a light page (lib/palette.ts sets data-tone) gets the
    light theme's chat inks too, or its chat is neon on paper. */
 :root[data-tone='light'] {
