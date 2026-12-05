@@ -127,6 +127,12 @@
   --scene-foot: 24px;
 }
 
+/* A player who keeps the buttons in the corners (lib/sceneButtons.ts): they
+   stand there as they always did, so the words keep clear of their height. */
+.game-scene.scene-buttons-corners {
+  --scene-foot: 64px;
+}
+
 /* The place's own words and tables, at rest, keep clear of the handle. */
 .scene-idle {
   top: calc(50% - var(--scene-foot) / 2);

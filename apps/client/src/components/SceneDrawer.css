@@ -48,14 +48,6 @@
     transform: translateY(-2px) rotate(225deg);
 }
 
-/* The bell's state while the drawer is shut: amber once, green every time. */
-.scene-drawer-bell {
-    width: 13px;
-    height: 13px;
-}
-.scene-drawer-bell.bell-once { filter: drop-shadow(0 0 2px #d9a520) drop-shadow(0 0 1px #d9a520); }
-.scene-drawer-bell.bell-always { filter: drop-shadow(0 0 2px #4caf50) drop-shadow(0 0 1px #4caf50); }
-
 .scene-drawer-tray {
     position: relative;
     display: flex;

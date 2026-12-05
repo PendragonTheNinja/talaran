@@ -26,6 +26,7 @@ import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../li
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
 import { mapPinsOn, setMapPins } from '../lib/mapPins'
 import { PACK_ROWS_MAX, PACK_ROWS_MIN, packRows, setPackRows } from '../lib/packRows'
+import { sceneButtonsMode, setSceneButtonsMode, type SceneButtonsMode } from '../lib/sceneButtons'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
 import ErrorLine from './ErrorLine'
 
@@ -90,6 +91,8 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
     const [mapPins, setMapPinsState] = useState(mapPinsOn)
     // Rows of the pack shown at once: this device only (lib/packRows.ts).
     const [rows, setRowsState] = useState(packRows)
+    // The scene's log, bell, and bot check: drawer or corners, this device only (lib/sceneButtons.ts).
+    const [sceneButtons, setSceneButtonsState] = useState<SceneButtonsMode>(sceneButtonsMode)
     // Which channel chat opens on: this device only (lib/chatChannel.ts).
     const [chatStart, setChatStartState] = useState<ChatStartId>(chatStartChoice)
     const chooseChatSize = (id: ChatSizeId) => { setChatSize(id); setChatSizeState(id) }
@@ -623,6 +626,28 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
                                 </div>
                             </div>
                         )}
+
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Log, Bell, and Bot Check</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>
+                                    Keep them in a drawer at the bottom of the scene, opened by pointing at its handle or tapping it, or in the scene's corners, always to hand. Saved on this device only.
+                                </span>
+                                <div className="settings-size-row" role="radiogroup" aria-label="Log, bell, and bot check">
+                                    {([['drawer', 'In a drawer'], ['corners', 'In the corners']] as const).map(([mode, label]) => (
+                                        <button
+                                            key={mode}
+                                            role="radio"
+                                            aria-checked={sceneButtons === mode}
+                                            className={`settings-size-btn ${sceneButtons === mode ? 'active' : ''}`}
+                                            onClick={() => { setSceneButtonsMode(mode); setSceneButtonsState(mode) }}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
 
                         <div className="settings-toggle-row">
                             <div className="settings-toggle-info">

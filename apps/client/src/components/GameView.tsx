@@ -10,6 +10,7 @@ import { getSocket, setBotCheckShown, isIdleSignedOut, resumeFromIdle, IDLE_SIGN
 import './GameView.css'
 import LogPanel, { LogPanelButton } from './LogPanel'
 import SceneDrawer from './SceneDrawer'
+import { SCENE_BUTTONS_EVENT, sceneButtonsMode, type SceneButtonsMode } from '../lib/sceneButtons'
 import './TravelLog.css'
 import { scenePicturesOn, scenePictureSrc, SCENE_PICTURES_EVENT } from '../lib/scenePictures'
 import BotCheckFab from './BotCheckFab'
@@ -282,6 +283,13 @@ export default function GameView({
   // What is being opened (server container_types.key), for the scene's wording.
   const [openingKind, setOpeningKind] = useState<string | null>(null)
   const [lastResult, setLastResult] = useState<LastResult | null>(null)
+  // The log, bell, and bot check: in the drawer, or in the corners (Settings > Game Options; lib/sceneButtons.ts).
+  const [sceneButtons, setSceneButtons] = useState<SceneButtonsMode>(sceneButtonsMode)
+  useEffect(() => {
+    const onMode = (e: Event) => setSceneButtons((e as CustomEvent<SceneButtonsMode>).detail)
+    window.addEventListener(SCENE_BUTTONS_EVENT, onMode)
+    return () => window.removeEventListener(SCENE_BUTTONS_EVENT, onMode)
+  }, [])
   // What worn jewelry did on the last card (services/jewelry.ts): shown under it.
   const [jewelryLines, setJewelryLines] = useState<string[]>([])
   const [toolLines, setToolLines] = useState<string[]>([])
@@ -2492,7 +2500,7 @@ export default function GameView({
     <div className={`game-view panel ${sceneShown ? 'has-picture' : ''}`}
       style={sceneShown ? { background: `var(--scene-wash), url("${sceneShown}") center / cover no-repeat` } : undefined}>
       <div className="game-view-main">
-        <div className="game-scene">
+        <div className={`game-scene scene-buttons-${sceneButtons}`}>
 
           {!currentAction && (
             <div className="scene-idle">
@@ -2697,15 +2705,23 @@ export default function GameView({
             travelRefreshKey={travelLogKey}
             lootRefreshKey={actionsCompleted + journeysEnded}
             forceTravelTab={travelFindKey}
-            iconless
+            iconless={sceneButtons === 'drawer'}
           />
 
-          {/* The log, bot check, and bell, in a drawer at the scene's foot (SceneDrawer.tsx). */}
-          <SceneDrawer>
-            {!travelLogOpen && <LogPanelButton onOpen={() => setTravelLogOpen(true)} />}
-            {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
-            <BellButton />
-          </SceneDrawer>
+          {/* The log, bell, and bot check: in a drawer at the scene's foot
+              (SceneDrawer.tsx), the bell in the middle, or in the corners. */}
+          {sceneButtons === 'drawer' ? (
+            <SceneDrawer>
+              {!travelLogOpen && <LogPanelButton onOpen={() => setTravelLogOpen(true)} />}
+              <BellButton />
+              {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
+            </SceneDrawer>
+          ) : (
+            <>
+              {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
+              <BellButton />
+            </>
+          )}
           <CrierNotice />
           <ChronicleNotice />
           {/* Last: it waits behind the Crier's and Wenna's cards, which share its place. */}
