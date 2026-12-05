@@ -1,7 +1,8 @@
 // Draws public/images/og-image.png, the picture a shared link shows (Open Graph,
 // index.html). 1200x630. Run from apps/client: node scripts/og-image.mjs [out.png]
-// Uses the game's own fonts, maps, and skill icons, so a new island or skill
-// is a line here and a rerun, never a hand-made image.
+// A tilted wall of the game's own item icons with the name over a dark middle
+// (Nathan chose it for 1.0, 2026-12-05). The icons are drawn from a fixed seed,
+// so a rerun gives the same wall until items are added; change SEED for another.
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -14,45 +15,49 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public')
 const url = (p) => 'file://' + path.join(root, p)
 
-const KICKER = 'Taiar &amp; Antura · Version 1.0'
-const TAGLINE = 'A medieval skilling game that runs in a browser tab.'
-const SUBLINE = 'Sixteen skills. Two islands. No download.'
-const SKILLS = [
-    'Woodcutting', 'Mining', 'Fishing', 'Foraging', 'Hunting', 'Farming', 'Husbandry', 'Wayfaring',
-    'Carpentry', 'Smithing', 'Crafting', 'Cooking', 'Talar', 'Melee', 'Defense', 'Constitution',
-]
+const KICKER = 'Version 1.0 · Taiar &amp; Antura'
+const LINE = 'Hundreds of things to gather, make, trade, and keep.'
+const FOOT = 'Sixteen skills · No download · talaran.net'
+const SEED = 7
+
+// The wall is wider and taller than the picture, so the tilt leaves no bare corner.
+const COLS = 23
+const ROWS = 13
+const TILE = 62
+const GAP = 4
+
+const items = fs.readdirSync(path.join(root, 'images', 'items')).filter((f) => f.endsWith('.png')).sort()
+let seed = SEED
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+const wall = [...items]
+for (let i = wall.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [wall[i], wall[j]] = [wall[j], wall[i]]
+}
+while (wall.length < COLS * ROWS) wall.push(...wall)
+const wallW = COLS * TILE + (COLS - 1) * GAP
+const wallH = ROWS * TILE + (ROWS - 1) * GAP
 
 const html = `<!doctype html><html><head><style>
 @font-face { font-family: Dumbledor; src: url('${url('fonts/dum1.ttf')}'); }
 @font-face { font-family: Garamond; src: url('${url('fonts/EBGaramond-Regular.ttf')}'); }
 * { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; background: #0d0b08; overflow: hidden; position: relative; }
-.map { position: absolute; border-radius: 50%; }
-.taiar { width: 540px; height: 540px; left: 710px; top: -50px; z-index: 2;
-  background: url('${url('images/maps/Taiar_Island.jpg')}') center/cover;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 42%, transparent 66%); }
-.antura { width: 420px; height: 420px; left: 600px; top: 250px; z-index: 1;
-  background: url('${url('images/maps/Antura.jpg')}') center/cover;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 40%, transparent 64%); }
-.shade { position: absolute; inset: 0;
-  z-index: 3; background: linear-gradient(90deg, #0d0b08 0%, #0d0b08 44%, rgba(13,11,8,.7) 51%, rgba(13,11,8,0) 60%); }
-.text, .skills, .site { z-index: 4; }
-.text { position: absolute; left: 76px; top: 92px; width: 640px; }
-.kicker { font-family: Dumbledor; color: #b8964f; font-size: 17px; letter-spacing: .1em; text-transform: uppercase;
-  padding-bottom: 14px; border-bottom: 1px solid #4a3b20; width: 430px; }
-h1 { font-family: Dumbledor; font-weight: normal; color: #e8b547; font-size: 104px; line-height: 1; margin-top: 34px;
-  text-shadow: 0 0 30px rgba(232,181,71,.18); }
-.tag { font-family: Dumbledor; color: #efe3c4; font-size: 25px; margin-top: 26px; }
-.sub { font-family: Garamond; color: #d8c69c; font-size: 27px; margin-top: 16px; }
-.skills { position: absolute; left: 76px; top: 446px; display: grid; grid-template-columns: repeat(8, 50px); gap: 8px 10px; }
-.skills img { width: 50px; height: 50px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
-.site { position: absolute; left: 76px; bottom: 26px; font-family: Garamond; color: #b8964f; font-size: 20px; }
+body { width: 1200px; height: 630px; background: #0c0a08; overflow: hidden; position: relative; }
+.wall { position: absolute; left: ${600 - wallW / 2}px; top: ${315 - wallH / 2}px; display: grid;
+  grid-template-columns: repeat(${COLS}, ${TILE}px); gap: ${GAP}px; transform: rotate(-4deg); }
+.wall img { width: ${TILE}px; height: ${TILE}px; border-radius: 4px; background: #1a1510; opacity: .9; }
+.veil { position: absolute; inset: 0; background: radial-gradient(ellipse 52% 58% at center,
+  rgba(12,10,8,.96) 55%, rgba(12,10,8,.55) 80%, rgba(12,10,8,.35) 100%); }
+.text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.kicker { font-family: Dumbledor; color: #c4a25a; font-size: 21px; letter-spacing: .18em; text-transform: uppercase; }
+h1 { font-family: Dumbledor; font-weight: normal; color: #e8b547; font-size: 140px; line-height: 1; margin: 14px 0 10px;
+  text-shadow: 0 0 34px rgba(232,181,71,.28); }
+.line { font-family: Garamond; color: #ecdcb8; font-size: 33px; }
+.foot { font-family: Dumbledor; color: #c4a25a; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; margin-top: 24px; }
 </style></head><body>
-<div class="map taiar"></div><div class="map antura"></div><div class="shade"></div>
-<div class="text"><div class="kicker">${KICKER}</div><h1>Talaran</h1>
-<div class="tag">${TAGLINE}</div><div class="sub">${SUBLINE}</div></div>
-<div class="skills">${SKILLS.map((s) => `<img src="${url(`images/skills/${s}Skill.png`)}">`).join('')}</div>
-<div class="site">talaran.net</div>
+<div class="wall">${wall.slice(0, COLS * ROWS).map((f) => `<img src="${url('images/items/' + f)}">`).join('')}</div>
+<div class="veil"></div>
+<div class="text"><div class="kicker">${KICKER}</div><h1>Talaran</h1><div class="line">${LINE}</div><div class="foot">${FOOT}</div></div>
 </body></html>`
 
 const out = process.argv[2] || path.join(root, 'images', 'og-image.png')

@@ -67,7 +67,7 @@
 ## 🧰 Smaller Things
 
 - [UI] **Scriptorium has more depth.** The panels now lie as cream sheets on a warm vellum desk, the scene is lit in the middle like an open page, and the fainter inks are a step darker and easier to read.
-- [UI] **A new picture for shared links.** A link to talaran.net now shows both islands and all sixteen skills.
+- [UI] **A new picture for shared links.** A link to talaran.net now shows a wall of the game's own goods.
 - [UI] **Yuletide wears holly red.** The top bar is red velvet edged in gold, panels are bound in red ribbon with a gilt line inside, headings are trimmed in red, and an ember glows low in the scene beside the candlelight.
 - [UI] **A tidier top bar.** Log Out has moved into the Settings window, beside its close button, so the bar stays one row on most screens. Counts on the buttons are no longer cut off at the top, and the Events count is a gold ring, since nothing there is waiting on you.
 - [UI] **Choose how tall your pack is.** Settings > Game Options > Pack Rows shows 3 to 10 rows at once on this device. Fewer leave more room below it; more show more without scrolling.
