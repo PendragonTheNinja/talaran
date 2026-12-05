@@ -34,7 +34,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # The runner image has the Android SDK (ANDROID_HOME) with its licenses
+      # accepted; Gradle fetches any platform it lacks. android-actions/setup-android
+      # failed here asking for the removed 'tools' package (2026-12-05).
 
       - name: Upload key
         env:
