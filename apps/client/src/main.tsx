@@ -12,7 +12,9 @@ import { watchPopupExits } from './lib/popupMotion'
 import ErrorBoundary from './components/ErrorBoundary'
 import { watchWindowErrors } from './lib/clientErrors'
 import ConfirmHost from './components/ConfirmHost'
+import { markAppShell } from './lib/appShell'
 
+markAppShell()
 initTheme()
 initChatSize()
 watchPopupExits()

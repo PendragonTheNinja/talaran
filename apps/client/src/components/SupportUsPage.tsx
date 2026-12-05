@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import './SupportUsPage.css'
 import SiteMasthead from './SiteMasthead'
+import { inAndroidApp } from '../lib/appShell'
 
 // Public /store page: explains the cosmetic store to logged-out visitors and
 // to payment/domain reviewers. Talaran is a game its operator owns and runs;
@@ -17,6 +18,24 @@ const TIERS = [
 ]
 
 export default function SupportUsPage() {
+    // Google Play: inside the app this page sells nothing and points nowhere (lib/appShell.ts).
+    if (inAndroidApp()) {
+        return (
+            <div className="supportus-page">
+                <SiteMasthead />
+                <div className="supportus-content">
+                    <h1>Talaran Store</h1>
+                    <p className="supportus-lede">
+                        Talers aren't sold in this app. Themes, frames, pets, and everything else you
+                        already own work here as they do everywhere.
+                    </p>
+                    <p className="supportus-cta">
+                        <Link to="/" className="btn btn-gold supportus-play">Play Talaran</Link>
+                    </p>
+                </div>
+            </div>
+        )
+    }
     return (
         <div className="supportus-page">
             <SiteMasthead />

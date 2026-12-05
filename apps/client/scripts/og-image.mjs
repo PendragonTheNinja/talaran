@@ -1,5 +1,8 @@
 // Draws public/images/og-image.png, the picture a shared link shows (Open Graph,
-// index.html). 1200x630. Run from apps/client: node scripts/og-image.mjs [out.png]
+// index.html). 1200x630. Run from apps/client: node scripts/og-image.mjs [out.png] [width height]
+// Another size keeps the 1200-wide layout and scales it (Google Play's feature
+// graphic: OG_FOOT='Sixteen skills · Two islands · talaran.net' node scripts/og-image.mjs
+// ../android/store/feature-graphic.png 1024 500).
 // A tilted wall of the game's own item icons with the name over a dark middle
 // (Nathan chose it for 1.0, 2026-12-05). The icons are drawn from a fixed seed,
 // so a rerun gives the same wall until items are added; change SEED for another.
@@ -17,7 +20,8 @@ const url = (p) => 'file://' + path.join(root, p)
 
 const KICKER = 'Version 1.0 · Taiar &amp; Antura'
 const LINE = 'Hundreds of things to gather, make, trade, and keep.'
-const FOOT = 'Sixteen skills · No download · talaran.net'
+// OG_FOOT replaces the last line (Play's graphic must not say "No download").
+const FOOT = process.env.OG_FOOT || 'Sixteen skills · No download · talaran.net'
 const SEED = 7
 
 // The wall is wider and taller than the picture, so the tilt leaves no bare corner.
@@ -38,12 +42,16 @@ while (wall.length < COLS * ROWS) wall.push(...wall)
 const wallW = COLS * TILE + (COLS - 1) * GAP
 const wallH = ROWS * TILE + (ROWS - 1) * GAP
 
+const OUT_W = Number(process.argv[3]) || 1200
+const OUT_H = Number(process.argv[4]) || 630
+const PAGE_H = Math.round(1200 * OUT_H / OUT_W)
+
 const html = `<!doctype html><html><head><style>
 @font-face { font-family: Dumbledor; src: url('${url('fonts/dum1.ttf')}'); }
 @font-face { font-family: Garamond; src: url('${url('fonts/EBGaramond-Regular.ttf')}'); }
 * { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; background: #0c0a08; overflow: hidden; position: relative; }
-.wall { position: absolute; left: ${600 - wallW / 2}px; top: ${315 - wallH / 2}px; display: grid;
+body { width: 1200px; height: ${PAGE_H}px; background: #0c0a08; overflow: hidden; position: relative; }
+.wall { position: absolute; left: ${600 - wallW / 2}px; top: ${PAGE_H / 2 - wallH / 2}px; display: grid;
   grid-template-columns: repeat(${COLS}, ${TILE}px); gap: ${GAP}px; transform: rotate(-4deg); }
 .wall img { width: ${TILE}px; height: ${TILE}px; border-radius: 4px; background: #1a1510; opacity: .9; }
 .veil { position: absolute; inset: 0; background: radial-gradient(ellipse 52% 58% at center,
@@ -62,7 +70,7 @@ h1 { font-family: Dumbledor; font-weight: normal; color: #e8b547; font-size: 140
 
 const out = process.argv[2] || path.join(root, 'images', 'og-image.png')
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+const page = await browser.newPage({ viewport: { width: 1200, height: PAGE_H }, deviceScaleFactor: OUT_W / 1200 })
 // Loaded from a file, not setContent: about:blank may not read file:// pictures.
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'og-')), 'og.html')
 fs.writeFileSync(tmp, html)

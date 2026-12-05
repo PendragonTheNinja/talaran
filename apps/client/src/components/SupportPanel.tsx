@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { apiFetch } from '../lib/api'
 import { openTalerCheckout, paddleConfigured } from '../lib/paddle'
+import { inAndroidApp } from '../lib/appShell'
 import DockableWindow from './DockableWindow'
 import { useDockableWindow } from '../lib/useDockableWindow'
 import { useIsMobile } from '../lib/useIsMobile'
@@ -234,7 +235,7 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
     }
 
     const buy = async (tier: Tier) => {
-        if (!tier.paddlePriceId) return
+        if (!tier.paddlePriceId || inAndroidApp()) return
         // Stopped here rather than at the server. Paddle needs an email to bill,
         // so a guest reaching checkout gets its generic "something went wrong",
         // which reads as the store being broken rather than as a restriction.
@@ -322,7 +323,10 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                             also helps keep the servers lit and the world growing.
                         </p>
 
-                        {!paddleConfigured() ? (
+                        {/* Google Play: no Talers sold in the app, and nothing says where they are (lib/appShell.ts). */}
+                        {inAndroidApp() ? (
+                            <p className="muted-text">Talers aren't sold in this app. Everything you already own works here.</p>
+                        ) : !paddleConfigured() ? (
                             <p className="muted-text">Purchases aren't available just yet. Check back soon.</p>
                         ) : (
                             <div className="support-tiers">
@@ -361,12 +365,12 @@ export default function SupportPanel({ playerId, onClose, closing, isGuest, init
                             </div>
                         )}
 
-                        <p className="support-legal muted-text">
+                        {!inAndroidApp() && <p className="support-legal muted-text">
                             Payments are securely processed by Paddle, our merchant of record, so your statement
                             will show Paddle. Talers have no real-world value, are non-transferable, and are
                             non-refundable once spent. See our <a href="/terms">Terms</a>,{' '}
                             <a href="/refunds">Refund Policy</a>, and <a href="/privacy">Privacy Policy</a>.
-                        </p>
+                        </p>}
                     </>
                 )}
 

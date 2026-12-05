@@ -1,0 +1,76 @@
+# Builds the Google Play app (apps/android, a Trusted Web Activity around
+# talaran.net). The app holds no game code: the game itself ships with the
+# site, so this only needs running when the app's own shell changes (its
+# version, icons, colors) or for a new upload to Play.
+#
+# Signed with the upload key when the repository has these secrets
+# (apps/android/README.md says how to make them):
+#   ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_STORE_PASSWORD,
+#   ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD
+# Without them the release build is unsigned (Play refuses it) and only the
+# debug APK, which installs on any phone for a look, is of use.
+name: Android app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/android/**'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/android
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No upload key in the repository's secrets: the release bundle is unsigned and Play will refuse it."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-key.jks"
+          {
+            echo "TALARAN_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload-key.jks"
+            echo "TALARAN_UPLOAD_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "TALARAN_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
+            echo "TALARAN_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease assembleDebug
+
+      - name: Upload key fingerprint
+        if: env.TALARAN_UPLOAD_KEYSTORE != ''
+        run: |
+          keytool -list -v -keystore "$TALARAN_UPLOAD_KEYSTORE" -storepass "$TALARAN_UPLOAD_STORE_PASSWORD" \
+            -alias "$TALARAN_UPLOAD_KEY_ALIAS" | grep -E 'SHA256:' | sed 's/^\s*/Upload key /'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: talaran-android
+          if-no-files-found: error
+          path: |
+            apps/android/app/build/outputs/bundle/release/*.aab
+            apps/android/app/build/outputs/apk/release/*.apk
+            apps/android/app/build/outputs/apk/debug/*.apk

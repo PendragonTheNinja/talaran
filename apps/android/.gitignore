@@ -1,0 +1,11 @@
+# Build output and local machine files
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+# The upload key is a secret: never commit it
+*.jks
+*.keystore
