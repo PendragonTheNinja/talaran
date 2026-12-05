@@ -1,12 +1,30 @@
 /* The scene's drawer (SceneDrawer.tsx): a handle at the bottom middle of the
    scene, and above it, when pulled, a tray with the log, bell, and bot check. */
 
+/* The box spans the inside of the scene's panel (.game-view), so the bell's
+   list can be measured against it; only the handle and tray take the pointer. */
 .scene-drawer {
     position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
+    inset: 0;
     z-index: 24;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* Stonehold pads the panel 10px inside its gold frame, whose line is drawn
+   in the bottom 3px of that padding: the drawer keeps to the scene's sides
+   and reaches down to sit on the line. */
+@media (min-width: 768px) {
+    :root[data-theme='stonehold'] .scene-drawer {
+        inset: 10px 10px 3px;
+    }
+}
+
+.scene-drawer-body {
+    pointer-events: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -49,7 +67,6 @@
 }
 
 .scene-drawer-tray {
-    position: relative;
     display: flex;
     align-items: flex-end;
     gap: 10px;
@@ -85,13 +102,16 @@
     bottom: auto;
 }
 
-/* The bell's list of what rings it opens above the tray, centred on it. */
+/* The bell's list of what rings it opens above the drawer, centred on it, and
+   is never taller than the room left above the drawer in the scene: it was cut
+   off at the top of a short scene (2026-12-05). Its box is the whole drawer
+   (.scene-drawer), since the tray and body place nothing. */
 .scene-drawer-tray .bell-events-popover {
-    bottom: calc(100% + 26px);
+    bottom: calc(var(--drawer-height, 96px) + 8px);
     right: auto;
     left: 50%;
     transform: translateX(-50%);
-    max-height: 60vh;
+    max-height: calc(100% - var(--drawer-height, 96px) - 16px);
 }
 
 @media (prefers-reduced-motion: reduce) {

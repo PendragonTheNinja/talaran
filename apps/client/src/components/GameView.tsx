@@ -2708,15 +2708,9 @@ export default function GameView({
             iconless={sceneButtons === 'drawer'}
           />
 
-          {/* The log, bell, and bot check: in a drawer at the scene's foot
-              (SceneDrawer.tsx), the bell in the middle, or in the corners. */}
-          {sceneButtons === 'drawer' ? (
-            <SceneDrawer>
-              {!travelLogOpen && <LogPanelButton onOpen={() => setTravelLogOpen(true)} />}
-              <BellButton />
-              {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
-            </SceneDrawer>
-          ) : (
+          {/* The log, bell, and bot check in the corners, when the player keeps
+              them there; otherwise in the drawer, below, outside the scene. */}
+          {sceneButtons === 'corners' && (
             <>
               {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
               <BellButton />
@@ -2729,6 +2723,17 @@ export default function GameView({
 
         </div>
       </div>
+
+      {/* The drawer hangs from the panel, not the scene, so its tray can run to
+          the frame's own edge (the scene stops at the panel's padding and
+          clips what passes it). SceneDrawer.tsx; the bell in the middle. */}
+      {sceneButtons === 'drawer' && (
+        <SceneDrawer>
+          {!travelLogOpen && <LogPanelButton onOpen={() => setTravelLogOpen(true)} />}
+          <BellButton />
+          {onForceBotCheck && <BotCheckFab onClick={onForceBotCheck} />}
+        </SceneDrawer>
+      )}
 
       {levelUpSkill && (
         <div className="levelup-popup">

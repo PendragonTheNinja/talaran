@@ -1,4 +1,6 @@
 .game-view {
+  /* The scene drawer (SceneDrawer.tsx) is placed against it. */
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
