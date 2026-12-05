@@ -82,8 +82,12 @@ The run log prints the upload key's SHA-256 fingerprint.
 
 Play Console > Test and release > App integrity > App signing shows two SHA-256
 fingerprints: the **app signing key** (Google's) and the **upload key** (yours).
-Both go in `apps/client/public/.well-known/assetlinks.json`, which is committed as
-`[]` until then:
+Both go in `apps/client/public/.well-known/assetlinks.json`. Until then it lists
+only the **test build's** key (`65:E5:DE:FD:…:71:07`, the debug key of the session
+that built `talaran-debug.apk` on 2026-12-05), so that APK shows no address bar.
+**Replace it with the two real fingerprints before launch:** a debug key's
+password is public, so leaving it listed would let anyone holding that file pass
+an app off as Talaran's. The finished file:
 
 ```json
 [{

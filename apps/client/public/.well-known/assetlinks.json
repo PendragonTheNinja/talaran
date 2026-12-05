@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "net.talaran.app",
+      "sha256_cert_fingerprints": [
+        "65:E5:DE:FD:05:20:29:F1:92:E6:88:65:1C:68:49:12:0E:E8:8C:41:14:61:63:FC:52:8E:EE:79:35:2B:71:07"
+      ]
+    }
+  }
+]
