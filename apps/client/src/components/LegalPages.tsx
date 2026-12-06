@@ -2,13 +2,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import './LegalPages.css'
 import SiteMasthead from './SiteMasthead'
 
-// Legal pages required for Paddle domain verification (docs/support-spec.md).
-// DRAFTS — review before going live, and replace the placeholders:
-//   Nathan Wheatley     — Nathan's legal name (Paddle prefers it for sole proprietors)
-//   support@talaran.net  — e.g. support@talaran.net
-// Not legal advice; have a professional review when the money gets real.
+// The legal pages (Paddle's domain check and Google Play's listing both read
+// them). Rewritten for 1.0 (2026-12-06): the privacy policy says what the game
+// collects today (anti-cheat, notifications, avatars, the Android app, the
+// 30-day deletion), and the Terms say the alpha was reset once at 1.0. Keep
+// them true when a feature changes what is collected or kept. Not legal advice:
+// have a professional read them when the money gets real.
 
-const EFFECTIVE_DATE = 'July 18, 2026'
+const EFFECTIVE_DATE = 'December 11, 2026'
 
 function LegalShell({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -33,8 +34,9 @@ export function TermsPage() {
     return (
         <LegalShell title="Terms of Service">
             <p>
-                Talaran ("the Game") is a browser game operated by Nathan Wheatley, doing business as
-                Talaran ("we", "us"). By creating an account or playing, you agree to these terms.
+                Talaran ("the Game") is an online game played in a web browser and in our Android app,
+                operated by Nathan Wheatley, doing business as Talaran ("we", "us"). By creating an
+                account or playing, you agree to these terms.
                 Questions: support@talaran.net.
             </p>
 
@@ -63,16 +65,19 @@ export function TermsPage() {
                 accounts or redeemable for cash; (c) are non-refundable once spent, except as
                 described in our <Link to="/refunds">Refund Policy</Link> or required by law; and
                 (d) may be revoked in cases of fraud, chargeback abuse, or violation of these terms.
-                Purchases are processed by Paddle, our merchant of record — Paddle's terms also
-                apply to the payment itself, and Paddle will appear on your statement.
+                Purchases are processed by Paddle, our merchant of record. Paddle's terms also apply
+                to the payment itself, and Paddle will appear on your statement. Talers are not sold
+                in the Android app; what you own works there as everywhere.
             </p>
 
             <h2>4. Changes to the Game</h2>
             <p>
                 Talaran is actively developed. Features, balance, and content will change over
-                time. We do not plan to reset characters or progress; gameplay data may be adjusted
-                where needed to correct errors, exploits, or rule breaking. Cosmetic purchases and
-                Taler balances will be preserved across any such changes wherever reasonably possible.
+                time. Characters made during the alpha were reset once, when version 1.0 opened on
+                December 11, 2026. We do not plan to reset characters or progress again; gameplay
+                data may be adjusted where needed to correct errors, exploits, or rule breaking.
+                Cosmetic purchases and Taler balances are kept across any such changes wherever
+                reasonably possible, and were kept through the 1.0 reset.
             </p>
 
             <h2>5. Disclaimers</h2>
@@ -111,7 +116,7 @@ export function RefundPage() {
             <h2>Spent Talers</h2>
             <p>
                 Talers that have been spent on cosmetic items are non-refundable, and the items
-                themselves are non-returnable — they are delivered instantly and permanently to
+                themselves are non-returnable: they are delivered instantly and permanently to
                 your account. Where local consumer law grants additional rights, those rights are
                 unaffected.
             </p>
@@ -131,43 +136,132 @@ export function PrivacyPage() {
     return (
         <LegalShell title="Privacy Policy">
             <p>
-                This policy describes what Talaran (Nathan Wheatley) collects and why. Short version:
-                we collect what the Game needs to run, and we don't sell your data. Contact:
-                support@talaran.net.
+                This policy says what Talaran collects when you play, why, who else handles it, how
+                long it is kept, and what you can do about it. Talaran is run by Nathan Wheatley,
+                doing business as Talaran. Questions or requests: support@talaran.net. The short
+                version: we collect what the Game needs to run and to stay fair, and we never sell
+                your data or use it for advertising.
             </p>
 
             <h2>What we collect</h2>
             <p>
-                <strong>Account data:</strong> username, email address, and a hashed password.{' '}
-                <strong>Gameplay data:</strong> your characters, progress, inventory, chat and forum
-                messages, and settings. <strong>Technical data:</strong> IP address and browser
-                information in server logs, used for security, abuse prevention, and bot detection.{' '}
-                <strong>Purchase data:</strong> if you buy Talers, our payment processor Paddle (as
-                merchant of record) collects your payment details — we never see your card number.
-                We receive and store the transaction reference, the tier purchased, and the buyer
-                country for accounting and fraud prevention.
+                <strong>Your account:</strong> your username, email address, and password (stored only
+                as a one-way hash, never as you typed it), whether your email is confirmed, and when
+                you joined and last signed in.
+            </p>
+            <p>
+                <strong>Your profile:</strong> a profile picture, if you upload one (we crop it, resize
+                it, and remove its hidden details such as camera and location data), and the choices
+                you make about how your profile looks and what it shows.
+            </p>
+            <p>
+                <strong>Your play:</strong> your character, skills, items, quests, gold, trades,
+                shop sales, and the other records the Game keeps of what you do, including your
+                place on the highscores.
+            </p>
+            <p>
+                <strong>What you write:</strong> chat (public channels and whispers), messages to other
+                players, forum and guild posts, answers to the Town Crier's polls, and your journal
+                notes, which only you can read. When the language filter changes a word in public chat,
+                we keep a record of what was typed, so staff can deal with repeated abuse.
+            </p>
+            <p>
+                <strong>Your connection and device:</strong> your IP address and the country it places
+                you in, your browser's description of itself, and a random code the Game stores in your
+                browser to tell your devices apart. We record when and from where you sign in and how
+                long you play. We use these to keep accounts secure, to stop one person running many
+                accounts, and to catch ban evasion.
+            </p>
+            <p>
+                <strong>How you play:</strong> the timing of your clicks and actions, summarized by the
+                hour, and unusual patterns the Game notices. We use these only to spot automated play
+                (bots), and staff review them before acting.
+            </p>
+            <p>
+                <strong>Crash reports:</strong> if part of the Game fails in your browser, the error and
+                where it happened are sent to us so we can fix it.
+            </p>
+            <p>
+                <strong>Notifications:</strong> if you turn on notifications, your browser or phone gives
+                us an address to send them to. Turning them off removes it.
+            </p>
+            <p>
+                <strong>Purchases:</strong> if you buy Talers, Paddle, our merchant of record, collects
+                your payment details. We never see your card number. We receive and keep the
+                transaction reference, what was bought, and the buyer's country, for accounting and to
+                prevent fraud.
+            </p>
+            <p>
+                <strong>When you contact us:</strong> what you send us by email, and our replies.
+            </p>
+
+            <h2>Stored in your browser</h2>
+            <p>
+                The Game keeps a small amount of data in your browser: your sign-in token, the device
+                code above, and your settings for that device (theme, chat size, sounds, map pins,
+                where you left your journal, and the like). We use no advertising or tracking cookies.
+            </p>
+
+            <h2>The Android app</h2>
+            <p>
+                The Android app opens the same Game in Chrome, so it collects nothing the website does
+                not. Android asks your permission before the app may show notifications.
             </p>
 
             <h2>How we use it</h2>
             <p>
-                To operate the Game, keep accounts secure, prevent cheating and abuse, credit
-                purchases, and communicate service information. We do not sell personal data or use
-                it for third-party advertising.
+                To run the Game and save your progress; to keep accounts secure; to keep play fair by
+                preventing cheating, bots, and abuse; to credit your purchases; to moderate chat and the
+                forum; and to email you about your account (confirming your address, resetting your
+                password, and confirming a deletion request) and about the Game itself.
             </p>
 
-            <h2>Storage and sharing</h2>
+            <h2>Who sees it</h2>
             <p>
-                Data is stored on servers operated by our hosting providers. We share data only
-                with service providers necessary to run the Game (hosting, DDoS protection, and
-                Paddle for payments), or if required by law. The Game stores a small amount of
-                local data in your browser (such as your session token and theme preference).
+                <strong>Other players</strong> see your username, your character and profile, your
+                place on the highscores, what you write in public chat and on the forum, and what you
+                send them. <strong>Staff</strong> can see account details and the security and
+                anti-cheat records above when investigating reports, cheating, or rule breaking, and
+                every staff action is logged.
+            </p>
+            <p>
+                <strong>Service providers</strong> handle data for us and only to run the Game: our
+                hosting provider (servers and storage), Cloudflare (network and protection from
+                attacks), Resend (sending email), Paddle (payments), and the notification services of
+                your browser or phone (such as Google, Apple, and Mozilla). We share data otherwise only
+                if the law requires it.
             </p>
 
-            <h2>Your choices</h2>
+            <h2>How long we keep it</h2>
             <p>
-                You can delete your account yourself in the game, under Settings, Account, or ask by
-                emailing support@talaran.net; <Link to="/delete-account">Deleting your account</Link> says
-                what is removed and what is kept. You can request a copy of your data the same way.
+                Your account and play records are kept while your account exists. IP addresses are
+                cleared from the connection log after 90 days; play session records are deleted after
+                90 days; hourly timing summaries after 180 days; other anti-cheat records after 30 to
+                90 days. When you delete your account, your personal data is removed 30 days later, as
+                set out on <Link to="/delete-account">Deleting your account</Link>. Purchase records are
+                kept as accounting law requires, and moderation records are kept for the Game's
+                security.
+            </p>
+
+            <h2>Children</h2>
+            <p>
+                Talaran is not meant for children under 13, and we do not knowingly hold their data.
+                If you believe a child under 13 has an account, write to support@talaran.net and we
+                will remove it.
+            </p>
+
+            <h2>Your rights</h2>
+            <p>
+                You can ask us for a copy of your data, to correct it, or to delete it, and you can
+                object to how we use it. Delete your account yourself in the Game under Settings,
+                Account, or write to support@talaran.net for anything else. Depending on where you
+                live, you may also complain to your data protection authority.
+            </p>
+
+            <h2>Changes</h2>
+            <p>
+                If this policy changes in a way that matters, we will say so in the Game or on the news
+                page before the change takes effect.
             </p>
         </LegalShell>
     )
