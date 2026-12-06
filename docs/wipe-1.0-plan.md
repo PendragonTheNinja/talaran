@@ -96,6 +96,7 @@ npm run migrate
 npx pnpm@10.33.0 wipe:1.0                                            # the dry run: read it
 npx pnpm@10.33.0 wipe:1.0 --backup ~/talaran-alpha-final-$(date +%F).sql --yes-wipe-the-alpha
 npx pnpm@10.33.0 values:derive -- --write && npx pnpm@10.33.0 combat:derive
+npm run build                                                        # the server runs dist/: without this it restarts on the old code
 cd ../client && npm run build && cd ../..
 pm2 start talaran
 ```
