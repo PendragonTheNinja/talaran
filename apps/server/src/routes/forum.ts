@@ -1,4 +1,5 @@
 import { Router, Response } from 'express';
+import { ALPHA_ARCHIVE, withoutArchivePrefix } from '../lib/alphaArchive';
 import db from '../db';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { requireTrusted } from '../lib/trust';
@@ -893,7 +894,18 @@ router.post('/threads/:id/move', requireAuth, async (req: AuthRequest, res: Resp
         if (Number(thread.category_id) === to.id) { res.status(400).json({ error: `It is already in ${to.name}.` }); return; }
         const from = await db('forum_categories').where({ id: thread.category_id }).first('name');
 
-        await db('forum_threads').where({ id: threadId }).update({ category_id: to.id });
+        // Out of the Alpha Archive (lib/alphaArchive.ts): the old category's
+        // prefix comes off, and the archive's own lock is lifted. A thread
+        // locked for a reason of its own before the wipe stays locked.
+        const leavingArchive = from?.name === ALPHA_ARCHIVE.name;
+        await db('forum_threads').where({ id: threadId }).update({
+            category_id: to.id,
+            ...(leavingArchive ? { title: withoutArchivePrefix(thread.title) } : {}),
+        });
+        if (leavingArchive) {
+            await db('forum_threads').where({ id: threadId, locked_reason: ALPHA_ARCHIVE.lockedReason })
+                .update({ is_locked: false, locked_at: null, locked_reason: null });
+        }
         await logStaffAction(playerId, thread.author_id ?? null, 'forum_move', {
             threadId, title: thread.title, from: from?.name ?? null, to: to.name,
         });

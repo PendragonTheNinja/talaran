@@ -24,6 +24,7 @@ import fs from 'fs';
 import knexLib, { type Knex } from 'knex';
 import { setUpNewPlayerWithin } from '../services/newPlayer';
 import { STORE_TITLES } from '../services/store';
+import { ALPHA_ARCHIVE } from '../lib/alphaArchive';
 
 // ── What happens to every table that refers to a player ──────────────────────
 
@@ -205,6 +206,7 @@ async function wipe(trx: Knex.Transaction): Promise<string[]> {
     // 5. The special cases.
     say('');
     for (const line of await wipeSpecial(trx)) say(line);
+    for (const line of await archiveAlphaForum(trx)) say(line);
 
     // 6. Every kept account back to a new character, then set up as one.
     const town = await trx('locations').where({ name: 'Talador' }).first('id');
@@ -217,6 +219,52 @@ async function wipe(trx: Knex.Transaction): Promise<string[]> {
     // ── After: check, or roll back ──
     say('');
     for (const line of await verify(trx, keptIds, talersBefore, keptBefore)) say(line);
+    return out;
+}
+
+/**
+ * The public forum's alpha threads move into one read-only category (Nathan,
+ * 2026-12-06), so 1.0 opens on an empty forum and nothing is lost. Every
+ * thread in a public category moves, locked, its old category written before
+ * its title ("[Bug Reports] Bucket vanishes"); staff move back anything still
+ * live with the forum's Move tool. Staff-only categories (the Staff Forum) are
+ * left where they are, since the archive is public; guild forums and news posts
+ * are separate tables and untouched. Posts, votes, and read marks move with
+ * their threads, so no row is lost (verify() still counts them).
+ */
+async function archiveAlphaForum(trx: Knex.Transaction): Promise<string[]> {
+    const out: string[] = [];
+    let archive = await trx('forum_categories').where({ name: ALPHA_ARCHIVE.name }).first('id');
+    if (!archive) {
+        const last = await trx('forum_categories').max<{ m: number | null }>('sort_order as m').first();
+        [archive] = await trx('forum_categories').insert({
+            name: ALPHA_ARCHIVE.name,
+            description: ALPHA_ARCHIVE.description,
+            sort_order: Number(last?.m ?? 0) + 1,
+            staff_only: false,
+            admin_post_only: true,
+            auto_lock_days: false,
+            lock_after_days: null,
+            has_voting: false,
+        }).returning('id');
+    }
+    const archiveId = Number(archive!.id);
+    const from: { id: number; name: string }[] = await trx('forum_categories')
+        .where({ staff_only: false }).whereNot({ id: archiveId }).orderBy('sort_order').select('id', 'name');
+    const counts: string[] = [];
+    let moved = 0;
+    for (const cat of from) {
+        const n = await trx('forum_threads').where({ category_id: cat.id }).update({
+            category_id: archiveId,
+            title: trx.raw('left(? || title, 200)', [`[${cat.name}] `]),
+            is_locked: true,
+            locked_at: trx.raw('coalesce(locked_at, now())'),
+            locked_reason: trx.raw('coalesce(locked_reason, ?)', [ALPHA_ARCHIVE.lockedReason]),
+        });
+        moved += n;
+        if (n) counts.push(`${cat.name} ${n}`);
+    }
+    out.push(`Forum threads moved to the ${ALPHA_ARCHIVE.name} and locked: ${moved}${counts.length ? ` (${counts.join(', ')})` : ''}. Staff-only categories left in place.`);
     return out;
 }
 

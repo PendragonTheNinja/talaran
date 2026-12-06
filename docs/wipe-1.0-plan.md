@@ -21,7 +21,8 @@
 | Supporter badges and supporter pets | `player_feats` rows of the supporter steps, `player_pets` with `source = 'supporter'` | Earned by giving. `syncSupporter` re-checks both anyway. |
 | Staff roles and permissions | `players.is_admin`, `is_mod`, `mod_permissions` | |
 | Moderation history | bans, mutes, `warnings`, `strike_count`, `filter_flags`, `filter_warnings` | A wipe is not an amnesty. |
-| The forum, private messages, news posts | `forum_*`, `messages`, `news_posts` | Community and bug reports, not progress. |
+| The forum, private messages, news posts | `forum_*`, `messages`, `news_posts` | Community and bug reports, not progress. **Every public thread moves into the Alpha Archive** (below); nothing is deleted. |
+| Guilds and guild forums | `guilds`, `guild_members`, `guild_applications`, `guild_invites`, `guild_forum_*` | Name, tag, members, ranks, and the guild forum stay. Halls, storehouses, purses, and their histories are cleared. |
 | Crier polls and their answers | `crier_*` | Feedback history. |
 | Content and staff logs | `content_changes`, `manual_pages`, every content table | The world itself is not touched. |
 
@@ -52,7 +53,8 @@ Each kept account is then reset to a new character's values (`players` column de
 7. **Crier's Chits are kept.**
 10. **Every account confirms its email again** (Nathan, 2026-11-30): the alpha's accounts were marked verified without a link. Until confirmed, an account plays but cannot trade, sell, post, or buy; the bar at the top of the game sends the link.
 8. **Everything bought with Talers stays**, the shop sign and awning included: the choice now lives on the player (`players.shop_sign` / `shop_awning`, migration `20261201100000`), so the first shop raised in 1.0 wears it.
-9. **The hour:** to be decided.
+9. **The hour: December 11th, 2026, 3:00 PM Eastern (EST), which is 20:00 UTC** (Nathan, 2026-12-06).
+11. **The Alpha Archive** (Nathan, 2026-12-06): the wipe moves every thread in a public forum category into one new read-only category, "Alpha Archive", last in the list: locked ("Kept from the alpha."), its old category before its title ("[Bug Reports] Bucket vanishes"). Staff-only categories stay where they are; guild forums and news posts are untouched; posts, votes, and read marks go with their threads. Moving a thread back out with the forum's Move tool takes the prefix off and lifts the archive's lock (`lib/alphaArchive.ts`); a thread locked for its own reason before the wipe stays locked. Rehearsed 2026-12-06 on a copy: the dry run reported and changed nothing, the real run moved and locked every public thread, the Staff Forum stayed, and moving two back out worked.
 
 Before 1.0, separately: **an idle logout**, since the game never logs anyone out today (Nathan, 2026-11-30).
 
@@ -85,6 +87,9 @@ Before 1.0, separately: **an idle logout**, since the game never logs anyone out
 **Rehearsed (2026-11-30)** on a scratch database with six accounts and a guest: the dry run changed nothing; the four refusals each refused; the real run committed and every check held; the game loaded on the result; an alpha free name change was usable at once; `race:check` held all 106 scenarios; and restoring the backup brought back the exact state from before.
 
 ### On the day
+
+After the wipe, before staff-only mode is turned off: staff move any alpha thread that should carry on in 1.0 (an open bug report, a live idea) out of the Alpha Archive with the forum's Move tool. It comes back unlocked and without its prefix. The dry run says how many threads the archive step will move, by category.
+
 
 ```bash
 pm2 stop talaran
