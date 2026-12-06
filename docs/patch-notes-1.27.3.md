@@ -44,6 +44,7 @@
 - [UI] **Yuletide wears holly red.** The top bar is red velvet edged in gold, panels are bound in red ribbon with a gilt line inside, headings are trimmed in red, and an ember glows low in the scene beside the candlelight.
 - [UI] **Scriptorium has more depth.** The panels lie as cream sheets on a warm vellum desk, the scene is lit in the middle like an open page, and the fainter inks are a step darker and easier to read.
 - [UI] **Held the Line says what it asks.** It counts tears that were held, with the whole horde brought down, where you made your share of the kills.
+- [UI] **Geoffrey says what comes next.** After he opens the lock on a chest, he reminds you that what is inside is still to find: open the chest from your pack. Only Sea Chests and Antura Chests can hold a piece of a sailor's set, 1 time in 3, and never more than 5 empty in a row.
 - [UI] The away note's button now reads **Got it**.
 - [UI] The website's pages (News, the Manual, Highscores, the Chronicle, the Store, the rules, and the legal pages) share the home page's top bar, with every link on every page and the page you are on marked. In Stonehold they are set in the same stone as the home page.
 - [UI] Highscores, News, and the Chronicle: the skill tabs, dates, and page footers are readable again in every theme.

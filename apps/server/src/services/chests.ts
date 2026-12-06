@@ -60,6 +60,7 @@ export async function unlockChests(playerId: number, counts: unknown): Promise<{
             const purse = Number(player?.gold ?? 0);
             const done: string[] = [];
             let spent = 0;
+            let total = 0;
             for (const lock of locks) {
                 const n = wanted.get(lock.locked_item) ?? 0;
                 if (n < 1) continue;
@@ -71,10 +72,13 @@ export async function unlockChests(playerId: number, counts: unknown): Promise<{
                 if (!took.ok) throw new LockAbort(`You do not have ${n} ${lock.locked_item}${n > 1 ? 's' : ''}.`);
                 await addItemToInventoryWithin(trx, playerId, twin.id, n);
                 done.push(n > 1 ? `${n} ${twin.name}s` : `a ${twin.name}`);
+                total += n;
             }
             const debit = await debitGoldWithin(trx, { playerId, amount: spent, reason: 'chest_unlock' });
             if (!debit.ok) throw new LockAbort('"Coin first, friend. I do not work locks on credit."');
-            return `Geoffrey works each lock open with a bent pick and a bad word, and hands back ${listWords(done)} for ${spent.toLocaleString('en-US')} gold.`;
+            // What is inside is still to come: the twins are opened from the pack (services/containers.ts), where a
+            // sea chest's sailor's piece is rolled. Players took his work for the opening (forum, 2026-12-06).
+            return `Geoffrey works each lock open with a bent pick and a bad word, and hands back ${listWords(done)} for ${spent.toLocaleString('en-US')} gold. "Lock's off. What's inside is yours to find: open ${total === 1 ? 'it' : 'them'} from your pack."`;
         });
         return { ok: true, message };
     } catch (err) {
