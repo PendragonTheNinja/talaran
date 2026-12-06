@@ -166,13 +166,6 @@ export async function shopPropertyFor(playerId: number, x: any = db) {
     return x('player_properties').where({ player_id: playerId, type: 'shop', location_id: town.id }).first();
 }
 
-/** Every shopfront the player owns, on every island: trade notices count them all. */
-async function shopIdsOf(playerId: number): Promise<{ id: number; last_seen_at: Date | null }[]> {
-    return db('player_shops as s').join('player_properties as p', 'p.id', 's.property_id')
-        .where({ 'p.player_id': playerId, 'p.type': 'shop' })
-        .select('s.id', 's.last_seen_at');
-}
-
 /** The shopfront row plus its property, or null. */
 export async function shopFor(playerId: number) {
     const property = await shopPropertyFor(playerId);
@@ -1379,24 +1372,24 @@ export async function shopHistory(playerId: number, limit = 50) {
 export const NOTIFY_COOLDOWN_MS = 5 * 60 * 1000;
 
 /**
- * Trades the owner has not looked at yet.
+ * Trades the owner has not looked at yet, at the shop on the island they stand
+ * on (shopFor: its port town). The number is a badge on that town's Player
+ * Shops, and only that shop's History clears it, so a sale at a shop on another
+ * island is never counted here: it lit Wendhaven's button for a Talador sale,
+ * with nothing there able to put it out (forum, The_Bubbleman, 2026-12-05).
+ * The sale itself is still told wherever the owner is (notifyShopTrade).
  *
  * Counted against last_seen_at rather than stored as a counter, so it is always
- * correct and there is no state to fall out of step. Opening History is what
- * clears it.
+ * correct and there is no state to fall out of step.
  */
 export async function unseenTrades(playerId: number): Promise<{ count: number; gold: number } | null> {
-    // Every shop the player owns, on every island: a sale in Talador is news on Antura.
-    const shops = await shopIdsOf(playerId);
-    if (!shops.length) return null;
+    const mine = await shopFor(playerId);
+    if (!mine) return null;
 
-    const rows: any[] = [];
-    for (const sh of shops) {
-        rows.push(...await db('shop_transactions')
-            .where('shop_id', sh.id)
-            .where('created_at', '>', sh.last_seen_at ?? new Date(0))
-            .select('direction', 'gross', 'tax'));
-    }
+    const rows: any[] = await db('shop_transactions')
+        .where('shop_id', mine.shop.id)
+        .where('created_at', '>', mine.shop.last_seen_at ?? new Date(0))
+        .select('direction', 'gross', 'tax');
 
     // Net movement in the owner's favour: a sale earns, filling a buy order
     // spends. One number that answers "was I up or down while I was away".
@@ -1407,10 +1400,11 @@ export async function unseenTrades(playerId: number): Promise<{ count: number; g
     return { count: rows.length, gold };
 }
 
+/** Opening a shop's History: that shop's trades are seen, and no other island's. */
 export async function markTradesSeen(playerId: number): Promise<void> {
-    const shops = await shopIdsOf(playerId);
-    if (!shops.length) return;
-    await db('player_shops').whereIn('id', shops.map(sh => sh.id)).update({ last_seen_at: new Date() });
+    const mine = await shopFor(playerId);
+    if (!mine) return;
+    await db('player_shops').where({ id: mine.shop.id }).update({ last_seen_at: new Date() });
 }
 
 /**

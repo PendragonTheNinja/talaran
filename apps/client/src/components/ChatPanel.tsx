@@ -319,8 +319,12 @@ export default function ChatPanel({ onOpenForum, draft, onDraftConsumed, isGuest
           channel: 'whisper',
           playerName: data.from,
           guildTag: data.guildTag,
+          // The SENDER's badge, color, and pet, sent with the whisper (routes/chat.ts).
           badgeKey: data.badgeKey ?? null,
           badge: data.badge ?? null,
+          nameColor: data.nameColor ?? null,
+          petKey: data.petKey ?? null,
+          petEmoji: data.petEmoji ?? null,
           message: data.message,
           timestamp: formatTime(data.sentAt ? new Date(data.sentAt) : new Date()),
           rawTimestamp: data.sentAt ? new Date(data.sentAt).getTime() : Date.now(),

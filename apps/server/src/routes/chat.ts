@@ -121,19 +121,29 @@ router.get('/history/:channel', chatReadLimit, requireAuth, async (req: AuthRequ
     // sender, not per message.
     // By the sender's id, not the name on the line: a name changed since
     // (services/nameChange.ts) would otherwise lose its badge on old lines.
-    const senders = [...new Set(messages.map((m: any) => m.player_id).filter(Boolean))];
-    const worn = senders.length
+    // A whisper RECEIVED is filed under its reader (player_id is whose history
+    // it is) with the sender only as a name, so its sender is found by that
+    // name; by player_id every reply wore the reader's own badge (forum,
+    // The_Bubbleman, 2026-12-04). A whisper sent starts "→ " and is the reader's.
+    const received = (m: any) => m.channel === 'whisper' && !String(m.message ?? '').startsWith('→ ');
+    const senders = [...new Set(messages.filter((m: any) => !received(m)).map((m: any) => m.player_id).filter(Boolean))];
+    const senderNames = [...new Set(messages.filter(received).map((m: any) => String(m.player_name ?? '').toLowerCase()).filter(Boolean))];
+    const worn = senders.length || senderNames.length
         ? await db('players as p')
             .leftJoin('feats as bf', 'bf.badge_key', 'p.worn_badge')
             // The worn pet beside the badge (services/pets.ts), and its emoji until its sprite exists.
             .leftJoin('pets as pt', 'pt.key', 'p.worn_pet')
-            .whereIn('p.id', senders)
-            .select('p.id', 'p.worn_badge as badgeKey', 'bf.badge as badge', 'p.name_color as nameColor',
+            .where(q => {
+              q.whereIn('p.id', senders.length ? senders : [-1]);
+              if (senderNames.length) q.orWhereRaw('LOWER(p.username) = ANY(?)', [senderNames]);
+            })
+            .select('p.id', 'p.username', 'p.worn_badge as badgeKey', 'bf.badge as badge', 'p.name_color as nameColor',
               'p.worn_pet as petKey', 'pt.emoji as petEmoji')
         : [];
     const byId = new Map(worn.map((w: any) => [Number(w.id), w]));
+    const byName = new Map(worn.map((w: any) => [String(w.username).toLowerCase(), w]));
     for (const m of messages as any[]) {
-        const w = byId.get(Number(m.player_id));
+        const w = received(m) ? byName.get(String(m.player_name ?? '').toLowerCase()) : byId.get(Number(m.player_id));
         m.badgeKey = w?.badgeKey ?? null;
         m.badge = w?.badge ?? null;
         m.nameColor = w?.nameColor ?? null;
@@ -351,9 +361,16 @@ router.post('/send', chatLimit, requireAuth, async (req: AuthRequest, res: Respo
 
       // Emotes the sender owns (services/cosmetics.ts), fixed on the line.
       const whisperEmotes = await emotesFor(playerId, whisperMessage);
+      // The sender's badge, name color, and pet, as a public line carries them,
+      // so a live whisper looks as it will after a reload.
       const whisperData = {
         type: 'whisper',
         from: player.username,
+        badgeKey: player.worn_badge || null,
+        badge: await badgeGlyph(player.worn_badge || null),
+        nameColor: player.name_color || null,
+        petKey: player.worn_pet || null,
+        petEmoji: player.worn_pet ? (await petEmoji()).get(player.worn_pet) ?? null : null,
         to: targetName,
         message: whisperMessage,
         emotes: whisperEmotes,

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback, type ReactNode, type ChangeEvent } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, type ReactNode, type ChangeEvent } from 'react'
 import { apiFetch } from '../lib/api'
 import DockableWindow from './DockableWindow'
 import { useDockableWindow } from '../lib/useDockableWindow'
@@ -7,6 +7,7 @@ import ConfirmModal from './ConfirmModal'
 import './SettingsPanel.css'
 import './JournalPanel.css'
 import ErrorLine from './ErrorLine'
+import { loadJournalPlace, saveJournalPlace, pruneJournalPlace, type JournalMode } from '../lib/journalPlace'
 
 /**
  * The Journal (Nathan, 2026-11-03): a player's own notes, kept on their
@@ -65,9 +66,23 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
     const pending = useRef<Map<number, Partial<Note>>>(new Map())
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+    // Where the player left off (lib/journalPlace.ts): kept in a ref while the
+    // journal is open, written to the device as it changes and when it closes.
+    const place = useRef(loadJournalPlace())
+    const remember = () => saveJournalPlace(place.current)
+    const modeFor = (n: Note | undefined | null): JournalMode =>
+        (n && place.current.modes[String(n.id)]) || (n && n.body.trim() ? 'read' : 'write')
+
     useEffect(() => {
         apiFetch<{ notes: Note[]; max: number }>('/api/journal')
-            .then(d => { setNotes(d.notes); setMax(d.max) })
+            .then(d => {
+                setNotes(d.notes); setMax(d.max)
+                // Back where the player left off.
+                place.current = pruneJournalPlace(place.current, d.notes.map(n => n.id))
+                const was = d.notes.find(n => n.id === place.current.openId)
+                if (was) { setOpenId(was.id); setMode(modeFor(was)) }
+                remember()
+            })
             .catch(() => setError('Could not open your journal.'))
         // The names that link: every item the Manual knows.
         apiFetch<{ items: { name: string }[] }>('/api/manual/items')
@@ -93,8 +108,8 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
         }
     }, [])
 
-    // Save anything still waiting when the panel closes.
-    useEffect(() => () => { void flush() }, [flush])
+    // Save anything still waiting when the panel closes, and where it was left.
+    useEffect(() => () => { void flush(); remember() }, [flush])
 
     const edit = (id: number, fields: Partial<Note>, now = false) => {
         setNotes(ns => ns ? ns.map(n => n.id === id ? { ...n, ...fields } : n) : ns)
@@ -109,8 +124,15 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
         void flush()
         setError(null)
         setOpenId(id)
-        const note = notes?.find(n => n.id === id)
-        setMode(note && note.body.trim() ? 'read' : 'write')
+        setMode(modeFor(notes?.find(n => n.id === id)))
+        place.current.openId = id
+        remember()
+    }
+
+    // A note keeps the mode the player chose until they choose the other.
+    const chooseMode = (m: JournalMode) => {
+        setMode(m)
+        if (openId !== null) { place.current.modes[String(openId)] = m; remember() }
     }
 
     const create = async () => {
@@ -121,6 +143,9 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
             setNotes(ns => [res.note, ...(ns ?? [])])
             setOpenId(res.note.id)
             setMode('write')
+            place.current.openId = res.note.id
+            place.current.modes[String(res.note.id)] = 'write'
+            remember()
         } catch (err) {
             setError((err as { message?: string }).message ?? 'Could not add a note.')
         }
@@ -133,6 +158,8 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
         try {
             await apiFetch(`/api/journal/${openId}`, { method: 'DELETE' })
             setNotes(ns => ns ? ns.filter(n => n.id !== openId) : ns)
+            place.current = pruneJournalPlace(place.current, (notes ?? []).filter(n => n.id !== openId).map(n => n.id))
+            remember()
             setOpenId(null)
         } catch (err) {
             setError((err as { message?: string }).message ?? 'Could not remove it.')
@@ -238,6 +265,31 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
         })
     }
 
+    // Put the cursor and scroll back when a note, or its mode, comes up. Only
+    // then: typing changes neither, so it never moves the cursor under the player.
+    const noteRef = useRef<HTMLElement | null>(null)
+    const loaded = notes !== null
+    useLayoutEffect(() => {
+        if (openId === null || !loaded) return
+        const key = String(openId)
+        if (mode === 'write') {
+            const el = bodyRef.current
+            if (!el) return
+            const at = Math.min(place.current.caret[key] ?? el.value.length, el.value.length)
+            el.setSelectionRange(at, at)
+            el.scrollTop = place.current.writeScroll[key] ?? 0
+            if (!isMobile) el.focus({ preventScroll: true })
+        } else if (noteRef.current) {
+            noteRef.current.scrollTop = place.current.readScroll[key] ?? 0
+        }
+    }, [openId, mode, loaded, isMobile])
+
+    const noteCaret = (el: HTMLTextAreaElement) => {
+        if (openId === null) return
+        place.current.caret[String(openId)] = el.selectionStart
+        place.current.writeScroll[String(openId)] = el.scrollTop
+    }
+
     const needle = search.trim().toLowerCase()
     const shown = notes ? ordered(notes).filter(n => !needle || n.title.toLowerCase().includes(needle) || n.body.toLowerCase().includes(needle)) : []
 
@@ -294,7 +346,11 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
                     {notes && notes.length > 0 && shown.length === 0 && <p className="jr-empty muted-text">No note mentions that.</p>}
                 </aside>
 
-                <section className="jr-note">
+                <section
+                    className="jr-note"
+                    ref={noteRef}
+                    onScroll={e => { if (openId !== null && mode === 'read') place.current.readScroll[String(openId)] = e.currentTarget.scrollTop }}
+                >
                     <ErrorLine message={error} className="guild-error" />
                     {!note ? (
                         <p className="jr-empty muted-text">Pick a note, or start a new one.</p>
@@ -310,8 +366,8 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
                             />
                             <div className="jr-tools">
                                 <div className="jr-modes">
-                                    <button className={`btn ${mode === 'read' ? 'btn-gold' : ''}`} onClick={() => setMode('read')}>Read</button>
-                                    <button className={`btn ${mode === 'write' ? 'btn-gold' : ''}`} onClick={() => setMode('write')}>Write</button>
+                                    <button className={`btn ${mode === 'read' ? 'btn-gold' : ''}`} onClick={() => chooseMode('read')}>Read</button>
+                                    <button className={`btn ${mode === 'write' ? 'btn-gold' : ''}`} onClick={() => chooseMode('write')}>Write</button>
                                 </div>
                                 <div className="jr-colors" role="radiogroup" aria-label="Colour">
                                     <button className={`jr-swatch ${!note.color ? 'on' : ''}`} onClick={() => edit(note.id, { color: null }, true)} title="No colour" aria-label="No colour" />
@@ -343,7 +399,10 @@ export default function JournalPanel({ onClose, closing, onOpenItem }: JournalPa
                                         value={note.body}
                                         maxLength={BODY_MAX}
                                         placeholder={'Write anything. A line starting "- [ ] " is a checklist item; item names spelled right become links when you read it.'}
-                                        onChange={e => edit(note.id, { body: e.target.value })}
+                                        onChange={e => { edit(note.id, { body: e.target.value }); noteCaret(e.currentTarget) }}
+                                        onSelect={e => noteCaret(e.currentTarget)}
+                                        onScroll={e => noteCaret(e.currentTarget)}
+                                        onBlur={() => remember()}
                                     />
                                 </>
                             ) : (
