@@ -975,11 +975,12 @@
    fills the whole panel inside a theme's frame and the frame (a border image,
    Stonehold's gold knots) is drawn over it. Cover, centred, never tiled; the
    subject wants to be in the middle third, since a phone keeps little more.
-   The wash darkens it for reading; the scene's own fills step aside. */
+   The wash only shades the edges (lightened 2026-12-09: Nathan found the
+   work pictures too dark); the words keep their own soft plate below. */
 :root {
   --scene-wash:
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.15) 35%, rgba(0, 0, 0, 0.5) 100%);
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.25) 100%);
 }
 
 html .game-view.has-picture .game-view-main,
