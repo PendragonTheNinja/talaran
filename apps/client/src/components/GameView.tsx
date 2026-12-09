@@ -13,6 +13,7 @@ import SceneDrawer from './SceneDrawer'
 import { SCENE_BUTTONS_EVENT, sceneButtonsMode, type SceneButtonsMode } from '../lib/sceneButtons'
 import './TravelLog.css'
 import { scenePicturesOn, scenePictureSrc, SCENE_PICTURES_EVENT } from '../lib/scenePictures'
+import { workPicturesOn, workPictureCandidates, WORK_PICTURES_EVENT } from '../lib/workPictures'
 import BotCheckFab from './BotCheckFab'
 import BellButton from './BellButton'
 import CrierNotice from './CrierNotice'
@@ -110,6 +111,8 @@ interface GameViewProps {
   onShareToChat?: (text: string) => void
   onLocationDataUpdate?: () => void
   onForceBotCheck?: () => void
+  /** The veins open here (App.tsx), to name the ore a vein is worked for its picture. */
+  veins?: { id: number; ore_name: string }[]
 }
 
 interface LogEntry {
@@ -244,7 +247,8 @@ export default function GameView({
   runPendingAction,
   onShareToChat,
   onLocationDataUpdate,
-  onForceBotCheck
+  onForceBotCheck,
+  veins
 }: GameViewProps) {
 
   const [currentAction, setCurrentAction] = useState<string | null>(null)
@@ -2260,17 +2264,49 @@ export default function GameView({
     window.addEventListener(SCENE_PICTURES_EVENT, on)
     return () => window.removeEventListener(SCENE_PICTURES_EVENT, on)
   }, [])
-  const sceneSrc = picturesOn ? scenePictureSrc(locationData?.location?.region, locationData?.location?.name) : null
+  // While work runs, a picture of that work stands in front of the place's
+  // (lib/workPictures.ts): the thing worked, then the skill; the first that
+  // loads is shown, and work with none keeps the place's picture or the theme.
+  const [workOn, setWorkOn] = useState(workPicturesOn)
+  useEffect(() => {
+    const on = (e: Event) => setWorkOn(!!(e as CustomEvent<boolean>).detail)
+    window.addEventListener(WORK_PICTURES_EVENT, on)
+    return () => window.removeEventListener(WORK_PICTURES_EVENT, on)
+  }, [])
+  const workThing = (() => {
+    if (currentAction === 'woodcutting' || currentAction === 'mining_rock') {
+      return locationData?.nodes.find(n => n.id === activeNodeId)?.name || null
+    }
+    if (currentAction === 'mining_vein') {
+      return veins?.find(v => v.id === Number(activeNodeId))?.ore_name || null
+    }
+    if (currentAction === 'foraging') {
+      return ((locationData as { foragingHabitats?: { id: number; name: string }[] } | null)?.foragingHabitats)
+        ?.find(h => h.id === activeNodeId)?.name || null
+    }
+    if (currentAction === 'fishing_rod' || currentAction === 'fishing_net') return locationData?.location?.name || null
+    return null
+  })()
+  const placeSrc = picturesOn ? scenePictureSrc(locationData?.location?.region, locationData?.location?.name) : null
+  const sceneCandidates = [
+    ...(workOn ? workPictureCandidates(currentAction, workThing) : []),
+    ...(placeSrc ? [placeSrc] : []),
+  ]
+  const sceneKey = sceneCandidates.join('|')
   const [sceneShown, setSceneShown] = useState<string | null>(null)
   useEffect(() => {
     let live = true
-    if (!sceneSrc) { Promise.resolve().then(() => { if (live) setSceneShown(null) }); return () => { live = false } }
-    const img = new Image()
-    img.onload = () => { if (live) setSceneShown(sceneSrc) }
-    img.onerror = () => { if (live) setSceneShown(null) }
-    img.src = sceneSrc
+    const tryFrom = (i: number) => {
+      const src = sceneKey ? sceneKey.split('|')[i] : undefined
+      if (!src) { if (live) setSceneShown(null); return }
+      const img = new Image()
+      img.onload = () => { if (live) setSceneShown(src) }
+      img.onerror = () => tryFrom(i + 1)
+      img.src = src
+    }
+    Promise.resolve().then(() => tryFrom(0))
     return () => { live = false }
-  }, [sceneSrc])
+  }, [sceneKey])
   const connections = locationData?.connections || []
   const timerPercent = timerMax > 0 ? (timerSeconds / timerMax) * 100 : 0
   // Hunting phase narration — splits the single hunt timer into track → stalk → strike thirds
@@ -2494,7 +2530,8 @@ export default function GameView({
   }
 
   return (
-    // The place's picture is the panel's own background (lib/scenePictures.ts),
+    // The work's or the place's picture is the panel's own background
+    // (lib/workPictures.ts, lib/scenePictures.ts),
     // so it fills everything inside a theme's frame and the frame's corners,
     // a border image, are drawn over it. Inline, so it outranks any theme's.
     <div className={`game-view panel ${sceneShown ? 'has-picture' : ''}`}

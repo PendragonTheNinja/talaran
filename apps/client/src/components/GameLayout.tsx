@@ -966,6 +966,7 @@ export default function GameLayout({
       onShareToChat={(text: string) => setChatDraft(text)}
       onLocationDataUpdate={onLocationDataUpdate}
       onForceBotCheck={handleForceBotCheck}
+      veins={veinsData}
     />
   )
 

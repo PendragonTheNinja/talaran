@@ -26,6 +26,7 @@ import { useHighlightName, setHighlightName } from '../lib/chatMention'
 import { CHAT_SIZES, currentChatSize, setChatSize, type ChatSizeId } from '../lib/chatSize'
 import { SCENE_PICTURES_ENABLED, scenePicturesOn, setScenePictures } from '../lib/scenePictures'
 import { mapPinsOn, setMapPins } from '../lib/mapPins'
+import { workPicturesOn, setWorkPictures } from '../lib/workPictures'
 import { PACK_ROWS_MAX, PACK_ROWS_MIN, packRows, setPackRows } from '../lib/packRows'
 import { sceneButtonsMode, setSceneButtonsMode, type SceneButtonsMode } from '../lib/sceneButtons'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
@@ -90,6 +91,8 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
     const [placePictures, setPlacePictures] = useState(scenePicturesOn)
     // Pins on the Island Map: this device only (lib/mapPins.ts).
     const [mapPins, setMapPinsState] = useState(mapPinsOn)
+    // A picture of the work behind the scene while it runs: this device only (lib/workPictures.ts).
+    const [workPictures, setWorkPicturesState] = useState(workPicturesOn)
     // Rows of the pack shown at once: this device only (lib/packRows.ts).
     const [rows, setRowsState] = useState(packRows)
     // The scene's log, bell, and bot check: drawer or corners, this device only (lib/sceneButtons.ts).
@@ -652,6 +655,21 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
                                     ))}
                                 </div>
                             </div>
+                        </div>
+
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Work Pictures</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>
+                                    A picture of the work behind the scene while you chop, mine, forage, or fish, where there is one. Saved on this device only.
+                                </span>
+                            </div>
+                            <button
+                                className={`settings-toggle-btn ${workPictures ? 'active' : 'muted'}`}
+                                onClick={() => { setWorkPictures(!workPictures); setWorkPicturesState(!workPictures) }}
+                            >
+                                {workPictures ? 'On' : 'Off'}
+                            </button>
                         </div>
 
                         <div className="settings-toggle-row">
