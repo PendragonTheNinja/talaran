@@ -829,7 +829,11 @@ export default function GameLayout({
   useEffect(() => {
     const onStart = (e: Event) => {
       const d = (e as CustomEvent<{ type: string; id: number | string }>).detail
-      if (d?.type) setGameViewAction({ type: d.type, id: d.id })
+      if (!d?.type) return
+      setGameViewAction({ type: d.type, id: d.id })
+      // On the phone the pack is its own tab: bring the scene forward so the
+      // countdown is seen (forum, 2026-12-07: Open All looked like nothing happened).
+      setFocusAction(n => n + 1)
     }
     window.addEventListener('talaran:start-action', onStart)
     return () => window.removeEventListener('talaran:start-action', onStart)

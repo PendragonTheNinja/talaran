@@ -9,7 +9,7 @@ import { COMBAT, FORMS, STANCE_MULTIPLIER, absorption, type Form } from '../lib/
 import { aidWords, isJewelryAid } from '../lib/jewelry';
 import { gateSkill } from './equipGates';
 import { DUG_CHEST_ITEM, QUANK_GIFT_ITEM, QUANK_QUEST, QUANK_RECEIPT_ITEM, withArticleWord } from './isletFinds';
-import { PIECE_CHANCE, SET_SUBTYPE } from './sailorSet';
+import { FULL_SET_BONUS_PCT, PIECE_CHANCE, SET_SUBTYPE } from './sailorSet';
 import { SIGHTING_ITEM, VAST_ONE_IN } from './shipLog';
 import { BURNT_BY_SUBTYPE } from './recipes';
 import { ALE_ITEM } from './rounds';
@@ -460,6 +460,10 @@ export async function buildItemPage(itemName: string): Promise<ItemPage | null> 
                 detail: [
                     `Level ${r.required_level}`,
                     r.output_qty > 1 ? `Makes ${r.output_qty}` : '',
+                    // Its time and XP at its own level, as the bench's own card
+                    // gives them (forum, 2026-12-07); faster as levels rise.
+                    Number(r.timer_seconds) > 0 ? benchTimeWords(Number(r.timer_seconds)) : '',
+                    Number(r.xp) > 0 ? `${Number(r.xp).toLocaleString('en-US')} XP` : '',
                 ].filter(Boolean).join(' · '),
                 inputs: inputs.length ? inputs : undefined,
                 link: SKILL_PAGE[r.skill],
@@ -1087,6 +1091,13 @@ function absorbWords(points: number): string {
     return `a point off about one blow in ${Math.max(2, Math.round(1 / points))} that lands on you`;
 }
 
+/** A recipe's base time, short: "40 s", "2 min", "1 min 30 s". */
+function benchTimeWords(seconds: number): string {
+    const m = Math.floor(seconds / 60), sec = Math.round(seconds % 60);
+    if (!m) return `${sec} s`;
+    return sec ? `${m} min ${sec} s` : `${m} min`;
+}
+
 /** What an item does when worn in a fight, eaten, or worn for its Talar. */
 function purposeOf(item: any): ItemPurpose[] {
     const out: ItemPurpose[] = [];
@@ -1137,6 +1148,27 @@ function purposeOf(item: any): ItemPurpose[] {
             kind: 'Worn',
             text: `${aidWords(item.jewelry_aid, Number(item.tier) || 1).replace(/^./, (c: string) => c.toUpperCase())}.`,
             explain: 'It draws a little Talar from you each time it helps, and does nothing once your Talar runs dry.',
+        });
+    }
+
+    // A piece of the sailor's set (services/sailorSet.ts): what it does is
+    // shortening a sea journey, said here as the Wayfaring page says it
+    // (forum, 2026-12-06: its page said nothing at all).
+    if (item.subtype === SET_SUBTYPE) {
+        const pct = Number(item.sea_speed_pct) || 0;
+        out.push({
+            kind: 'Worn at sea',
+            text: `Every sea journey goes ${round1(pct)}% faster while you wear it.`,
+            explain: `Each piece of the sailor's set you wear takes its own share off, and wearing a piece in every slot but your mount takes ${FULL_SET_BONUS_PCT}% more. `
+                + 'Each sea journey wears one piece you have on, picked at random.',
+        });
+    }
+
+    // Coin (forum, 2026-12-06: "Gold is also listed as an end of itself").
+    if (item.subtype === 'currency') {
+        out.push({
+            kind: 'Spent',
+            text: 'Buys goods from merchants and players, pays for the ferry, fees, and hired work, and can be traded.',
         });
     }
 

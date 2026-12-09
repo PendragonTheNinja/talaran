@@ -3,7 +3,7 @@ import db from '../db'
 import { logger } from '../lib/logger'
 import { readText } from '../lib/textLimits'
 import { SERVER_ERROR } from '../lib/serviceResult'
-import { VALID_SLOTS, ensureEquipmentRow, equipLevelRefusal, wearFromPackWithin } from './equipment'
+import { TROPHY_SLOT, VALID_SLOTS, ensureEquipmentRow, equipLevelRefusal, wearFromPackWithin } from './equipment'
 import { addItemToInventoryWithin } from './inventory'
 
 // ── Loadouts (Nathan, 2026-11-07) ───────────────────────────────────────────
@@ -151,10 +151,14 @@ export async function wearLoadout(playerId: number, idRaw: unknown): Promise<Res
             await trx('player_equipment').where({ player_id: playerId }).forUpdate().first()
             for (const slot of Object.keys(slots).sort((a, b) => order(a) - order(b))) {
                 const item = await trx('items').where({ id: slots[slot] }).first()
-                if (!item || item.slot !== slot) { report.missing.push(item?.name ?? 'An item that no longer exists'); continue }
-                const refusal = await equipLevelRefusal(playerId, item, trx)
+                // The trophy stand takes any item and asks no level (Equip to
+                // Trophy, services/equipment.ts): a saved trophy was refused as
+                // "not its slot" and never went back up (forum, 2026-12-07).
+                const onStand = slot === TROPHY_SLOT
+                if (!item || (!onStand && item.slot !== slot)) { report.missing.push(item?.name ?? 'An item that no longer exists'); continue }
+                const refusal = onStand ? null : await equipLevelRefusal(playerId, item, trx)
                 if (refusal) { report.refused.push({ name: item.name, reason: refusal }); continue }
-                const worn = await wearFromPackWithin(trx, playerId, item)
+                const worn = await wearFromPackWithin(trx, playerId, item, slot)
                 if (worn.status === 'missing') report.missing.push(item.name)
                 else if (worn.status === 'unchanged') report.alreadyOn.push(item.name)
                 else report.worn.push(item.name)
