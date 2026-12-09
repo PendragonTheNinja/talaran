@@ -31,7 +31,7 @@ import { ALPHA_ARCHIVE } from '../lib/alphaArchive';
 /** Untouched: accounts, money, purchases, settings, moderation, community. */
 const KEEP = [
     'taler_purchases', 'taler_ledger', 'taler_adjustments', 'store_gifts', 'player_unlocks',
-    'player_settings', 'player_palettes', 'push_subscriptions', 'player_journal_notes', 'player_ignores', 'player_friendships',
+    'player_settings', 'player_palettes', 'push_subscriptions', 'player_journal_notes', 'player_ignores', 'player_friendships', 'player_tips',
     'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings',
     // anti-cheat evidence (docs/anti-cheat-plan.md)
     'player_connections', 'player_sessions', 'behaviour_events', 'input_hourly', 'known_households', 'known_household_members',

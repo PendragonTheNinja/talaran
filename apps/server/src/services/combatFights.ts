@@ -49,6 +49,7 @@ import { combatLevel } from '../lib/combatMath'
 import { dropIsletFind, isletFindHere, spendIsletFind } from './isletFinds'
 import { takeFromHordeWithin } from './invasions'
 import { noteBehaviour } from './behaviour'
+import { offerTip } from './tips'
 
 /** Where a fallen fighter wakes (spec §14). */
 const RESPAWN_LOCATION = 'Talador'
@@ -740,6 +741,7 @@ async function afterFight(report: FightReport | null): Promise<void> {
             // As info, so it stays on the result card rather than fading
             // from the log in five seconds: it says where the pile is.
             pushToPlayer(playerId, 'action_failed', { error: `You fall. You come round in Talador with your purse and little else.${lost}`, info: true })
+            void offerTip(playerId, 'first_fall', { minutes: DEATH_PILE_PRIVATE_MINUTES })
             notifyInventoryChanged(playerId)
             pushToPlayer(playerId, 'equipment_changed')
         } else if (report.ended === 'broke') {

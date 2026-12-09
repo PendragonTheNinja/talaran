@@ -18,6 +18,7 @@ import BotCheckFab from './BotCheckFab'
 import BellButton from './BellButton'
 import CrierNotice from './CrierNotice'
 import AwayNote from './AwayNote'
+import TipCard from './TipCard'
 import ChronicleNotice from './ChronicleNotice'
 import FillingGem from './FillingGem'
 import EventStandings, { type Standings } from './EventStandings'
@@ -2249,6 +2250,17 @@ export default function GameView({
     : currentAction === 'container_open' ? openingKind
     : null
 
+  // Five minutes with nothing running: the one-time Manual tip (server
+  // services/tips.ts), asked for once a visit; the server gives it once ever.
+  useEffect(() => {
+    if (currentAction || sessionStorage.getItem('talaran-tip-manual')) return
+    const t = setTimeout(() => {
+      try { sessionStorage.setItem('talaran-tip-manual', '1') } catch { /* asked again next visit */ }
+      apiFetch('/api/tips/offer', { method: 'POST', body: JSON.stringify({ key: 'manual' }) }).catch(() => { /* not this time */ })
+    }, 5 * 60_000)
+    return () => clearTimeout(t)
+  }, [currentAction])
+
   // ── Derived values ────────────────────────────────────────────────
   const woodcuttingNodes = locationData?.nodes.filter(n => n.skill === 'woodcutting') || []
   const miningNodes = locationData?.nodes.filter(n => n.skill === 'mining') || []
@@ -2757,6 +2769,8 @@ export default function GameView({
           <ChronicleNotice />
           {/* Last: it waits behind the Crier's and Wenna's cards, which share its place. */}
           <AwayNote />
+          {/* Behind every other card: a tip waits its turn (TipCard.tsx). */}
+          <TipCard />
 
         </div>
       </div>

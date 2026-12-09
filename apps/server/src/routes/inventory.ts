@@ -8,6 +8,7 @@ import { openableItemIds, startOpening } from '../services/containers';
 import { botCheckGate } from '../services/botCheck';
 import { provisionSeconds } from '../lib/provisionSeconds';
 import { lockedItemIds, setItemLock } from '../services/itemLocks';
+import { offerTip, tipOffered } from '../services/tips';
 
 const router = Router();
 
@@ -118,6 +119,13 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
       });
     }
 
+    // A locked chest in the pack: who opens locks (services/tips.ts).
+    if (!tipOffered(playerId, 'locked_chest')) {
+      const names = inventory.map((i: any) => i.name);
+      if (names.length && await db('chest_locks').whereIn('locked_item', names).where({ is_active: true }).first()) {
+        void offerTip(playerId, 'locked_chest');
+      }
+    }
     res.json({ inventory, openContainers });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });

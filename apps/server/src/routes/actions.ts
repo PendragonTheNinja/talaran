@@ -13,6 +13,7 @@ import { pushToPlayer } from '../lib/realtime';
 import { lastCompletion } from '../lib/lastCompletion';
 import { inputMsFrom, noteBehaviour } from '../services/behaviour';
 import { raiseAlert } from '../services/staffAlerts';
+import { offerTip } from '../services/tips';
 
 const router = Router();
 
@@ -187,6 +188,7 @@ const handleBotCheckAnswer = async (req: AuthRequest, res: Response) => {
     // goes to all of them); answered on one, it must close on the others too,
     // or each asks again (forum, 2026-11-04).
     pushToPlayer(playerId, 'bot_check_passed', {});
+    void offerTip(playerId, 'bot_check');
 
     // If an action was frozen waiting on this check, un-freeze it and let the
     // next game tick finish it exactly where it left off. The freeze always

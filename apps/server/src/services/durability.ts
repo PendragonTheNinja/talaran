@@ -12,6 +12,8 @@
 import type { Knex } from 'knex'
 import { Rng } from '../lib/combatMath'
 import { jewelryPiece, noteJewelry, payJewelry } from './jewelry'
+import { afterCommit } from '../lib/afterCommit'
+import { offerTip } from './tips'
 
 export interface WearableItem {
     id: number
@@ -85,6 +87,8 @@ export async function wearItemByRule(
         .merge({ uses: trx.raw('player_item_wear.uses + 1') })
         .returning('uses')
     const uses = Number(row?.uses ?? 1)
+    // The last sure use: a one-time tip, after the work commits (services/tips.ts).
+    if (uses === rule.guaranteedUses) afterCommit(trx, () => offerTip(playerId, 'sure_uses', { item: item.name }))
     if (uses <= rule.guaranteedUses) return false
     if (rng() * 100 >= rule.breakChancePct) return false
     await trx('player_item_wear').where({ player_id: playerId, item_id: item.id }).update({ uses: 0 })

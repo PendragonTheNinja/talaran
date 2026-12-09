@@ -9,6 +9,8 @@ import { afterCommit } from '../lib/afterCommit';
 import { noteDeed, LEVEL_MILESTONES, TOTAL_LEVEL_STEP } from './chronicle';
 import { activeXpPerHour } from '../lib/xpRates';
 import { raiseAlert } from './staffAlerts';
+import { offerTip } from './tips';
+import { CARPENTRY_REQ as TALLY_CARPENTRY } from './tally';
 
 // XP curve — one formula, no branches. Derivation + rate ladder: docs/xp-rebalance.md
 //
@@ -251,7 +253,10 @@ export async function awardXp(
         const after = levelFromXp(total);
         const name = skillName;
         afterCommit(x, () => noteLevelDeeds(playerId, name, before, after));
+        afterCommit(x, () => levelTips(playerId, name, before, after));
     }
+    // The first Talar of one's own: where spells are learned (services/tips.ts).
+    if (skillName === 'Talar') afterCommit(x, () => offerTip(playerId, 'first_talar'));
     pushToPlayerAfterCommit(x, playerId, 'skill_xp_changed', {
         skillName,
         xp: total,
@@ -261,6 +266,19 @@ export async function awardXp(
         delta: xp,
         leveledUp,
     });
+}
+
+/**
+ * One-time tips a level-up may bring (services/tips.ts): the first second tier
+ * of any skill with tiers of work (not combat's, not Wayfaring), and the
+ * Carpentry level that builds tally boards.
+ */
+async function levelTips(playerId: number, skill: string, before: number, after: number): Promise<void> {
+    if (skill === 'Carpentry' && before < TALLY_CARPENTRY && after >= TALLY_CARPENTRY) void offerTip(playerId, 'tally_boards');
+    if (before < 13 && after >= 13 && skill !== 'Wayfaring') {
+        const row = await db('skills').where({ name: skill }).first('type');
+        if (row && row.type !== 'combat') void offerTip(playerId, 'tier_two', { skill });
+    }
 }
 
 /**

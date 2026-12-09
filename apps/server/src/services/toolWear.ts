@@ -32,6 +32,8 @@ import { takeItemsWithin } from './inventory'
 import { isLiquid } from './liquids'
 import { parseTable } from './foraging'
 import { listWords } from '../lib/listWords'
+import { offerTip } from './tips'
+import { afterCommit } from '../lib/afterCommit'
 
 /** The slots a hand tool may be worn in. */
 const HAND_COLUMNS = ['mainhand_item_id', 'offhand_item_id', 'hands_item_id'] as const
@@ -454,6 +456,7 @@ async function wearStationSlots(
             if (!item) continue
             if (!(await wearItemByRule(trx, playerId, item, toolRule(item, skill, timerSeconds, rules), Math.random))) continue
             await trx('workstation_slots').where({ id: slot.id }).update({ broken_at: trx.fn.now() })
+            afterCommit(trx, () => offerTip(playerId, 'broken_bench_tool', { item: item.name }))
             broken.push(item.name)
         }
         if (broken.length) await incrementStats(playerId, { total_tools_broken: broken.length }, trx)

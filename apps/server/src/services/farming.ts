@@ -1,4 +1,5 @@
 import db from '../db';
+import { offerTip } from './tips';
 import { logger } from '../lib/logger';
 import { levelFromXp, levelTaper } from './xp';
 import { incrementStats } from './stats';
@@ -489,6 +490,8 @@ export async function getFarmState(playerId: number) {
     } : null;
 
     await refreshFallow(property.id);
+    // A homestead's first look: how soil works (services/tips.ts).
+    void offerTip(playerId, 'homestead');
 
     const plots = await db('farm_plots').where({ property_id: property.id }).orderBy('slot_index', 'asc');
     // Places count across every field the player owns, on every island (lib/holdingShare.ts).

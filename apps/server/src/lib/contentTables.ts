@@ -57,6 +57,7 @@ export const CONTENT_TABLES: Record<string, ContentTableMeta> = {
     npcs:                        { label: 'NPCs',                  group: 'World',      snapshot: true, editable: true },
     npc_dialogues:               { label: 'NPC Dialogues',         group: 'World',      snapshot: true, editable: true },
     npc_rare_lines:              { label: 'NPC Rare Lines',        group: 'World',      snapshot: true, editable: true },
+    tips:                        { label: 'Tips',                  group: 'World',      snapshot: true, editable: true },
     resource_nodes:              { label: 'Resource Nodes',        group: 'Gathering',  snapshot: true, editable: true },
     foraging_habitats:           { label: 'Foraging Habitats',     group: 'Gathering',  snapshot: true, editable: true },
     fish_species:                { label: 'Fish Species',          group: 'Fishing',    snapshot: true, editable: true },

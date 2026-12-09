@@ -91,6 +91,15 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
     const [placePictures, setPlacePictures] = useState(scenePicturesOn)
     // Pins on the Island Map: this device only (lib/mapPins.ts).
     const [mapPins, setMapPinsState] = useState(mapPinsOn)
+    // One-time tips, on or off for the account (server services/tips.ts).
+    const [tipsOn, setTipsOn] = useState<boolean | null>(null)
+    useEffect(() => {
+        apiFetch<{ on: boolean }>('/api/tips').then(d => setTipsOn(d.on)).catch(() => { /* hidden until known */ })
+    }, [])
+    const switchTips = (on: boolean) => {
+        setTipsOn(on)
+        apiFetch('/api/tips/switch', { method: 'POST', body: JSON.stringify({ on }) }).catch(() => setTipsOn(!on))
+    }
     // A picture of the work behind the scene while it runs: this device only (lib/workPictures.ts).
     const [workPictures, setWorkPicturesState] = useState(workPicturesOn)
     // Rows of the pack shown at once: this device only (lib/packRows.ts).
@@ -656,6 +665,23 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
                                 </div>
                             </div>
                         </div>
+
+                        {tipsOn !== null && (
+                        <div className="settings-toggle-row">
+                            <div className="settings-toggle-info">
+                                <span className="settings-toggle-label">Tips</span>
+                                <span className="muted-text" style={{ fontSize: '13px' }}>
+                                    A short card the first time you meet something new: a tool past its sure uses, a fall, a locked chest. Each shows once. Saved on your account.
+                                </span>
+                            </div>
+                            <button
+                                className={`settings-toggle-btn ${tipsOn ? 'active' : 'muted'}`}
+                                onClick={() => switchTips(!tipsOn)}
+                            >
+                                {tipsOn ? 'On' : 'Off'}
+                            </button>
+                        </div>
+                        )}
 
                         <div className="settings-toggle-row">
                             <div className="settings-toggle-info">

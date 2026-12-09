@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
 import db from '../db';
+import { offerTip } from './tips';
 import { logger } from '../lib/logger';
 import { holdingShare } from '../lib/holdingShare';
 import { homesteadPlace } from './islands';
@@ -1146,6 +1147,8 @@ export async function getHusbandryState(playerId: number, opts: { settleMaturity
     }
 
     const penRows = await db('player_pens').where({ property_id: property.id }).orderBy('slot_index', 'asc');
+    // A first pen: how animal clocks work (services/tips.ts).
+    if (penRows.length) void offerTip(playerId, 'first_pen');
     const now = Date.now();
     const pens = [];
 

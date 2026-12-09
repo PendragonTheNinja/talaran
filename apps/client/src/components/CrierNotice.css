@@ -525,3 +525,8 @@
 .away-note-actions { flex: none; display: flex; justify-content: flex-end; margin-top: 8px; }
 /* One card at a time in that spot: the Crier's and Wenna's come first. */
 .crier-notice:not(.away-note) ~ .away-note { display: none; }
+
+/* One-time tips (TipCard.tsx): wait behind every other card here, as the
+   away note does. */
+.crier-notice:not(.tip-card) ~ .tip-card { display: none; }
+.tip-card-actions { gap: 8px; }

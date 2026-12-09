@@ -2,7 +2,8 @@ import type { Knex } from 'knex'
 import db from '../db'
 import { logger } from '../lib/logger'
 import { afterCommit } from '../lib/afterCommit'
-import { pushToAll, pushToPlayer, pushToRoom } from '../lib/realtime'
+import { onlinePlayers, pushToAll, pushToPlayer, pushToRoom } from '../lib/realtime'
+import { offerTip } from './tips'
 import { SERVER_ERROR } from '../lib/serviceResult'
 import { tierOfLevel } from '../lib/tiers'
 import { announceServer } from './records'
@@ -238,6 +239,8 @@ export async function invasionSweep(): Promise<void> {
         await db('fighting_spots').where({ world_event_id: row.id }).update({ is_active: true })
         if (row.announcement) await announceServer(row.announcement)
         pushToRoom(`location_${row.location_id}`, 'tear_changed', { locationId: row.location_id, open: true })
+        // Everyone here now meets their first tear (services/tips.ts).
+        for (const pid of onlinePlayers()) void offerTip(pid, 'tear')
     }
 
     // Tears whose time is up, held or not.
