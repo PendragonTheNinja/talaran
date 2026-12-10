@@ -4,6 +4,8 @@
 
 ## Before you start
 
+> **How to write a prompt is now `docs/image-prompting.md`** (Nano Banana 3, Nathan's five beats and backgrounds, 2026-12-10). It supersedes the style lines below; this file stays the list of what is wanted.
+
 - **Transparency.** Nano Banana does not reliably give a transparent background. Every prompt below asks for a plain white background; cut it out afterwards (Photopea's "Remove BG", remove.bg, or Canva) and save as PNG.
 - **Sizes.** Generate square at whatever size Flow gives, then scale down to the size listed. Scaling down sharpens; never scale up.
 - **Names.** Item and creature files are the name with spaces as underscores and apostrophes dropped (`Huntsman's Bow` is `Huntsmans_Bow.png`). Badges are `images/badges/<badge_key>.png`.
