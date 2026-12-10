@@ -34,7 +34,7 @@ Everything a character earned or built, and the world's record of it:
 - **Belongings:** inventory, equipment, loadouts, liquids, bait, tool wear, the open Talar gem, death loadouts, ground items.
 - **Gold:** `players.gold` to 0 and every `gold_ledger` row, so the ledger still sums to the purse (CLAUDE.md §4.7).
 - **Property:** homesteads, fields, pens, animals, storage, shops, listings, buy orders, shop history, hires and partners, workstations, kilns, vats, brews, tally boards and licences, boats and voyages, portals.
-- **Progress:** quests, errands, daily tasks, feats (except the supporter steps), pets found while playing, bestiary kills, fishing and foraging discoveries, exploration, records, hints, buffs, travel log, ship's log.
+- **Progress:** quests, errands, daily tasks, feats (except the supporter steps), pets found while playing, bestiary kills, fishing and foraging discoveries, exploration, records, hints, buffs, travel log, ship's log, and the one-time tips each player has seen (`player_tips`), with tips turned back on for anyone who switched them off, so every account meets them afresh (Nathan, 2026-12-10).
 - **The world's history:** item firsts, road firsts, skill milestone firsts, museum gifts (cases empty again; the Patrons plaque reads from Talers, so it stays), the Chronicle's days and deeds, islet names and proposals (decided 2026-11-29), ore veins, world events and their shares, invasion rewards, loot logs, chat history, trades.
 - **Guests:** every guest account is deleted outright (a guest cannot hold Talers, so nothing blocks it).
 

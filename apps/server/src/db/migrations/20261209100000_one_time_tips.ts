@@ -6,8 +6,8 @@ import type { Knex } from 'knex';
 // row a moment, `{name}` filled from what the moment knows); which tips a
 // player has been given is `player_tips`, whose unique pair is the gate, so a
 // tip is offered once ever. `player_settings.show_tips` turns them off.
-// The 1.0 wipe KEEPS player_tips (scripts/wipe1_0.ts): a returning player
-// has met these already.
+// The 1.0 wipe CLEARS player_tips and turns show_tips back on (scripts/wipe1_0.ts;
+// Nathan, 2026-12-10): every account meets the tips afresh.
 
 const TIPS: { key: string; title: string; body: string }[] = [
     {

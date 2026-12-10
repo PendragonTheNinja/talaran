@@ -31,7 +31,7 @@ import { ALPHA_ARCHIVE } from '../lib/alphaArchive';
 /** Untouched: accounts, money, purchases, settings, moderation, community. */
 const KEEP = [
     'taler_purchases', 'taler_ledger', 'taler_adjustments', 'store_gifts', 'player_unlocks',
-    'player_settings', 'player_palettes', 'push_subscriptions', 'player_journal_notes', 'player_ignores', 'player_friendships', 'player_tips',
+    'player_settings', 'player_palettes', 'push_subscriptions', 'player_journal_notes', 'player_ignores', 'player_friendships',
     'mod_permissions', 'mutes', 'warnings', 'filter_flags', 'filter_warnings',
     // anti-cheat evidence (docs/anti-cheat-plan.md)
     'player_connections', 'player_sessions', 'behaviour_events', 'input_hourly', 'known_households', 'known_household_members',
@@ -54,7 +54,7 @@ const CLEAR = [
     'player_actions', 'combat_fights', 'player_inventory', 'player_equipment', 'player_loadouts', 'death_loadouts',
     'player_liquids', 'player_bait', 'player_item_wear', 'player_buffs', 'player_round_buffs', 'larder_wards',
     'player_skills', 'player_stats', 'player_talar', 'player_talar_open_gem', 'player_spells',
-    'player_away', 'player_away_gains', 'ready_reminders_sent',
+    'player_away', 'player_away_gains', 'ready_reminders_sent', 'player_tips',
     'player_quests', 'player_quest_objectives', 'player_errands', 'errand_log', 'player_daily_tasks', 'player_daily_accepts', 'player_item_locks',
     'player_creature_kills', 'player_drop_luck', 'player_sea_chest_luck', 'player_hints',
     'player_exploration', 'player_fishing_discoveries', 'player_fishing_records', 'player_foraging_discoveries',
@@ -215,6 +215,9 @@ async function wipe(trx: Knex.Transaction): Promise<string[]> {
     await tidyWorn(trx, keptIds);
     for (const id of keptIds) await setUpNewPlayerWithin(trx, id, { noteArrival: false });
     say(`Accounts reset to a new character in Talador: ${keptIds.length}.`);
+    // Every account meets the tips afresh, even one that turned them off (Nathan, 2026-12-10; services/tips.ts).
+    const tipsBack = await trx('player_settings').where({ show_tips: false }).update({ show_tips: true });
+    say(`Tips turned back on for ${tipsBack} account${tipsBack === 1 ? '' : 's'}.`);
 
     // ── After: check, or roll back ──
     say('');
