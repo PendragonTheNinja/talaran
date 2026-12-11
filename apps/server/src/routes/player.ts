@@ -14,6 +14,7 @@ import { getTalarState } from '../services/talar';
 import { changeName, formerName, nameChangeState } from '../services/nameChange';
 import { requireTrusted, trustOf } from '../lib/trust';
 import { failureStatus } from '../lib/serviceResult';
+import { announceArrival } from '../services/arrivals';
 
 const router = Router();
 
@@ -131,7 +132,9 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   router.post('/welcome-seen', requireAuth, async (req: AuthRequest, res: Response) => {
     const playerId = req.player!.playerId;
     try {
-      await db('players').where({ id: playerId }).update({ has_seen_welcome: true });
+      // Only the first time it flips: the newcomer's line in world chat (services/arrivals.ts).
+      const first = await db('players').where({ id: playerId, has_seen_welcome: false }).update({ has_seen_welcome: true });
+      if (first === 1) void announceArrival(playerId);
       res.json({ success: true });
     } catch (err) {
       res.status(500).json({ error: 'Server error' });

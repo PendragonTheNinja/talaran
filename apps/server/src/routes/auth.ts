@@ -18,6 +18,7 @@ import { sendVerification, sendVerificationLater, verifyEmail } from '../service
 import { recordConnection, seenFromRequest, checkBanEvasion } from '../services/connections';
 import { staffOnlyMode } from '../services/serverFlags';
 import { deviceRefusalWithin, inboxTaken, isThrowawayEmail, recordRegistrationWithin, THROWAWAY_EMAIL } from '../services/accountLinks';
+import { announceArrival } from '../services/arrivals';
 
 /** A refusal from inside an account's transaction: thrown so it rolls back (CLAUDE.md §4.3). */
 class DoorRefusal extends Error {}
@@ -529,6 +530,8 @@ router.post('/upgrade', requireAuthToClaim, async (req: AuthRequest, res: Respon
     const token = await issueSession(playerId);
     checkBanEvasion(playerId, seen).catch((err) => logger.warn(`ban evasion check failed: ${err}`));
     sendVerificationLater(playerId);
+    // A guest is announced only once kept (services/arrivals.ts).
+    void announceArrival(playerId);
 
     res.json({ token, player: { id: playerId, username: name.value, email, is_guest: false } });
   } catch (err) {
