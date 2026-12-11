@@ -1621,6 +1621,7 @@ export default function GameLayout({
           closing={settingsClosing}
           initialTab={settingsTab}
           onLogout={onLogout}
+          switchTo={playerData?.player?.switch_to}
         />
       )}
 

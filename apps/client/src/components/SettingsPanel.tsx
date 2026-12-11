@@ -31,6 +31,7 @@ import { PACK_ROWS_MAX, PACK_ROWS_MIN, packRows, setPackRows } from '../lib/pack
 import { sceneButtonsMode, setSceneButtonsMode, type SceneButtonsMode } from '../lib/sceneButtons'
 import { CHAT_START_CHOICES, chatStartChoice, setChatStartChoice, type ChatStartId } from '../lib/chatChannel'
 import ErrorLine from './ErrorLine'
+import AccountSwitchButton from './AccountSwitchButton'
 
 type SettingsTab = 'profile' | 'account' | 'chat' | 'game' | 'combat' | 'themes'
 
@@ -43,9 +44,12 @@ interface SettingsPanelProps {
      *  wrapped onto a second row on its own below about 1400px. The phone's
      *  drawer keeps its own. */
     onLogout?: () => void
+    /** The owner's account switch (server lib/accountPair.ts): the other
+     *  account of the pair, sent only to those two accounts. */
+    switchTo?: { id: number; username: string }
 }
 
-export default function SettingsPanel({ onClose, closing, initialTab, onLogout }: SettingsPanelProps) {
+export default function SettingsPanel({ onClose, closing, initialTab, onLogout, switchTo }: SettingsPanelProps) {
     // GameLayout remounts the panel (key) when it is asked to open at a tab.
     const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'account')
     const highlightName = useHighlightName()
@@ -304,6 +308,7 @@ export default function SettingsPanel({ onClose, closing, initialTab, onLogout }
             <div className="settings-header">
                 <h3 className="gold-text">Settings</h3>
                 <div className="settings-header-actions">
+                    {switchTo && <AccountSwitchButton to={switchTo} />}
                     {onLogout && (
                         <button className="btn btn-red settings-logout" onClick={onLogout}>Log Out</button>
                     )}

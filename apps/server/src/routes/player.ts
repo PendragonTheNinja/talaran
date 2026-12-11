@@ -15,6 +15,7 @@ import { changeName, formerName, nameChangeState } from '../services/nameChange'
 import { requireTrusted, trustOf } from '../lib/trust';
 import { failureStatus } from '../lib/serviceResult';
 import { announceArrival } from '../services/arrivals';
+import { pairedAccountFor } from '../lib/accountPair';
 
 const router = Router();
 
@@ -61,6 +62,13 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     // email: the game shows the banner that asks for it (lib/trust.ts).
     player.needs_email_verification = !player.is_guest && !trustOf(player).trusted;
     delete player.email_verified_at;
+    // The owner's account switch (lib/accountPair.ts): only the two accounts
+    // of OWNER_ACCOUNT_PAIR ever carry this, so no other page draws the button.
+    const pairedId = pairedAccountFor(playerId);
+    if (pairedId) {
+      const other = await db('players').select('id', 'username').where({ id: pairedId }).first();
+      if (other) player.switch_to = { id: other.id, username: other.username };
+    }
 
     // Get all skills with player XP
     const skills = await db('skills')

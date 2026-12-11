@@ -14,6 +14,9 @@ export interface Player {
   /** Staff: admins and moderators see staff alerts (StaffAlertToast.tsx). */
   is_admin?: boolean
   is_mod?: boolean
+  /** The owner's account switch (server lib/accountPair.ts): only the two
+   *  accounts of OWNER_ACCOUNT_PAIR ever carry it. */
+  switch_to?: { id: number; username: string }
 }
 
 export interface PlayerSkill {

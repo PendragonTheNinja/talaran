@@ -19,6 +19,8 @@ import { recordConnection, seenFromRequest, checkBanEvasion } from '../services/
 import { staffOnlyMode } from '../services/serverFlags';
 import { deviceRefusalWithin, inboxTaken, isThrowawayEmail, recordRegistrationWithin, THROWAWAY_EMAIL } from '../services/accountLinks';
 import { announceArrival } from '../services/arrivals';
+import { pairedAccountFor } from '../lib/accountPair';
+import { logStaffAction } from '../services/staffLog';
 
 /** A refusal from inside an account's transaction: thrown so it rolls back (CLAUDE.md §4.3). */
 class DoorRefusal extends Error {}
@@ -225,6 +227,48 @@ router.post('/login', async (req: Request, res: Response) => {
     res.json({ token, player: { id: player.id, username: player.username, email: player.email } });
   } catch (err) {
     logger.error(`Login error: ${err}`);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// --- The owner's account switch (lib/accountPair.ts) -----------------------
+//
+// From one account of OWNER_ACCOUNT_PAIR to the other, and from nowhere else.
+// Nothing is read from the body: who is asking is the session, and where it
+// goes is the other half of the pair. The account switched to passes every
+// check a login makes (staff-only mode, deletion, bans), is noted in the
+// connection log as a login, and the switch is written to the staff log.
+router.post('/switch', requireAuth, async (req: AuthRequest, res: Response) => {
+  const fromId = req.player!.playerId;
+  const toId = pairedAccountFor(fromId);
+  if (!toId) {
+    res.status(403).json({ error: 'Not available.' });
+    return;
+  }
+  try {
+    const target = await db('players')
+      .select('id', 'username', 'email', 'is_admin', 'is_mod', 'is_guest', 'is_banned', 'banned_until', 'delete_after', 'deleted_at')
+      .where({ id: toId })
+      .first();
+    if (!target || target.is_guest || target.deleted_at || target.delete_after) {
+      res.status(403).json({ error: 'That account cannot be switched to.' });
+      return;
+    }
+    if (target.is_banned || (target.banned_until && new Date(target.banned_until) > new Date())) {
+      res.status(403).json({ error: 'That account is banned.' });
+      return;
+    }
+    if (!target.is_admin && !target.is_mod && closedToPlayers(res)) return;
+
+    recordConnection(target.id, seenFromRequest(req), 'login');
+    await db('players').where({ id: target.id }).update({ last_login: new Date() });
+    const token = await issueSession(target.id);
+    await logStaffAction(fromId, target.id, 'account_switch', { from: fromId, to: target.id });
+
+    logger.info(`Account switch: ${fromId} -> ${target.username} (${target.id})`);
+    res.json({ token, player: { id: target.id, username: target.username, email: target.email } });
+  } catch (err) {
+    logger.error(`Account switch error: ${err}`);
     res.status(500).json({ error: 'Server error' });
   }
 });
