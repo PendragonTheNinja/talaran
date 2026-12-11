@@ -89,13 +89,15 @@
   font-size: calc(15px * var(--chat-scale, 1));
 }
 
-/* "/me waves": name and action as one italic line in the channel's colour. */
-.chat-emote {
+/* "/me waves": name and action as one italic line in the channel's colour.
+   Not .chat-emote: that is the emote picture (Cosmetics.css), whose nudge
+   down made every /me line taller than the rest (2026-12-11). */
+.chat-action {
   font-size: calc(15px * var(--chat-scale, 1));
   font-style: italic;
 }
 
-.chat-emote-name {
+.chat-action-name {
   font-size: calc(16px * var(--chat-scale, 1));
 }
 

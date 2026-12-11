@@ -192,9 +192,9 @@ export default function ChatMessageLine({ msg, onOpenForum, onPlayerClick, menti
                     [{CHANNEL_SHORT[msg.channel] || msg.channel}]
                 </span>
                 {' '}
-                <span className="chat-emote" style={{ color }}>
+                <span className="chat-action" style={{ color }}>
                     <span
-                        className="chat-emote-name"
+                        className="chat-action-name"
                         onClick={() => onPlayerClick?.(msg.playerName)}
                         style={{ cursor: onPlayerClick ? 'pointer' : 'default' }}
                     >
