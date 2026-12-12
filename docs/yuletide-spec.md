@@ -1,8 +1,8 @@
 # Yuletide and the festival island: spec
 
-*Drafted 2026-12-12 with Nathan. Status: DRAFT for review; nothing is built. Names in [brackets] are placeholders until Nathan picks them.*
+*Drafted 2026-12-12 with Nathan. Status: DRAFT for review; nothing is built. Names in [brackets] are still open.*
 
-The festival island is one island that opens for a holiday and closes after it. It is re-dressed for each holiday (names, descriptions, pictures, actions, and drops), and only Yuletide is built now. On it, most skills can be trained at **+25% XP**, the work yields **holiday goods** instead of ordinary ones, and those goods make festive tools, feast food, and year-stamped collectibles.
+The festival island, **Revelisle** (Nathan, 2026-12-12; one name for every holiday, only its places are re-dressed), is one island that opens for a holiday and closes after it. It is re-dressed for each holiday (names, descriptions, pictures, actions, and drops), and only Yuletide is built now. On it, most skills can be trained at **+25% XP**, the work yields **holiday goods** instead of ordinary ones, and those goods make festive tools, feast food, and year-stamped collectibles.
 
 Inspiration: Syrnia's holiday events, as a kind of thing to have (a yearly rare in a series, things made from rare finds, a tree to dress). Nothing of Syrnia's own is copied: no striped or spotted fish series, no rabbit-fur stockings.
 
@@ -66,12 +66,12 @@ Island actions are **not level-gated, and their tier is the player's own.** A Yu
 
 | Place | What is there |
 |---|---|
-| **[Festival town]**, the landing | The ferry, a tavern (feasts, §6.2), public benches (smithy, carpentry, cooking, crafting) that lend their tools and never wear them, **the Yule tree** (§7.3), and the season vendor if built (§8). |
-| **[The fir wood]** | Woodcutting: Yule firs. Foraging: holly, winterberries, mistletoe. |
-| **[The frozen mere]** | Fishing through the ice. |
-| **[The ice caves]** | Mining: [rime ore]. |
-| **[The white hills]** | Hunting: the Yule Goat and [another]. Wayfaring: sled runs. |
-| **[The troll hollow]** | Combat: a fighting spot for the season's creatures. |
+| **Hollyport**, the landing | The ferry, a tavern (feasts, §6.2), public benches (smithy, carpentry, cooking, crafting) that lend their tools and never wear them, **the Yule tree** (§7.3), and the season vendor if built (§8). |
+| **The Hushfirs** | Woodcutting: Yule firs. Foraging: holly, winterberries, mistletoe. |
+| **Glassmere** | Fishing through the ice. |
+| **Hoarfrost Deep** | Mining: rime ore. |
+| **Jinglebrook Rise** | Hunting: the Yule Goat and ptarmigan. Wayfaring: sled runs. |
+| **Grumblegulch** | Combat: a fighting spot for the season's creatures (§9.1). |
 
 Roads between them are walked as everywhere, paying Wayfaring at the normal foot rate (+25%).
 
@@ -89,11 +89,11 @@ Every action pays XP for the player's own level (§2.1). Timers follow each skil
 |---|---|---|
 | **Woodcutting** | Fell Yule firs | **Yule fir logs**; now and then a **Yule log** (smithy fuel). |
 | **Carpentry** | Shape a Yule tool rod; build toys | **Yule tool rods** (from logs, no sawing step); **toys** (wooden horse, sled) for the tree or the stockings. |
-| **Mining** | Dig in the ice caves | **[Rime ore]**. |
-| **Smithing** | Smelt and forge | **[Rimesteel] bars** (smelted with Yule logs, no Charc), **sleigh bells**, and the **festive tools** (§5). |
+| **Mining** | Dig in the ice caves | **Rime ore**. |
+| **Smithing** | Smelt and forge | **Rimesteel bars** (smelted with Yule logs, no Charc), **sleigh bells**, and the **festive tools** (§5). |
 | **Fishing** | Fish through the ice | Holiday fish for the feast. |
 | **Foraging** | Gather in the fir wood | Holly, winterberries, mistletoe, pine cones. |
-| **Hunting** | Track the Yule Goat | **Goat fur** (stocking cuffs), **goat meat** (the feast). |
+| **Hunting** | Track the Yule Goat and ptarmigan | **Goat fur** (stocking cuffs) and **goat meat** (the feast); **ptarmigan down** (ornaments, stockings) and **ptarmigan** (the feast). |
 | **Cooking** | Cook at the hearth | **Festive dishes** (§6.1) and the **Yule Feast** (§6.2). |
 | **Crafting** | Make ornaments, stitch stockings | **Ornaments** (for the tree), **stocking parts**, and the **Yule stocking** (§7.2). |
 | **Wayfaring** | Sled runs, walking the island | Foot XP +25%; finds on the road as on any road (holiday finds rows, `road_finds` with the festival region). |
@@ -104,7 +104,7 @@ Every action pays XP for the player's own level (§2.1). Timers follow each skil
 ## 5. Festive tools
 
 - **Which tools:** hatchet, pickaxe, fishing rod, and bow (the four island gathering tools). Weapons and armor: **not this year** (open, §10).
-- **How they are made:** **[rimesteel] bars + a Yule tool rod**, at the island's smithy (or any smithy). One recipe per tool, Smithing, no level requirement, XP at the player's level.
+- **How they are made:** **rimesteel bars + a Yule tool rod**, at the island's smithy (or any smithy). One recipe per tool, Smithing, no level requirement, XP at the player's level.
 - **Their tier:** `items.tier` 1 (it is obtainable at level 1). Working tier per §2.3.
 - **Wear:** as a tier 1 tool everywhere (`tool_durability_tiers`), including on the island. Public benches on the island lend tools, so nobody is stranded by a break (the circularity rule).
 - **All year:** usable anywhere as a tier 1 tool; at their best again next Yuletide.
@@ -132,9 +132,13 @@ All tradeable, none useful in work.
 
 ### 7.1 The snowglobe of the year
 
-- One rare per Yuletide: **"Yuletide Snowglobe (2026)"**. A rare find from **any** action on the island.
-- **Each year's globe holds a scene from that year in Talaran**, taken from what Wenna's Chronicle recorded (2026: perhaps the first ferry to Antura, or the islets being named). Its description says so. Never made again.
-- **Rate (open):** about one per **25 hours** of island work for one player, so a dedicated player finds one or two in a season and the rest come through trade.
+- One per Yuletide: **"Yuletide Snowglobe (2026)"**, made, not found (Nathan, 2026-12-12):
+  - **A clear-ice orb**, the rare part: any action on the island may turn one up. Tradeable, so a lucky woodcutter can sell one to a crafter.
+  - **This year's carved scene**, by Carpentry: a recipe that exists only this season ("Carved Scene: [the 2026 scene]").
+  - **Fresh snow**, by Foraging.
+  - **Crafting** puts the three together.
+- **Each year's globe holds a scene from that year in Talaran**, taken from what Wenna's Chronicle recorded. Its description says so. Never made again. The 2026 scene is open (§10).
+- **The orb's rate (open):** about one per **25 hours** of island work for one player, so a dedicated player makes one or two in a season and the rest come through trade.
 
 ### 7.2 The Yule stocking
 
@@ -154,11 +158,40 @@ A museum exhibit with a case row for each year's collectibles (snowglobe, stocki
 
 ---
 
-## 8. The season vendor (open, recommended)
+## 8. The season vendor and [Yule Marks]
 
-A vendor in the festival town who takes holiday goods for **Yuletide tokens**, which **cannot be traded** (as Crier's Chits). Tokens buy what the season offers: a festive tool's head ready-made, extra ornaments, a title. Gold never enters it, so nobody can sell their way to gold. **Not decided** (§10).
+Agreed in principle (Nathan, 2026-12-12); the name and the prices are open.
 
----
+**What it is for:** spare holiday goods always have somewhere to go, so every action is worth something until the last day; a steady road beside the luck of the orb and the pet; and nothing on the island ever turns into gold.
+
+### 8.1 The currency
+
+- **Cannot be traded, given, dropped, or stored.** A currency that could be traded would be a second gold.
+- **One for each holiday**; Yuletide's buys Yuletide things.
+- **Kept from year to year**, spent only at that holiday's vendor while Revelisle is open.
+- **Every change is a ledger row** (as `crier_chit_ledger`), the balance a column held at `>= 0` by a CHECK, and the vendor gets a race:check scenario.
+
+### 8.2 Earning
+
+Hand holiday goods to the vendor in Hollyport. Each good has a fixed price in [Marks], the same for everyone, worked out from the time it takes to gather or make at an ordinary pace, so that **an hour of island work handed in is worth about 100 [Marks]**. A higher level gathers faster (timers fall with level) and so earns faster, as gold does everywhere else. Hanging an ornament on the tree pays a few as well.
+
+### 8.3 What it sells (draft prices, at about 100 an hour)
+
+| Item | Price | About | Why |
+|---|---|---|---|
+| A festive dish | 50 | 30 min | For a player who does not cook. |
+| The Yule Feast | 300 | 3 h | For a group without a cook. |
+| A bundle of 5 ornaments | 150 | 1.5 h | Anyone can help dress the tree. |
+| A Yule tool rod | 200 | 2 h | Skips the Carpentry step. |
+| A festive tool head (hatchet, pickaxe, rod, or bow) | 600 | 6 h | Skips the mining and smelting. |
+| A goat-fur cuff (stocking part) | 400 | 4 h | For a player short on goat fur. |
+| **Hollyport Wreath (2026)** | 2,000 | 20 h | A year-marked keepsake sold only for [Marks], so every player who puts in the time takes one home. Tradeable. |
+| **The title "of Yuletide 2026"** | 1,000 | 10 h | Wearable by the name. |
+| **The badge "Yuletide 2026"** | 1,500 | 15 h | For the profile showcase. |
+
+One of everything (all four tool heads included) costs **8,000**: about two thirds of the roughly 12,800 a player working 8 hours a day for the whole event would earn if they handed everything in, and a casual player of a couple of hours a day (about 3,200) can still take the title and the wreath, or the badge and a tool head. **Never sold:** the orb or the snowglobe, the stocking itself, the pet, ordinary goods, or gold.
+
+The prices are retuned once every action and drop rate is in (§13), the same pass that sets the tree.
 
 ## 9. The Yuletide pet
 
@@ -169,15 +202,19 @@ A vendor in the festival town who takes holiday goods for **Yuletide tokens**, w
 
 ### 9.1 Holiday invaders
 
-Staff may send a holiday tear anywhere, as any tear (`services/invasions.ts`): new creatures with a `realm` of their own ([snow trolls]), dropping holiday goods and rolling the pet. Their art is new.
+The season's creatures, from winter folklore: the **Mari Lwyd**, the **Yule Cat**, **Yule Lads**, **snow trolls**, and **frost imps**. No bosses: the game has none yet (Nathan, 2026-12-12).
+
+- **At Grumblegulch** they are fought as at any fighting spot.
+- **Staff may also send a holiday tear anywhere**, as any tear (`services/invasions.ts`): the same creatures with a `realm` of their own, dropping holiday goods and rolling the pet. Their art is new.
+- **Open:** a creature's level is fixed today. To match the rest of the island, Grumblegulch's creatures would meet each fighter at their own combat level (stats from `lib/combatMath.ts` at that level), and a tear's would keep fixed levels. Matching levels is new work in the fight code.
 
 ---
 
 ## 10. Open questions
 
-1. **Names:** the island, its places, [rime ore] and [rimesteel], the season's creatures.
-2. **The season vendor and its currency** (§8).
-3. **How a snowglobe is made** (§7.1), its rate, and its 2026 scene.
+1. **The currency's name** (§8) and the catalogue's prices.
+2. **The snowglobe's 2026 scene** (§7.1) and the orb's rate.
+3. **Combat at your level** (§9.1): do Grumblegulch's creatures match the fighter's combat level, as every other island action matches the skill?
 4. **The tree:** stages, target, and the full-tree gift. Decided once every action and drop rate is in (Nathan, 2026-12-12).
 
 ---
