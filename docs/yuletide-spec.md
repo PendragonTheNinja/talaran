@@ -17,7 +17,9 @@ Inspiration: Syrnia's holiday events, as a kind of thing to have (a yearly rare 
 | **+25% XP** | On every award earned on the island, through `awardXp` (CLAUDE.md §4 rule 17). |
 | **Skills on the island this year** | Woodcutting, Mining, Smithing, Carpentry, Fishing, Foraging, Hunting, Cooking, Crafting, Wayfaring, and Combat (Melee, Defense, Constitution). **Not this year:** Farming, Husbandry, Talar. |
 | **Festive tools: one tier better, only on the island** | Anywhere else, all year, a festive tool works as **tier 1**. On the island while Yuletide runs, it works as **one tier above the tier the player's own level in that skill allows**. (Mining 12: tier 1 allowed, the tool works as tier 2. Mining 50: tier 5 allowed, works as tier 6. Mining 100: works as "tier 10".) Measured against the skill level, never against tools owned. |
-| **Collectibles are tradeable** | Their value is meant to grow over the years they do not return. |
+| **Collectibles are tradeable, and every one is marked with its year** | "Yuletide Snowglobe (2026)", "Yule Stocking (2026)": a new item row each year, never a reused one, so a 2026 piece is always told from a 2027 one. Their value is meant to grow over the years they do not return. |
+| **No festive weapons or armor** | Tools only (§5). |
+| **Festive goods stay usable all year** | Tools, dishes, and the feast work after the island closes; only the island and its bonuses close. |
 | **A rare Yuletide pet** | Found only by work on the island, or by killing holiday invaders sent through a tear anywhere. |
 
 ---
@@ -50,12 +52,14 @@ Island actions are **not level-gated, and their tier is the player's own.** A Yu
 ### 3.1 How it opens and closes
 
 - A new world event kind, **`festival`**, with no pool and no end other than its time or staff closing it. Staff open it from the admin Events tab like a tear or the merchant.
-- While closed, the island's locations are unreachable: the festival ferry does not sail, and anyone left on the island when it closes is sent to Talador (their running action ends, as travel ends one).
+- While closed, the island's locations are unreachable: the festival ferry does not sail, and anyone left on the island when it closes is sent home to their port (§3.2; their running action ends, as travel ends one).
 - **Daily Step never reaches the island.** Daily Step now walks crossings too (`landGraph` with `crossings`), so the festival region must be left out of its targets, like islets.
 
 ### 3.2 Getting there
 
-- A **free festival ferry** from **Talador** and **Wendhaven** while the event runs: a `location_connections` row per port, `ferry_fare` 0, sailing only while the event is open.
+- A **free festival ferry** from **Talador** and **Wendhaven** while the event runs, a **short crossing of about one minute** (`ferry_seconds` 60), sailing only while the event is open.
+- **The island remembers the port you sailed from** (Nathan, 2026-12-12): the ferry home goes only to that port, so the island is never a quick way between Talador and Wendhaven. Kept per player (one row, set on boarding); a player with none (a fall, staff moving them) goes home to Talador.
+- **When the island closes,** everyone still on it is sent home to the port they came from.
 - A ferry passenger earns no Wayfaring (`docs/sailing-spec.md` §4), as now.
 
 ### 3.3 Places (Yuletide dressing)
@@ -112,7 +116,7 @@ Every action pays XP for the player's own level (§2.1). Timers follow each skil
 
 ### 6.1 Festive dishes (provisions)
 
-Provisions at the strength of a normal provision of the player's own tier, with one twist: **each serves two skills at once** (for example, Wassail for Woodcutting and Mining). Usable all year.
+Provisions at the strength of a normal provision of the player's own tier, with one twist: **each serves two skills at once** (for example, Wassail for Woodcutting and Mining; decided 2026-12-12). Usable all year.
 
 Needs: a provision today names one skill (`items.buff_skill`). A second (`buff_skill_2`, or a list) is a schema change, and `buffTimerBonus` must read it.
 
@@ -159,7 +163,8 @@ A vendor in the festival town who takes holiday goods for **Yuletide tokens**, w
 ## 9. The Yuletide pet
 
 - A `pets` row of kind **`holiday`** tied to the season (it needs a `season` key, since `kind: 'holiday'` today means a bought store pet, `pet:<key>`).
-- Rolled after each paid action **on the island**, and on each **kill of a holiday invader** anywhere, at `chance_one_in` (open). `player_pets`' unique pair is the gate, as for every pet.
+- Rolled after each paid action **on the island**, and on each **kill of a holiday invader** anywhere. `player_pets`' unique pair is the gate, as for every pet.
+- **The rate** (Nathan, 2026-12-12): on average **one pet for a player who works one skill on the island 8 hours a day for the whole event** (16 days, about 128 hours). Rolled by time, not per action, so a long action and a short one are worth the same per hour: the chance per action is its timer in seconds over 128 × 3600. On those odds about two in three such players find it; fewer hours, proportionally fewer.
 - Doubled for the rest of the season when the tree is fully dressed (§7.3).
 
 ### 9.1 Holiday invaders
@@ -171,13 +176,9 @@ Staff may send a holiday tear anywhere, as any tear (`services/invasions.ts`): n
 ## 10. Open questions
 
 1. **Names:** the island, its places, [rime ore] and [rimesteel], the season's creatures.
-2. **The season vendor and tokens** (§8): build it, or not this year?
-3. **Festive weapons and armor:** none this year?
-4. **The snowglobe's rate** (§7.1) and **its 2026 scene**.
-5. **The tree:** stages, target, and the full-tree gift.
-6. **The pet's rate.**
-7. **Festive dishes:** two skills each (needs the schema change), or a plain single-skill provision this year?
-8. **When the island closes,** do festive tools, dishes, and the feast stay usable? (Proposed: yes, all year; only the island and its bonuses close.)
+2. **The season vendor and its currency** (§8).
+3. **How a snowglobe is made** (§7.1), its rate, and its 2026 scene.
+4. **The tree:** stages, target, and the full-tree gift. Decided once every action and drop rate is in (Nathan, 2026-12-12).
 
 ---
 
