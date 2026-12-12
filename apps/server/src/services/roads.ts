@@ -9,9 +9,13 @@
 
 export interface RoadEdge { to: number; seconds: number }
 
-export async function landGraph(x: any): Promise<Map<number, RoadEdge[]>> {
-    const rows = await x('location_connections').whereNotIn(x.raw("coalesce(travel_type, '')"), ['ferry', 'sea'])
-        .select('from_location_id', 'to_location_id', 'base_travel_time', 'is_bidirectional');
+export async function landGraph(x: any, opts: { crossings?: boolean } = {}): Promise<Map<number, RoadEdge[]>> {
+    // With `crossings`, the sea roads between islands count too, at their base
+    // time (Daily Step, services/spells.ts). Islets are never on it: they are
+    // reached by voyage (services/voyages.ts), not by a connection.
+    const q = x('location_connections');
+    if (!opts.crossings) q.whereNotIn(x.raw("coalesce(travel_type, '')"), ['ferry', 'sea']);
+    const rows = await q.select('from_location_id', 'to_location_id', 'base_travel_time', 'is_bidirectional');
     const graph = new Map<number, RoadEdge[]>();
     const add = (a: number, b: number, s: number) => { if (!graph.has(a)) graph.set(a, []); graph.get(a)!.push({ to: b, seconds: s }); };
     for (const r of rows) {

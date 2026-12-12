@@ -97,6 +97,24 @@ async function sweep(): Promise<void> {
  * is emptied with one DELETE ... RETURNING, so what lands on the ground is
  * exactly what was taken. One stack per item.
  */
+/** How long a fall holds Daily Step back: past a death pile's private window, Tether's included. */
+export const DAILY_STEP_FALL_HOLD_MINUTES = 60;
+
+/**
+ * A fall holds Daily Step back an hour (Nathan, 2026-12-12), so a step that
+ * reaches any island is no quick way back to a pile on another one: its ready
+ * time becomes the later of what it was and an hour from the fall. One
+ * statement in the death's transaction; a player who has not learned the
+ * spell has no row, and nothing changes.
+ */
+export async function holdDailyStepWithin(trx: any, playerId: number, at: Date): Promise<void> {
+    const until = new Date(at.getTime() + DAILY_STEP_FALL_HOLD_MINUTES * 60_000);
+    await trx('player_spells')
+        .where({ player_id: playerId })
+        .whereIn('spell_id', trx('spells').where({ key: 'daily_step' }).select('id'))
+        .update({ ready_at: trx.raw('GREATEST(COALESCE(ready_at, ?::timestamptz), ?::timestamptz)', [until, until]) });
+}
+
 export async function dropEverythingWithin(
     trx: any,
     playerId: number,
@@ -143,6 +161,7 @@ export async function dropEverythingWithin(
         .whereIn('spell_id', trx('spells').where({ key: 'tether' }).select('id'))
         .update({ armed_at: null })
         .returning('spell_id');
+    await holdDailyStepWithin(trx, playerId, at);
     const privateMinutes = DEATH_PILE_PRIVATE_MINUTES * (tethered.length ? 2 : 1);
     const visibleAt = new Date(at.getTime() + privateMinutes * 60_000);
     const rows = [...totals].map(([itemId, quantity]) => ({
