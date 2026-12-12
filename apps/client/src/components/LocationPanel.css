@@ -429,3 +429,51 @@
   font-size: 12px;
   color: var(--color-text-muted);
 }
+
+/* ── Links by kind (Nathan, 2026-12-12; lib/locationLinks.ts) ─────────────────
+   Each top-level link is its kind's colour on a dark plate that looks the same
+   in every theme, Stonehold's stone and Scriptorium's paper included. The
+   attribute is named twice to outrank a theme's own rule for these buttons
+   (Stonehold's is :root[data-theme] .location-panel .location-action-btn);
+   the links inside an open drop-down (.sub) keep the theme's look. */
+:root .location-action-btn[data-link][data-link]:not(.sub) {
+  background: var(--link-plate);
+  color: var(--link-ink, var(--color-text-base));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  margin: 2px 0;
+}
+
+:root .location-action-btn[data-link][data-link]:not(.sub):hover:not(:disabled) {
+  background: var(--link-plate-hover);
+  color: var(--link-ink, var(--color-text-base));
+  border-color: color-mix(in srgb, var(--link-ink, var(--color-text-base)) 45%, transparent);
+}
+
+/* The work running now, and a drop-down that is open: ringed in its colour. */
+:root .location-action-btn[data-link][data-link]:not(.sub):is(.active, .open) {
+  background: var(--link-plate-hover);
+  border-color: var(--link-ink, var(--color-text-base));
+}
+
+:root .location-action-btn[data-link]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.location-action-btn[data-link='woodcutting'] { --link-ink: var(--link-woodcutting); }
+.location-action-btn[data-link='mining']      { --link-ink: var(--link-mining); }
+.location-action-btn[data-link='fishing']     { --link-ink: var(--link-fishing); }
+.location-action-btn[data-link='foraging']    { --link-ink: var(--link-foraging); }
+.location-action-btn[data-link='hunting']     { --link-ink: var(--link-hunting); }
+.location-action-btn[data-link='farming']     { --link-ink: var(--link-farming); }
+.location-action-btn[data-link='combat']      { --link-ink: var(--link-combat); }
+.location-action-btn[data-link='talar']       { --link-ink: var(--link-talar); }
+.location-action-btn[data-link='smithing']    { --link-ink: var(--link-smithing); }
+.location-action-btn[data-link='cooking']     { --link-ink: var(--link-cooking); }
+.location-action-btn[data-link='carpentry']   { --link-ink: var(--link-carpentry); }
+.location-action-btn[data-link='crafting']    { --link-ink: var(--link-crafting); }
+.location-action-btn[data-link='wayfaring']   { --link-ink: var(--link-wayfaring); }
+.location-action-btn[data-link='trade']       { --link-ink: var(--link-trade); }
+.location-action-btn[data-link='company']     { --link-ink: var(--link-company); }
+.location-action-btn[data-link='record']      { --link-ink: var(--link-record); }

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { apiFetch } from '../lib/api'
 import { onSocket } from '../lib/socket'
 import ErrorLine from './ErrorLine'
+import { linkKind } from '../lib/locationLinks'
 
 // Doorways open where the player stands (Portal; server: services/spells.ts).
 // Anyone here may step through while one holds. Stepping through leaves the
@@ -53,7 +54,7 @@ export default function PortalDoors({ locationId }: { locationId: number | undef
             {open.map(d => {
                 const mins = Math.max(1, Math.ceil((new Date(d.closesAt).getTime() - now) / 60000))
                 return (
-                    <button key={d.id} className="location-action-btn portal-door" disabled={busy} onClick={() => step(d)}
+                    <button key={d.id} {...linkKind('talar')} className="location-action-btn portal-door" disabled={busy} onClick={() => step(d)}
                         title={`Opened by ${d.mine ? 'you' : d.caster}. Closes in about ${mins} minute${mins === 1 ? '' : 's'}.`}>
                         Doorway to {d.destination}
                         <span className="portal-door-meta">{d.mine ? 'yours' : d.caster} · {mins} min</span>

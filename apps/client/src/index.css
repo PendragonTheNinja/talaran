@@ -1058,3 +1058,28 @@ body {
 }
 /* An icon in front of a small button's word (Drop, Sort, Loadouts). */
 img.btn-icon { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; }
+
+/* ── Location links by kind (Nathan, 2026-12-12; lib/locationLinks.ts) ───────
+   The words of each kind of link, on a dark plate of their own that every
+   theme and custom palette shares, so these are set once here and no theme
+   overrides them. Each passes 5:1 or better against --link-plate. */
+:root {
+  --link-plate: #1b1712;
+  --link-plate-hover: #2a231b;
+  --link-woodcutting: #3e9a46;
+  --link-mining: #8496ab;
+  --link-fishing: #4090d9;
+  --link-foraging: #a8cf3a;
+  --link-hunting: #c7763c;
+  --link-farming: #d9952f;
+  --link-combat: #eb5168;
+  --link-talar: #8a7cf0;
+  --link-smithing: #ef6c1a;
+  --link-cooking: #e46a9a;
+  --link-carpentry: #c29462;
+  --link-crafting: #1fb5a0;
+  --link-wayfaring: #7fd0ee;
+  --link-trade: #f3c623;
+  --link-company: #b46dc6;
+  --link-record: #efe6cc;
+}

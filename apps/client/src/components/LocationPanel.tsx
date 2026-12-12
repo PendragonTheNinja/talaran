@@ -6,6 +6,7 @@ import { apiFetch } from '../lib/api'
 import { onSocket } from '../lib/socket'
 import { coalesce } from '../lib/coalesce'
 import './LocationPanel.css'
+import { linkKind } from '../lib/locationLinks'
 import { getItemIcon } from '../lib/items'
 import { minutesUntil, waitWords, useCountdownClock } from '../lib/countdown'
 import NPCDialogue from './NPCDialogue'
@@ -547,7 +548,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
           </div>
         ))}
         {merchantHere && (
-          <button className="location-action-btn" onClick={() => setMerchantOpen(true)}>
+          <button {...linkKind('trade')} className="location-action-btn" onClick={() => setMerchantOpen(true)}>
             The Travelling Merchant
           </button>
         )}
@@ -568,7 +569,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {(location?.has_slip || seaRoutes.length > 0) && (
           <div className="location-submenu">
             <button
-              className={`location-action-btn submenu-toggle ${sailOpen ? 'open' : ''} ${currentAction === 'vessel_build' ? 'active' : ''}`}
+              {...linkKind('wayfaring')} className={`location-action-btn submenu-toggle ${sailOpen ? 'open' : ''} ${currentAction === 'vessel_build' ? 'active' : ''}`}
               onClick={() => setSailOpen(!sailOpen)}
             >
               {sailOpen ? '▼' : '▶'} Sail
@@ -606,7 +607,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
         {/* A tavern here, from the location payload (routes/location.ts). */}
         {locationData?.tavern && (
-          <button className="location-action-btn" onClick={() => setTavernOpen(true)}>
+          <button {...linkKind('company')} className="location-action-btn" onClick={() => setTavernOpen(true)}>
             {locationData.tavern.name}
           </button>
         )}
@@ -614,7 +615,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {woodcuttingNodes.map((node: any) => (
           <button
             key={node.id}
-            className={`location-action-btn ${currentAction === 'woodcutting' ? 'active' : ''}`}
+            {...linkKind('woodcutting')} className={`location-action-btn ${currentAction === 'woodcutting' ? 'active' : ''}`}
             onClick={() => onStartAction('woodcutting', node.id)}
           >
             Chop {node.name}{node.islet_remaining ? ` (${node.islet_remaining} left in the stand)` : ''}
@@ -624,7 +625,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {miningNodes.map((node: any) => (
           <button
             key={node.id}
-            className={`location-action-btn ${currentAction === 'mining_rock' ? 'active' : ''}`}
+            {...linkKind('mining')} className={`location-action-btn ${currentAction === 'mining_rock' ? 'active' : ''}`}
             onClick={() => onStartAction('mining_rock', node.id)}
           >
             Mine {node.name}
@@ -634,7 +635,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {veins.map((vein: any) => (
           <button
             key={vein.id}
-            className={`location-action-btn vein ${currentAction === 'mining_vein' ? 'active' : ''}`}
+            {...linkKind('mining')} className={`location-action-btn vein ${currentAction === 'mining_vein' ? 'active' : ''}`}
             onClick={() => onStartAction('mining_vein', vein.id)}
           >
             ⛏ {vein.ore_name} Vein ({vein.remaining_quantity})
@@ -644,7 +645,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {/* Your guild's hall stands here (server services/guildHall.ts). */}
         {locationData?.guildHallHere && (
           <button
-            className={`location-action-btn ${currentAction === 'guild_build' ? 'active' : ''}`}
+            {...linkKind('company')} className={`location-action-btn ${currentAction === 'guild_build' ? 'active' : ''}`}
             onClick={() => onStartAction('guild_hall_menu', 0)}
           >
             Guild Hall
@@ -654,7 +655,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {/* Another guild's hall here that named this player a hand (building for hire). */}
         {locationData?.hallWorkHere && (
           <button
-            className={`location-action-btn ${currentAction === 'guild_build' ? 'active' : ''}`}
+            {...linkKind('carpentry')} className={`location-action-btn ${currentAction === 'guild_build' ? 'active' : ''}`}
             onClick={() => setHallWorkOpen(true)}
           >
             Hall Work
@@ -665,7 +666,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
             location row's own, so any later rift gets this with no client change. */}
         {location?.is_rift && (
           <button
-            className={`location-action-btn ${currentAction === 'talar_fill' ? 'active' : ''}`}
+            {...linkKind('talar')} className={`location-action-btn ${currentAction === 'talar_fill' ? 'active' : ''}`}
             onClick={() => onStartAction('talar_fill_menu', 0)}
           >
             Fill a Gem
@@ -674,7 +675,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
         {huntableAnimals.length > 0 && (
           <button
-            className={`location-action-btn`}
+            {...linkKind('hunting')} className={`location-action-btn`}
             onClick={() => onStartAction('hunting_menu', 0)}
           >
             Hunting Grounds
@@ -686,7 +687,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
         {foragingHabitats.length > 0 && (
           <button
-            className={`location-action-btn ${currentAction === 'foraging' ? 'active' : ''}`}
+            {...linkKind('foraging')} className={`location-action-btn ${currentAction === 'foraging' ? 'active' : ''}`}
             onClick={() => onStartAction('foraging_menu', 0)}
           >
             {location?.islet_kind ? 'Forage the Wild Patch' : 'Forage the Forest'}
@@ -695,7 +696,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
         {fishSpeciesCount > 0 && (
           <button
-            className={`location-action-btn ${String(currentAction || '').startsWith('fishing_') ? 'active' : ''}`}
+            {...linkKind('fishing')} className={`location-action-btn ${String(currentAction || '').startsWith('fishing_') ? 'active' : ''}`}
             onClick={() => onStartAction('fishing_menu', 0)}
           >
             {/* Named for what is actually out there. Anywhere not listed keeps
@@ -709,7 +710,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {fightingSpots.map(spot => (
           <button
             key={`fight-${spot.id}`}
-            className={`location-action-btn ${currentAction === 'combat' ? 'active' : ''}`}
+            {...linkKind('combat')} className={`location-action-btn ${currentAction === 'combat' ? 'active' : ''}`}
             onClick={() => onStartAction('fight_menu', spot.id)}
           >
             {spot.name}
@@ -718,13 +719,13 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
         {/* The cask (services/brewing.ts): a town fixture, Mettlefell's alone. */}
         {locationData?.location?.has_cask && (
-          <button className="location-action-btn" onClick={() => setCaskOpen(true)}>
+          <button {...linkKind('cooking')} className="location-action-btn" onClick={() => setCaskOpen(true)}>
             The Cask
           </button>
         )}
 
         {museum && (
-          <button className="location-action-btn" onClick={() => setMuseumOpen(true)}>
+          <button {...linkKind('record')} className="location-action-btn" onClick={() => setMuseumOpen(true)}>
             {museum.name}
           </button>
         )}
@@ -732,21 +733,21 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         <PortalDoors key={location?.id} locationId={location?.id} />
 
         {church && (
-          <button className="location-action-btn" onClick={() => setChurchOpen(true)}>
+          <button {...linkKind('talar')} className="location-action-btn" onClick={() => setChurchOpen(true)}>
             {church.name}
           </button>
         )}
 
         {/* Merchants here (routes/location.ts names the market). */}
         {locationData?.marketName && (
-          <button className="location-action-btn" onClick={() => setMarketplaceOpen(true)}>
+          <button {...linkKind('trade')} className="location-action-btn" onClick={() => setMarketplaceOpen(true)}>
             {locationData.marketName}
           </button>
         )}
 
 
         {hasShops && (
-          <button className="location-action-btn" onClick={() => setShopsOpen(true)}>
+          <button {...linkKind('trade')} className="location-action-btn" onClick={() => setShopsOpen(true)}>
             Player Shops
             {shopUnseen > 0 && <span className="location-badge">{shopUnseen > 99 ? '99+' : shopUnseen}</span>}
           </button>
@@ -754,7 +755,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
 
         {isHomestead && (
           <button
-            className={`location-action-btn ${currentAction === 'farming' ? 'active' : ''}`}
+            {...linkKind('farming')} className={`location-action-btn ${currentAction === 'farming' ? 'active' : ''}`}
             onClick={() => onStartAction('farm_panel', 0)}
           >
             {/* Straight to it: a Farmstead drop-down held this one button (Nathan, 2026-11-13). */}
@@ -763,7 +764,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         )}
 
         {sharedHere.map(h => (
-          <button key={h.propertyId} className="location-action-btn" onClick={() => setSharedOpen(h)}>
+          <button key={h.propertyId} {...linkKind('farming')} className="location-action-btn" onClick={() => setSharedOpen(h)}>
             {h.owner}&apos;s Store (shared)
           </button>
         ))}
@@ -772,7 +773,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {isEmberra && (
           <div className="location-submenu">
             <button
-              className={`location-action-btn submenu-toggle ${forgeOpen ? 'open' : ''}`}
+              {...linkKind('smithing')} className={`location-action-btn submenu-toggle ${forgeOpen ? 'open' : ''}`}
               onClick={() => setForgeOpen(!forgeOpen)}
             >
               {forgeOpen ? '▼' : '▶'} Forge
@@ -838,7 +839,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
             cookhouse menu: only the plain roasting recipes will run on it. */}
         {fireLeft !== null && (
           <button
-            className={`location-action-btn ${currentAction === 'crafting' ? 'active' : ''}`}
+            {...linkKind('cooking')} className={`location-action-btn ${currentAction === 'crafting' ? 'active' : ''}`}
             onClick={() => onStartAction('campfire_menu', 0)}
           >
             Your Campfire
@@ -854,7 +855,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {isPhoenwick && (
           <div className="location-submenu">
             <button
-              className={`location-action-btn submenu-toggle ${cookhouseOpen ? 'open' : ''}`}
+              {...linkKind('cooking')} className={`location-action-btn submenu-toggle ${cookhouseOpen ? 'open' : ''}`}
               onClick={() => setCookhouseOpen(!cookhouseOpen)}
             >
               {cookhouseOpen ? '▼' : '▶'} Cookhouse
@@ -902,7 +903,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {isVerdale && (
           <div className="location-submenu">
             <button
-              className={`location-action-btn submenu-toggle ${workshopOpen ? 'open' : ''}`}
+              {...linkKind('carpentry')} className={`location-action-btn submenu-toggle ${workshopOpen ? 'open' : ''}`}
               onClick={() => setWorkshopOpen(!workshopOpen)}
             >
               {workshopOpen ? '▼' : '▶'} Workshop
@@ -939,7 +940,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
         {(isCaliwen || hasLapidary || hasCraftBench) && (
           <div className="location-submenu">
             <button
-              className={`location-action-btn submenu-toggle ${craftworksOpen ? 'open' : ''}`}
+              {...linkKind('crafting')} className={`location-action-btn submenu-toggle ${craftworksOpen ? 'open' : ''}`}
               onClick={() => setCraftworksOpen(!craftworksOpen)}
             >
               {craftworksOpen ? '▼' : '▶'} {isCaliwen ? 'Craftworks' : 'Workbench'}
@@ -1060,7 +1061,7 @@ export default function LocationPanel({ locationData, currentAction, onStartActi
             everywhere, so it must be reachable everywhere, and it doubles as
             the prompt to raise one. Always the last link (Nathan, 2026-11-25). */}
         {showTallyLink === true && (
-          <button className="location-action-btn" onClick={() => setTallyOpen(true)}>
+          <button {...linkKind('record')} className="location-action-btn" onClick={() => setTallyOpen(true)}>
             Tally Board
           </button>
         )}

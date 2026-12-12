@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import ErrorLine from './ErrorLine'
 import './IsletActions.css'
+import { linkKind } from '../lib/locationLinks'
 
 // What a player standing on an islet can do (server services/voyages.ts):
 // sail on to another, while the voyage has landings left, or sail home; and,
@@ -134,10 +135,10 @@ export default function IsletActions({ locationId, busy, onVoyage }: {
                     {state && ` Islets found: ${found} of ${state.islets.length}.`}
                 </p>
             )}
-            <button className="location-action-btn" disabled={busy || !v || v.landingsLeft < 1} onClick={() => onVoyage('on')}>
+            <button {...linkKind('wayfaring')} className="location-action-btn" disabled={busy || !v || v.landingsLeft < 1} onClick={() => onVoyage('on')}>
                 Sail On
             </button>
-            <button className="location-action-btn" disabled={busy || !v} onClick={() => onVoyage('home')}>
+            <button {...linkKind('wayfaring')} className="location-action-btn" disabled={busy || !v} onClick={() => onVoyage('home')}>
                 Sail Home
             </button>
         </>
